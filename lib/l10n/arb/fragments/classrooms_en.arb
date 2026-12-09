@@ -115,5 +115,9 @@
         "type": "String"
       }
     }
-  }
+  },
+  "clsReconcileCandidatesTitle": "Matching name and birth date found in class roster",
+  "clsReconcileCandidatesBody": "One or more students in this class share the same name and birth date. Because twins or homonyms may share these fields, please verify the student code below before deciding so duplicate records are not created:",
+  "clsReconcileConfirmExistingBtn": "Already created — close form",
+  "clsReconcileConfirmDistinctBtn": "Different child — unlock to resubmit"
 }

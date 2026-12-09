@@ -247,9 +247,8 @@ void main() {
             cancellation: any(named: 'cancellation'),
           ),
         ).thenAnswer((_) async => const Result.success([_menuC1, _menuC2]));
-        when(
-          () => repo.getClassroomDietaryAlerts('c1', cancellation: any(named: 'cancellation')),
-        ).thenAnswer((_) async => const Result.success(_alertsC1));
+        when(() => repo.getClassroomDietaryAlerts('c1', cancellation: any(named: 'cancellation')))
+            .thenAnswer((_) async => const Result.success(_alertsC1));
         when(
           () => repo.getMealServings(
             dateKey: _todayKey,
@@ -291,9 +290,8 @@ void main() {
             cancellation: any(named: 'cancellation'),
           ),
         ).thenAnswer((_) async => const Result.success([_menuC1]));
-        when(
-          () => repo.getClassroomDietaryAlerts('c1', cancellation: any(named: 'cancellation')),
-        ).thenAnswer((_) async => const Result.success(_alertsC1));
+        when(() => repo.getClassroomDietaryAlerts('c1', cancellation: any(named: 'cancellation')))
+            .thenAnswer((_) async => const Result.success(_alertsC1));
         when(
           () => repo.getMealServings(
             dateKey: _todayKey,
@@ -325,9 +323,8 @@ void main() {
           if (cancel?.isCancelled ?? false) return const Result.failure(CancelledFailure());
           return const Result.success([_menuC1, _menuC2]);
         });
-        when(
-          () => repo.getClassroomDietaryAlerts(any(), cancellation: any(named: 'cancellation')),
-        ).thenAnswer((_) async => const Result.success(ClassroomDietaryAlerts(classroomName: 'Chồi 1', count: 0)));
+        when(() => repo.getClassroomDietaryAlerts(any(), cancellation: any(named: 'cancellation')))
+            .thenAnswer((_) async => const Result.success(ClassroomDietaryAlerts(classroomName: 'Chồi 1', count: 0)));
         when(
           () => repo.getMealServings(
             dateKey: _todayKey,
@@ -413,9 +410,8 @@ void main() {
       ),
       act: (b) async {
         final completer = Completer<Result<MealServingRecord>>();
-        when(
-          () => repo.confirmMealReceived(classroomId: 'c1', dateKey: _todayKey, count: 20, note: ''),
-        ).thenAnswer((_) => completer.future);
+        when(() => repo.confirmMealReceived(classroomId: 'c1', dateKey: _todayKey, count: 20, note: ''))
+            .thenAnswer((_) => completer.future);
         when(
           () => repo.getMealServings(
             dateKey: _todayKey,
@@ -447,9 +443,9 @@ void main() {
 
     blocTest<NutritionBloc, NutritionState>(
       'xác nhận nhận suất thất bại → submitStatus=failure và giữ nguyên mealServing',
-      setUp: () => when(
-        () => repo.confirmMealReceived(classroomId: 'c1', dateKey: _todayKey, count: 18, note: 'Thiếu 2 suất'),
-      ).thenAnswer((_) async => const Result.failure(ConflictFailure(message: 'Ngày bếp đã chốt'))),
+      setUp: () =>
+          when(() => repo.confirmMealReceived(classroomId: 'c1', dateKey: _todayKey, count: 18, note: 'Thiếu 2 suất'))
+              .thenAnswer((_) async => const Result.failure(ConflictFailure(message: 'Ngày bếp đã chốt'))),
       build: build,
       seed: () => NutritionState(
         status: LoadStatus.success,
@@ -482,18 +478,16 @@ void main() {
       ),
       act: (b) async {
         final submitCompleter = Completer<Result<MealServingRecord>>();
-        when(
-          () => repo.confirmMealReceived(classroomId: 'c1', dateKey: _todayKey, count: 20, note: ''),
-        ).thenAnswer((_) => submitCompleter.future);
+        when(() => repo.confirmMealReceived(classroomId: 'c1', dateKey: _todayKey, count: 20, note: ''))
+            .thenAnswer((_) => submitCompleter.future);
         when(
           () => repo.getMenus(
             classroomId: any(named: 'classroomId'),
             cancellation: any(named: 'cancellation'),
           ),
         ).thenAnswer((_) async => const Result.success([_menuC2]));
-        when(
-          () => repo.getClassroomDietaryAlerts('c2', cancellation: any(named: 'cancellation')),
-        ).thenAnswer((_) async => const Result.success(ClassroomDietaryAlerts(classroomName: 'Chồi 1', count: 0)));
+        when(() => repo.getClassroomDietaryAlerts('c2', cancellation: any(named: 'cancellation')))
+            .thenAnswer((_) async => const Result.success(ClassroomDietaryAlerts(classroomName: 'Chồi 1', count: 0)));
         when(
           () => repo.getMealServings(
             dateKey: _todayKey,
@@ -605,9 +599,8 @@ void main() {
             cancellation: any(named: 'cancellation'),
           ),
         ).thenAnswer((_) async => const Result.success([_menuC1]));
-        when(
-          () => repo.getClassroomDietaryAlerts('c1', cancellation: any(named: 'cancellation')),
-        ).thenAnswer((_) async => const Result.success(_alertsC1));
+        when(() => repo.getClassroomDietaryAlerts('c1', cancellation: any(named: 'cancellation')))
+            .thenAnswer((_) async => const Result.success(_alertsC1));
         when(
           () => repo.getMealServings(
             dateKey: _todayKey,

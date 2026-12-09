@@ -165,16 +165,14 @@ class _SegmentItem<T> extends StatelessWidget {
                   child: AnimatedDefaultTextStyle(
                     duration: reducedMotion ? AppDurations.reducedMotion : const Duration(milliseconds: 240),
                     style:
-                        Theme.of(context).textTheme.labelMedium?.copyWith(
-                          color: fg,
-                          fontWeight: selected ? FontWeight.w800 : FontWeight.w600,
-                        ) ??
+                        Theme.of(context).textTheme.labelMedium
+                            ?.copyWith(color: fg, fontWeight: selected ? FontWeight.w800 : FontWeight.w600) ??
                         TextStyle(color: fg),
                     child: AppReadableText(
                       option.label,
                       textAlign: TextAlign.center,
                       preferSingleLine: true,
-                      minSingleLineScale: 0.76,
+                      minSingleLineScale: 0.88,
                     ),
                   ),
                 ),

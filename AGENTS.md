@@ -1,4 +1,4 @@
-# AGENTS.md — Kindexa Mobile (Flutter `3.44.4` / Dart `3.12.2`)
+# AGENTS.md — Kindexa Mobile (Flutter `3.47.9` / Dart `3.13.7`)
 
 Quy tắc vận hành **BẮT BUỘC** cho mọi Developer và AI Coding Agent làm việc trong `mobile/`. Kế thừa thứ tự ưu tiên từ [AGENTS.md](../AGENTS.md) ở gốc repo và giữ ngữ cảnh gọn nhẹ — chỉ đọc sổ tay chuyên sâu hoặc kích hoạt skill trong `.agents/skills/` khi tác vụ thực sự cần.
 
@@ -40,9 +40,9 @@ Quy tắc vận hành **BẮT BUỘC** cho mọi Developer và AI Coding Agent l
 
 ---
 
-## 4. Dart `3.12.2`, UI/UX & Giới hạn Mã nguồn
+## 4. Dart `3.13.7`, UI/UX & Giới hạn Mã nguồn
 
-- **Dart `3.12.2` an toàn**: Không bật thử nghiệm `primary-constructors` (chỉ mặc định từ Dart 3.13+); dùng `l10n.yaml` hiện đại (không `synthetic-package: true` / `package:flutter_gen`); cẩn trọng map pattern JSON (`{'k': String? v}` kiểm tra `containsKey`, chỉ destructure key bắt buộc).
+- **Dart `3.13.7` an toàn**: Giữ phong cách constructor tường minh đồng nhất với codebase; dùng `l10n.yaml` hiện đại (không `synthetic-package: true` / `package:flutter_gen`); cẩn trọng map pattern JSON (`{'k': String? v}` kiểm tra `containsKey`, chỉ destructure key bắt buộc).
 - **UI/UX**: Tuân thủ [design-system/HOA_NANG_UI_UX_MASTER_SPEC.md](design-system/HOA_NANG_UI_UX_MASTER_SPEC.md), [design-system/HOA_NANG_UI_UX_MICRO_DESIGN_STANDARD.md](design-system/HOA_NANG_UI_UX_MICRO_DESIGN_STANDARD.md), [design-system/tokens.json](design-system/tokens.json), component dùng chung tại `lib/core/widgets/`. Không hard-code màu/spacing/chuỗi; l10n qua `lib/l10n/arb/fragments/<feature>_{vi,en}.arb` → `dart run tools/merge_arb.dart && flutter gen-l10n`. Đủ 4 trạng thái (loading/empty/error/success), vùng chạm ≥ `48dp`, `Semantics`, hỗ trợ `320dp + 200%` phóng chữ và Light/Dark Mode.
 - **Tổ chức mã nguồn theo trách nhiệm & khả năng đọc tuyến tính (CODE-01)**:
   - **Không áp giới hạn cứng 350 dòng/file hoặc chặn build chỉ vì độ dài hàm.** Các mốc `> 250` / `> 350` dòng file và `> 40` dòng hàm logic chỉ là tín hiệu **advisory** khi review; một file dài có trách nhiệm gắn kết, đọc tuyến tính từ trên xuống dưới tốt hơn nhiều file vụn phải nhảy qua lại.

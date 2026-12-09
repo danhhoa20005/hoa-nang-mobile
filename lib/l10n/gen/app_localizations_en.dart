@@ -1,5 +1,6 @@
 // ignore: unused_import
 import 'package:intl/intl.dart' as intl;
+
 import 'app_localizations.dart';
 
 // ignore_for_file: type=lint
@@ -2473,6 +2474,55 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get chatReportSafetyAction => 'Report concern / Safety guidance';
+
+  @override
+  String get chatSafetyCopyReportTemplate => 'Copy redacted report template';
+
+  @override
+  String get chatSafetyReportTemplateCopied => 'Copied safety report template (no personal data included).';
+
+  @override
+  String get chatSafetyOpenSupportLink => 'Open school support center';
+
+  @override
+  String get chatReportReasonLabel => 'Reason for Principal moderation report';
+
+  @override
+  String get chatReportReasonInappropriate => 'Inappropriate content for school communication';
+
+  @override
+  String get chatReportReasonHarassment => 'Harassment or disrespectful language';
+
+  @override
+  String get chatReportReasonSpam => 'Spam or abnormal repetitive messages';
+
+  @override
+  String get chatReportReasonChildSafety => 'Child safety concern';
+
+  @override
+  String get chatReportReasonPrivacy => 'Inappropriate sharing of personal data';
+
+  @override
+  String get chatReportSubmitBtn => 'Submit official report to Principal';
+
+  @override
+  String get chatReportSubmittedToast => 'Message report submitted to the school Principal.';
+
+  @override
+  String get chatBlockUserBtn => 'Block 1:1 messages with this user';
+
+  @override
+  String get chatUnblockUserBtn => 'Unblock 1:1 messages';
+
+  @override
+  String get chatBlockedThreadBanner =>
+      '1:1 messaging is paused due to a safety block. Mandatory pickup, attendance, and school notifications remain active.';
+
+  @override
+  String get chatBlockUpdatedToast => 'Updated 1:1 conversation block status.';
+
+  @override
   String get classroomsSwitchClass => 'Choose class';
 
   @override
@@ -2712,6 +2762,19 @@ class AppLocalizationsEn extends AppLocalizations {
   String rdClsVaxDeleteBody(String vaccineName, String studentName) {
     return 'Delete vaccination $vaccineName for $studentName?';
   }
+
+  @override
+  String get clsReconcileCandidatesTitle => 'Matching name and birth date found in class roster';
+
+  @override
+  String get clsReconcileCandidatesBody =>
+      'One or more students in this class share the same name and birth date. Because twins or homonyms may share these fields, please verify the student code below before deciding so duplicate records are not created:';
+
+  @override
+  String get clsReconcileConfirmExistingBtn => 'Already created — close form';
+
+  @override
+  String get clsReconcileConfirmDistinctBtn => 'Different child — unlock to resubmit';
 
   @override
   String get appName => 'Kindexa';
@@ -13757,7 +13820,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get settingsPrivacyDeletionBody =>
-      'Adult accounts (parents, teachers, staff) are provisioned by the school and may be deactivated or deleted by contacting the school office or using the official deletion link. School-managed student, attendance, and health records are retained per educational and legal obligations and are not automatically erased when a parent account is removed.';
+      'Adult accounts (parents, teachers, staff) are provisioned by the school: (1) Account lock/deactivation immediately suspends sign-in access across all devices while preserving records for potential reactivation; (2) Account deletion permanently removes personal sign-in account data following school verification. Official student enrollment, attendance, pickup, and health records remain retained by the school under statutory educational retention rules and are not automatically erased when a parent account is locked or deleted.';
 
   @override
   String get settingsOfficialLinksTitle => 'Official school links';
@@ -14605,6 +14668,32 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get shellBackAgainToExit => 'Swipe or press back again to exit the app';
+
+  @override
+  String get settingsOpenExternalLink => 'Open web page';
+
+  @override
+  String get settingsExternalLinkOpenFailed => 'Could not open external browser. You can copy the link instead.';
+
+  @override
+  String get settingsDataRightsRowTitle => 'Data rights, account lock & deletion';
+
+  @override
+  String get settingsDataRightsRowSubtitle => 'Account lock vs personal data deletion & school record retention';
+
+  @override
+  String get settingsPrivacyLockOutcomeTitle => '1. Temporary account lock / access revocation';
+
+  @override
+  String get settingsPrivacyLockOutcomeBody =>
+      'Immediately revokes active sessions across all devices (for lost devices or temporary leave) and can be restored after school office verification.';
+
+  @override
+  String get settingsPrivacyEraseOutcomeTitle => '2. Personal account deletion & statutory retention';
+
+  @override
+  String get settingsPrivacyEraseOutcomeBody =>
+      'Removes personal user-account data after identity verification. Mandatory educational and financial records (student roster, attendance, child handovers, tuition receipts) remain retained under statutory school obligations.';
 
   @override
   String get payrollTitle => 'My Payslip';

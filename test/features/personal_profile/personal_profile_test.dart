@@ -143,9 +143,8 @@ void main() {
       'PersonalProfileStarted tải thành công và PersonalProfileSubmitted cập nhật theo response server',
       build: () {
         final repo = _MockPersonalProfileRepo();
-        when(
-          () => repo.getMyProfile(cancellation: any(named: 'cancellation')),
-        ).thenAnswer((_) async => const Result.success(_sampleProfile));
+        when(() => repo.getMyProfile(cancellation: any(named: 'cancellation')))
+            .thenAnswer((_) async => const Result.success(_sampleProfile));
         when(() => repo.updateMyProfile(any())).thenAnswer(
           (_) async => const Result.success(
             PersonalProfile(userId: 'u1', username: 'gv_mai', role: 'teacher', fullName: 'Cô Mai Đã Sửa'),

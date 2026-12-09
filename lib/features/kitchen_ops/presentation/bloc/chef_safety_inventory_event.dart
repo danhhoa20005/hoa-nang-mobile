@@ -20,7 +20,12 @@ final class ChefSafetyInventoryRefreshed extends ChefSafetyInventoryEvent {
   const ChefSafetyInventoryRefreshed();
 }
 
-final class ChefSafetyStepSubmitted extends ChefSafetyInventoryEvent {
+/// Nhóm sự kiện ghi nhận kiểm thực ATTP 3 bước & lưu/hủy mẫu thức ăn 24h (`droppable` chung).
+sealed class ChefSafetySampleWriteEvent extends ChefSafetyInventoryEvent {
+  const ChefSafetySampleWriteEvent();
+}
+
+final class ChefSafetyStepSubmitted extends ChefSafetySampleWriteEvent {
   const ChefSafetyStepSubmitted({required this.mealType, required this.step, required this.checks, this.note = ''});
 
   final KitchenMealSlot mealType;
@@ -32,7 +37,7 @@ final class ChefSafetyStepSubmitted extends ChefSafetyInventoryEvent {
   List<Object?> get props => [mealType, step, checks, note];
 }
 
-final class ChefFoodSampleCreated extends ChefSafetyInventoryEvent {
+final class ChefFoodSampleCreated extends ChefSafetySampleWriteEvent {
   const ChefFoodSampleCreated({
     required this.sampleCode,
     required this.mealType,
@@ -69,7 +74,7 @@ final class ChefFoodSampleCreated extends ChefSafetyInventoryEvent {
   ];
 }
 
-final class ChefFoodSampleDisposed extends ChefSafetyInventoryEvent {
+final class ChefFoodSampleDisposed extends ChefSafetySampleWriteEvent {
   const ChefFoodSampleDisposed({required this.sampleId, required this.status, this.notes = ''});
 
   final String sampleId;
@@ -80,7 +85,12 @@ final class ChefFoodSampleDisposed extends ChefSafetyInventoryEvent {
   List<Object?> get props => [sampleId, status, notes];
 }
 
-final class ChefIngredientCreated extends ChefSafetyInventoryEvent {
+/// Nhóm sự kiện quản lý nguyên liệu và nhập/xuất/hoàn/hủy lô kho FEFO (`droppable` chung).
+sealed class ChefInventoryStockWriteEvent extends ChefSafetyInventoryEvent {
+  const ChefInventoryStockWriteEvent();
+}
+
+final class ChefIngredientCreated extends ChefInventoryStockWriteEvent {
   const ChefIngredientCreated({
     required this.name,
     required this.category,
@@ -99,7 +109,7 @@ final class ChefIngredientCreated extends ChefSafetyInventoryEvent {
   List<Object?> get props => [name, category, unit, minStockAlert, description];
 }
 
-final class ChefInventoryImported extends ChefSafetyInventoryEvent {
+final class ChefInventoryImported extends ChefInventoryStockWriteEvent {
   const ChefInventoryImported({
     required this.ingredientId,
     required this.quantity,
@@ -136,7 +146,7 @@ final class ChefInventoryImported extends ChefSafetyInventoryEvent {
   ];
 }
 
-final class ChefInventoryExported extends ChefSafetyInventoryEvent {
+final class ChefInventoryExported extends ChefInventoryStockWriteEvent {
   const ChefInventoryExported({
     required this.ingredientId,
     required this.quantity,
@@ -153,7 +163,7 @@ final class ChefInventoryExported extends ChefSafetyInventoryEvent {
   List<Object?> get props => [ingredientId, quantity, mealType, reason];
 }
 
-final class ChefInventoryReturned extends ChefSafetyInventoryEvent {
+final class ChefInventoryReturned extends ChefInventoryStockWriteEvent {
   const ChefInventoryReturned({
     required this.lotId,
     required this.quantity,
@@ -170,7 +180,7 @@ final class ChefInventoryReturned extends ChefSafetyInventoryEvent {
   List<Object?> get props => [lotId, quantity, sourceExportTransactionId, reason];
 }
 
-final class ChefInventoryDisposed extends ChefSafetyInventoryEvent {
+final class ChefInventoryDisposed extends ChefInventoryStockWriteEvent {
   const ChefInventoryDisposed({required this.lotId, required this.reason});
 
   final String lotId;
@@ -180,7 +190,12 @@ final class ChefInventoryDisposed extends ChefSafetyInventoryEvent {
   List<Object?> get props => [lotId, reason];
 }
 
-final class ChefKitchenRequestCreated extends ChefSafetyInventoryEvent {
+/// Nhóm sự kiện tạo đề xuất bếp, mua sắm, nhà cung cấp & thiết bị/bảo trì (`droppable` chung).
+sealed class ChefResourceRequestWriteEvent extends ChefSafetyInventoryEvent {
+  const ChefResourceRequestWriteEvent();
+}
+
+final class ChefKitchenRequestCreated extends ChefResourceRequestWriteEvent {
   const ChefKitchenRequestCreated({
     required this.requestCode,
     required this.requestType,
@@ -201,7 +216,7 @@ final class ChefKitchenRequestCreated extends ChefSafetyInventoryEvent {
   List<Object?> get props => [requestCode, requestType, title, items, priority, neededByDateKey];
 }
 
-final class ChefProcurementRequestCreated extends ChefSafetyInventoryEvent {
+final class ChefProcurementRequestCreated extends ChefResourceRequestWriteEvent {
   const ChefProcurementRequestCreated({
     required this.category,
     required this.reason,
@@ -218,7 +233,7 @@ final class ChefProcurementRequestCreated extends ChefSafetyInventoryEvent {
   List<Object?> get props => [category, reason, items, urgency];
 }
 
-final class ChefSupplierCreated extends ChefSafetyInventoryEvent {
+final class ChefSupplierCreated extends ChefResourceRequestWriteEvent {
   const ChefSupplierCreated({
     required this.name,
     required this.code,
@@ -241,7 +256,7 @@ final class ChefSupplierCreated extends ChefSafetyInventoryEvent {
   List<Object?> get props => [name, code, phone, contactPerson, address, categories, note];
 }
 
-final class ChefEquipmentCreated extends ChefSafetyInventoryEvent {
+final class ChefEquipmentCreated extends ChefResourceRequestWriteEvent {
   const ChefEquipmentCreated({
     required this.name,
     required this.code,
@@ -262,7 +277,7 @@ final class ChefEquipmentCreated extends ChefSafetyInventoryEvent {
   List<Object?> get props => [name, code, category, condition, location, notes];
 }
 
-final class ChefEquipmentMaintenanceLogged extends ChefSafetyInventoryEvent {
+final class ChefEquipmentMaintenanceLogged extends ChefResourceRequestWriteEvent {
   const ChefEquipmentMaintenanceLogged({
     required this.equipmentId,
     required this.description,

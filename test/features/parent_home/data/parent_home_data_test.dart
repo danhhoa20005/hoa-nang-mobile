@@ -391,15 +391,14 @@ void main() {
     });
 
     test('getTodayPersonalCare & getTodayPickup gọi đúng endpoint REST theo studentId và todayKey', () async {
-      when(
-        () => client.get(ApiEndpoints.studentDailyReports('stu-1'), cancellation: any(named: 'cancellation')),
-      ).thenAnswer(
-        (_) async => {
-          'data': [
-            {'_id': 'dr-1', 'dateKey': '2026-11-30', 'meals': 'Bỏ bữa sáng'},
-          ],
-        },
-      );
+      when(() => client.get(ApiEndpoints.studentDailyReports('stu-1'), cancellation: any(named: 'cancellation')))
+          .thenAnswer(
+            (_) async => {
+              'data': [
+                {'_id': 'dr-1', 'dateKey': '2026-11-30', 'meals': 'Bỏ bữa sáng'},
+              ],
+            },
+          );
       when(
         () => client.get(
           ApiEndpoints.pickups,
@@ -429,9 +428,8 @@ void main() {
     });
 
     test('getTuitionDue chuyển AppException thành Failure', () async {
-      when(
-        () => client.get(ApiEndpoints.tuitionByStudent('stu-1'), cancellation: any(named: 'cancellation')),
-      ).thenThrow(const AppException(ServerFailure()));
+      when(() => client.get(ApiEndpoints.tuitionByStudent('stu-1'), cancellation: any(named: 'cancellation')))
+          .thenThrow(const AppException(ServerFailure()));
 
       final res = await repository.getTuitionDue(studentId: 'stu-1');
       expect(res.failureOrNull, const ServerFailure());

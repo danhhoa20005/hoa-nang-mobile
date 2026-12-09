@@ -87,9 +87,8 @@ void main() {
         final corrC = Completer<Result<List<PendingCorrectionItem>>>();
         final payrollC = Completer<Result<HrPayrollReport>>();
 
-        when(
-          () => opsRepo.getDailyTimekeeping('2026-12-03', cancellation: any(named: 'cancellation')),
-        ).thenAnswer((_) => dailyC.future);
+        when(() => opsRepo.getDailyTimekeeping('2026-12-03', cancellation: any(named: 'cancellation')))
+            .thenAnswer((_) => dailyC.future);
         when(
           () => opsRepo.getStaffing(
             date: '2026-12-03',
@@ -103,15 +102,12 @@ void main() {
             cancellation: any(named: 'cancellation'),
           ),
         ).thenAnswer((_) => leaveOvC.future);
-        when(
-          () => opsRepo.getLeaveRequests(year: 2026, cancellation: any(named: 'cancellation')),
-        ).thenAnswer((_) => leaveReqC.future);
-        when(
-          () => opsRepo.getPendingCorrections(cancellation: any(named: 'cancellation')),
-        ).thenAnswer((_) => corrC.future);
-        when(
-          () => opsRepo.getPayroll(month: 12, year: 2026, cancellation: any(named: 'cancellation')),
-        ).thenAnswer((_) => payrollC.future);
+        when(() => opsRepo.getLeaveRequests(year: 2026, cancellation: any(named: 'cancellation')))
+            .thenAnswer((_) => leaveReqC.future);
+        when(() => opsRepo.getPendingCorrections(cancellation: any(named: 'cancellation')))
+            .thenAnswer((_) => corrC.future);
+        when(() => opsRepo.getPayroll(month: 12, year: 2026, cancellation: any(named: 'cancellation')))
+            .thenAnswer((_) => payrollC.future);
 
         final bloc = HrTodayOpsBloc(opsRepo, clock: () => DateTime(2026, 12, 3, 8));
         bloc.add(const HrTodayOpsStarted());
@@ -297,12 +293,10 @@ void main() {
         final candC = Completer<Result<List<TeacherCandidate>>>();
         final stuC = Completer<Result<List<HrStudentItem>>>();
 
-        when(
-          () => opsRepo.getDailyTimekeeping(any(), cancellation: any(named: 'cancellation')),
-        ).thenAnswer((_) => dailyC.future);
-        when(
-          () => opsRepo.getPendingCorrections(cancellation: any(named: 'cancellation')),
-        ).thenAnswer((_) => corrC.future);
+        when(() => opsRepo.getDailyTimekeeping(any(), cancellation: any(named: 'cancellation')))
+            .thenAnswer((_) => dailyC.future);
+        when(() => opsRepo.getPendingCorrections(cancellation: any(named: 'cancellation')))
+            .thenAnswer((_) => corrC.future);
         when(() => opsRepo.getLiveScanEvents(cancellation: any(named: 'cancellation'))).thenAnswer((_) => liveC.future);
         when(
           () => opsRepo.getLeaveOverview(
@@ -317,15 +311,12 @@ void main() {
             cancellation: any(named: 'cancellation'),
           ),
         ).thenAnswer((_) => leaveReqC.future);
-        when(
-          () => opsRepo.getBiometricOverview(cancellation: any(named: 'cancellation')),
-        ).thenAnswer((_) => bioC.future);
-        when(
-          () => opsRepo.getBiometricDevices(cancellation: any(named: 'cancellation')),
-        ).thenAnswer((_) => devC.future);
-        when(
-          () => opsRepo.getUnmappedEvents(cancellation: any(named: 'cancellation')),
-        ).thenAnswer((_) => unmappedC.future);
+        when(() => opsRepo.getBiometricOverview(cancellation: any(named: 'cancellation')))
+            .thenAnswer((_) => bioC.future);
+        when(() => opsRepo.getBiometricDevices(cancellation: any(named: 'cancellation')))
+            .thenAnswer((_) => devC.future);
+        when(() => opsRepo.getUnmappedEvents(cancellation: any(named: 'cancellation')))
+            .thenAnswer((_) => unmappedC.future);
         when(
           () => opsRepo.getEmployees(
             status: any(named: 'status'),
@@ -333,9 +324,8 @@ void main() {
           ),
         ).thenAnswer((_) => empC.future);
         when(() => opsRepo.getDepartments(cancellation: any(named: 'cancellation'))).thenAnswer((_) => deptC.future);
-        when(
-          () => opsRepo.getInternalAccounts(cancellation: any(named: 'cancellation')),
-        ).thenAnswer((_) => accC.future);
+        when(() => opsRepo.getInternalAccounts(cancellation: any(named: 'cancellation')))
+            .thenAnswer((_) => accC.future);
         when(
           () => opsRepo.getPayroll(
             month: any(named: 'month'),
@@ -343,9 +333,8 @@ void main() {
             cancellation: any(named: 'cancellation'),
           ),
         ).thenAnswer((_) => payrollC.future);
-        when(
-          () => opsRepo.getInternalOverview(cancellation: any(named: 'cancellation')),
-        ).thenAnswer((_) => internalC.future);
+        when(() => opsRepo.getInternalOverview(cancellation: any(named: 'cancellation')))
+            .thenAnswer((_) => internalC.future);
         when(() => opsRepo.getAuditOptions(cancellation: any(named: 'cancellation'))).thenAnswer((_) => optsC.future);
         when(
           () => opsRepo.getAuditLogs(
@@ -361,9 +350,8 @@ void main() {
           ),
         ).thenAnswer((_) => staffingC.future);
         when(() => opsRepo.getClassrooms(cancellation: any(named: 'cancellation'))).thenAnswer((_) => classC.future);
-        when(
-          () => opsRepo.getTeacherCandidates(cancellation: any(named: 'cancellation')),
-        ).thenAnswer((_) => candC.future);
+        when(() => opsRepo.getTeacherCandidates(cancellation: any(named: 'cancellation')))
+            .thenAnswer((_) => candC.future);
         when(
           () => opsRepo.searchStudents(
             search: any(named: 'search'),

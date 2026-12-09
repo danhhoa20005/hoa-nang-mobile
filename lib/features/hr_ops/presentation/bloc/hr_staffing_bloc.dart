@@ -18,10 +18,17 @@ export 'hr_staffing_state.dart';
 /// BLoC điều phối phân công giáo viên, ca trực, dạy thay & chuyển lớp học sinh (Tab 2 HR).
 class HrStaffingBloc extends Bloc<HrStaffingEvent, HrStaffingState> {
   HrStaffingBloc(this._repo, {DateTime? initialDate}) : super(HrStaffingState(date: initialDate ?? SchoolTime.now())) {
-    on<HrStaffingStarted>(_onStarted, transformer: restartable());
-    on<HrStaffingRefreshed>(_onRefreshed, transformer: restartable());
-    on<HrStaffingDateChanged>(_onDateChanged, transformer: restartable());
-    on<HrStaffingSegmentChanged>((e, emit) => emit(state.copyWith(segment: e.segment)));
+    on<HrStaffingLoadEvent>(_onLoadScope, transformer: restartable());
+    on<HrStaffingUiStateEvent>(
+      (e, emit) => emit(switch (e) {
+        HrStaffingSegmentChanged(:final segment) => state.copyWith(segment: segment),
+        HrStaffingFeedbackCleared() => state.copyWith(
+          submitStatus: SubmitStatus.idle,
+          clearActionFailure: true,
+          clearActionMessage: true,
+        ),
+      }),
+    );
     on<HrHomeroomAssigned>(_onHomeroomAssigned, transformer: sequential());
     on<HrClassroomStaffAssigned>(_onClassroomStaffAssigned, transformer: sequential());
     on<HrShiftCreated>(_onShiftCreated, transformer: sequential());
@@ -31,10 +38,6 @@ class HrStaffingBloc extends Bloc<HrStaffingEvent, HrStaffingState> {
     on<HrStudentSearchChanged>(_onStudentSearch, transformer: restartable());
     on<HrStudentTransferHistoryRequested>(_onTransferHistory, transformer: restartable());
     on<HrStudentTransferred>(_onStudentTransferred, transformer: droppable());
-    on<HrStaffingFeedbackCleared>(
-      (_, emit) =>
-          emit(state.copyWith(submitStatus: SubmitStatus.idle, clearActionFailure: true, clearActionMessage: true)),
-    );
   }
 
   final HrOpsRepository _repo;
@@ -51,14 +54,13 @@ class HrStaffingBloc extends Bloc<HrStaffingEvent, HrStaffingState> {
     return super.close();
   }
 
-  Future<void> _onStarted(HrStaffingStarted event, Emitter<HrStaffingState> emit) =>
-      _loadAll(emit, date: event.date ?? state.date, refreshing: false);
-
-  Future<void> _onRefreshed(HrStaffingRefreshed event, Emitter<HrStaffingState> emit) =>
-      _loadAll(emit, date: state.date, refreshing: true);
-
-  Future<void> _onDateChanged(HrStaffingDateChanged event, Emitter<HrStaffingState> emit) =>
-      _loadAll(emit, date: event.date, refreshing: true);
+  Future<void> _onLoadScope(HrStaffingLoadEvent event, Emitter<HrStaffingState> emit) {
+    return switch (event) {
+      HrStaffingStarted(:final date) => _loadAll(emit, date: date ?? state.date, refreshing: false),
+      HrStaffingRefreshed() => _loadAll(emit, date: state.date, refreshing: true),
+      HrStaffingDateChanged(:final date) => _loadAll(emit, date: date, refreshing: true),
+    };
+  }
 
   Future<void> _loadAll(Emitter<HrStaffingState> emit, {required DateTime date, required bool refreshing}) async {
     final gen = ++_loadGen;
@@ -163,25 +165,29 @@ class HrStaffingBloc extends Bloc<HrStaffingEvent, HrStaffingState> {
     PureL10n.pHrShiftCreated(),
   );
 
-  Future<void> _onShiftCancelled(HrShiftCancelled e, Emitter<HrStaffingState> emit) =>
-      _runMutation(emit, () => _repo.cancelShift(e.shiftId), PureL10n.pHrShiftCancelled());
+  Future<void> _onShiftCancelled(HrShiftCancelled e, Emitter<HrStaffingState> emit) {
+    return _runMutation(emit, () => _repo.cancelShift(e.shiftId), PureL10n.pHrShiftCancelled());
+  }
 
-  Future<void> _onReplacementCreated(HrReplacementCreated e, Emitter<HrStaffingState> emit) => _runMutation(
-    emit,
-    () => _repo.createReplacement(
-      date: e.date,
-      kind: e.kind,
-      absentEmployeeId: e.absentEmployeeId,
-      replacementEmployeeId: e.replacementEmployeeId,
-      classroomId: e.classroomId,
-      shiftId: e.shiftId,
-      note: e.note,
-    ),
-    PureL10n.pHrReplacementAssigned(),
-  );
+  Future<void> _onReplacementCreated(HrReplacementCreated e, Emitter<HrStaffingState> emit) {
+    return _runMutation(
+      emit,
+      () => _repo.createReplacement(
+        date: e.date,
+        kind: e.kind,
+        absentEmployeeId: e.absentEmployeeId,
+        replacementEmployeeId: e.replacementEmployeeId,
+        classroomId: e.classroomId,
+        shiftId: e.shiftId,
+        note: e.note,
+      ),
+      PureL10n.pHrReplacementAssigned(),
+    );
+  }
 
-  Future<void> _onReplacementCancelled(HrReplacementCancelled e, Emitter<HrStaffingState> emit) =>
-      _runMutation(emit, () => _repo.cancelReplacement(e.replacementId), PureL10n.pHrReplacementCancelled());
+  Future<void> _onReplacementCancelled(HrReplacementCancelled e, Emitter<HrStaffingState> emit) {
+    return _runMutation(emit, () => _repo.cancelReplacement(e.replacementId), PureL10n.pHrReplacementCancelled());
+  }
 
   Future<void> _onStudentSearch(HrStudentSearchChanged e, Emitter<HrStaffingState> emit) async {
     _searchCancel?.cancel();

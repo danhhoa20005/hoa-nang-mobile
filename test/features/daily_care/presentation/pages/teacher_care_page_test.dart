@@ -42,9 +42,8 @@ void main() {
   setUp(() {
     classBloc = _MockClassSelectorBloc();
     careBloc = _MockTeacherCareBloc();
-    when(
-      () => classBloc.state,
-    ).thenReturn(const ClassSelectorState(status: LoadStatus.success, classrooms: [_classroom], selectedId: 'c1'));
+    when(() => classBloc.state)
+        .thenReturn(const ClassSelectorState(status: LoadStatus.success, classrooms: [_classroom], selectedId: 'c1'));
   });
 
   Widget buildApp({Widget child = const TeacherCareView()}) => MaterialApp(
@@ -252,9 +251,8 @@ void main() {
     tester,
   ) async {
     final personalBloc = _MockStudentDailyReportBloc();
-    when(
-      () => personalBloc.state,
-    ).thenReturn(const StudentDailyReportState(studentId: 's1', dateKey: '2026-11-30', status: LoadStatus.success));
+    when(() => personalBloc.state)
+        .thenReturn(const StudentDailyReportState(studentId: 's1', dateKey: '2026-11-30', status: LoadStatus.success));
 
     await tester.pumpWidget(
       MaterialApp(

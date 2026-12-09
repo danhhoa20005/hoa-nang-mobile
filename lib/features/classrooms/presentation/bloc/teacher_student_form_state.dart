@@ -15,6 +15,9 @@ final class TeacherStudentFormState extends Equatable {
     this.submitFailure,
     this.savedDetail,
     this.forbidden = false,
+    this.isReconciling = false,
+    this.reconcileCandidates = const [],
+    this.draftIdempotencyKey = '',
   });
 
   final TeacherStudentFormMode mode;
@@ -30,8 +33,22 @@ final class TeacherStudentFormState extends Equatable {
   final Failure? submitFailure;
   final StudentDetail? savedDetail;
   final bool forbidden;
+  final bool isReconciling;
+  final List<StudentSummary> reconcileCandidates;
+  final String draftIdempotencyKey;
 
   bool get isSubmitting => submitStatus == SubmitStatus.submitting;
+
+  /// `true` khi thao tác tạo/cập nhật học sinh gặp lỗi chưa xác minh kết quả máy chủ hoặc còn hồ sơ nghi vấn (`HN9-003`).
+  bool get hasUnknownWrite =>
+      (submitStatus == SubmitStatus.failure &&
+          (submitFailure is TimeoutFailure ||
+              submitFailure is NetworkFailure ||
+              submitFailure is MalformedResponseFailure)) ||
+      reconcileCandidates.isNotEmpty;
+
+  /// Khóa toàn bộ thao tác gửi lại, quay lại sửa và chuyển xem trước khi đang gửi hoặc chưa đối soát xong.
+  bool get isWriteLocked => isSubmitting || isReconciling || hasUnknownWrite;
 
   TeacherStudentFormState copyWith({
     TeacherStudentFormStep? step,
@@ -44,6 +61,9 @@ final class TeacherStudentFormState extends Equatable {
     bool clearSubmitFailure = false,
     StudentDetail? savedDetail,
     bool? forbidden,
+    bool? isReconciling,
+    List<StudentSummary>? reconcileCandidates,
+    String? draftIdempotencyKey,
   }) {
     return TeacherStudentFormState(
       mode: mode,
@@ -59,6 +79,11 @@ final class TeacherStudentFormState extends Equatable {
       submitFailure: clearSubmitFailure ? null : (submitFailure ?? this.submitFailure),
       savedDetail: savedDetail ?? this.savedDetail,
       forbidden: forbidden ?? this.forbidden,
+      isReconciling: isReconciling ?? this.isReconciling,
+      reconcileCandidates: reconcileCandidates == null
+          ? this.reconcileCandidates
+          : List<StudentSummary>.unmodifiable(reconcileCandidates),
+      draftIdempotencyKey: draftIdempotencyKey ?? this.draftIdempotencyKey,
     );
   }
 
@@ -77,5 +102,8 @@ final class TeacherStudentFormState extends Equatable {
     submitFailure,
     savedDetail,
     forbidden,
+    isReconciling,
+    reconcileCandidates,
+    draftIdempotencyKey,
   ];
 }

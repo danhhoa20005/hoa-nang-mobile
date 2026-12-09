@@ -32,9 +32,8 @@ void main() {
 
   setUp(() {
     repo = _MockChatRepo();
-    when(
-      () => repo.getConversation('c1', cancellation: any(named: 'cancellation')),
-    ).thenAnswer((_) async => const Result.success(_conv));
+    when(() => repo.getConversation('c1', cancellation: any(named: 'cancellation')))
+        .thenAnswer((_) async => const Result.success(_conv));
     when(() => repo.markRead('c1', upTo: any(named: 'upTo'))).thenAnswer((_) async => const Result.success(0));
   });
 
@@ -55,9 +54,9 @@ void main() {
   group('ChatThreadBloc — tải & phân trang cursor', () {
     blocTest<ChatThreadBloc, ChatThreadState>(
       'mở luồng tải header + tin nhắn, đánh dấu đã đọc và bật timer polling',
-      setUp: () => when(
-        () => repo.getMessages('c1', before: null, limit: 30, cancellation: any(named: 'cancellation')),
-      ).thenAnswer((_) async => Result.success(MessageBatch(items: [_m1, _m2], hasMore: true))),
+      setUp: () =>
+          when(() => repo.getMessages('c1', before: null, limit: 30, cancellation: any(named: 'cancellation')))
+              .thenAnswer((_) async => Result.success(MessageBatch(items: [_m1, _m2], hasMore: true))),
       build: build,
       act: (b) async {
         b.add(const ChatThreadStarted(conversationId: 'c1', myUserId: 'u1'));
@@ -78,9 +77,8 @@ void main() {
     blocTest<ChatThreadBloc, ChatThreadState>(
       'cuộn lên tải tin cũ theo cursor before = oldestServerId và ghép đúng thứ tự',
       setUp: () {
-        when(
-          () => repo.getMessages('c1', before: null, limit: 30, cancellation: any(named: 'cancellation')),
-        ).thenAnswer((_) async => Result.success(MessageBatch(items: [_m1, _m2], hasMore: true)));
+        when(() => repo.getMessages('c1', before: null, limit: 30, cancellation: any(named: 'cancellation')))
+            .thenAnswer((_) async => Result.success(MessageBatch(items: [_m1, _m2], hasMore: true)));
         when(
           () => repo.getMessages(
             'c1',
@@ -115,9 +113,8 @@ void main() {
     blocTest<ChatThreadBloc, ChatThreadState>(
       'gửi thất bại → hiện trạng thái failed, KHÔNG tự gửi lại; chỉ gửi lại khi bấm thủ công',
       setUp: () {
-        when(
-          () => repo.getMessages('c1', before: null, limit: 30, cancellation: any(named: 'cancellation')),
-        ).thenAnswer((_) async => Result.success(MessageBatch(items: [_m1], hasMore: false)));
+        when(() => repo.getMessages('c1', before: null, limit: 30, cancellation: any(named: 'cancellation')))
+            .thenAnswer((_) async => Result.success(MessageBatch(items: [_m1], hasMore: false)));
         var attempt = 0;
         when(() => repo.sendMessage('c1', 'Tin thử')).thenAnswer((_) async {
           attempt++;
@@ -151,9 +148,8 @@ void main() {
     blocTest<ChatThreadBloc, ChatThreadState>(
       'bấm gửi liên tiếp khi đang gửi chỉ gửi 1 request (droppable)',
       setUp: () {
-        when(
-          () => repo.getMessages('c1', before: null, limit: 30, cancellation: any(named: 'cancellation')),
-        ).thenAnswer((_) async => Result.success(MessageBatch(items: [_m1], hasMore: false)));
+        when(() => repo.getMessages('c1', before: null, limit: 30, cancellation: any(named: 'cancellation')))
+            .thenAnswer((_) async => Result.success(MessageBatch(items: [_m1], hasMore: false)));
         when(() => repo.sendMessage('c1', any())).thenAnswer((_) async {
           await Future<void>.delayed(const Duration(milliseconds: 30));
           return const Result.success(ChatMessage(id: 'm3', senderId: 'u1', body: 'Một lần'));
@@ -177,9 +173,8 @@ void main() {
     blocTest<ChatThreadBloc, ChatThreadState>(
       'sửa và xóa tin của mình cập nhật đúng item trong luồng',
       setUp: () {
-        when(
-          () => repo.getMessages('c1', before: null, limit: 30, cancellation: any(named: 'cancellation')),
-        ).thenAnswer((_) async => Result.success(MessageBatch(items: [_m1, _m2], hasMore: false)));
+        when(() => repo.getMessages('c1', before: null, limit: 30, cancellation: any(named: 'cancellation')))
+            .thenAnswer((_) async => Result.success(MessageBatch(items: [_m1, _m2], hasMore: false)));
         when(() => repo.editMessage('c1', 'm2', 'Chào cô Mai')).thenAnswer(
           (_) async => const Result.success(ChatMessage(id: 'm2', senderId: 'u1', body: 'Chào cô Mai', edited: true)),
         );
@@ -206,9 +201,8 @@ void main() {
 
   group('ChatThreadBloc — polling vòng đời & đóng timer', () {
     test('dừng polling khi app xuống nền, tiếp tục khi quay lại và hủy sạch khi close()', () async {
-      when(
-        () => repo.getMessages('c1', before: null, limit: 30, cancellation: any(named: 'cancellation')),
-      ).thenAnswer((_) async => Result.success(MessageBatch(items: [_m1], hasMore: false)));
+      when(() => repo.getMessages('c1', before: null, limit: 30, cancellation: any(named: 'cancellation')))
+          .thenAnswer((_) async => Result.success(MessageBatch(items: [_m1], hasMore: false)));
 
       final bloc = build(pollInterval: const Duration(milliseconds: 40));
       bloc.add(const ChatThreadStarted(conversationId: 'c1', myUserId: 'u1'));
@@ -245,14 +239,13 @@ void main() {
     test('polling lỗi kích hoạt backoff và không thay màn bằng lỗi', () async {
       var calls = 0;
       final secondPoll = Completer<void>();
-      when(() => repo.getMessages('c1', before: null, limit: 30, cancellation: any(named: 'cancellation'))).thenAnswer((
-        _,
-      ) async {
-        calls++;
-        if (calls == 1) return Result.success(MessageBatch(items: [_m1], hasMore: false));
-        if (!secondPoll.isCompleted) secondPoll.complete();
-        return const Result.failure(NetworkFailure());
-      });
+      when(() => repo.getMessages('c1', before: null, limit: 30, cancellation: any(named: 'cancellation')))
+          .thenAnswer((_) async {
+            calls++;
+            if (calls == 1) return Result.success(MessageBatch(items: [_m1], hasMore: false));
+            if (!secondPoll.isCompleted) secondPoll.complete();
+            return const Result.failure(NetworkFailure());
+          });
 
       final bloc = build(
         pollInterval: const Duration(milliseconds: 20),
@@ -276,27 +269,25 @@ void main() {
       () async {
         final now = DateTime.now();
         var getMessagesCount = 0;
-        when(
-          () => repo.getMessages('c1', before: null, limit: 30, cancellation: any(named: 'cancellation')),
-        ).thenAnswer((_) async {
-          getMessagesCount++;
-          if (getMessagesCount == 1) {
-            return Result.success(MessageBatch(items: [_m1], hasMore: false));
-          }
-          // Lần refresh trả về tin đã được server lưu trước khi timeout.
-          return Result.success(
-            MessageBatch(
-              items: [
-                _m1,
-                ChatMessage(id: 'm_srv', senderId: 'u1', body: 'Tin timeout', createdAt: now),
-              ],
-              hasMore: false,
-            ),
-          );
-        });
-        when(
-          () => repo.sendMessage('c1', 'Tin timeout'),
-        ).thenAnswer((_) async => const Result.failure(TimeoutFailure(isMutation: true)));
+        when(() => repo.getMessages('c1', before: null, limit: 30, cancellation: any(named: 'cancellation')))
+            .thenAnswer((_) async {
+              getMessagesCount++;
+              if (getMessagesCount == 1) {
+                return Result.success(MessageBatch(items: [_m1], hasMore: false));
+              }
+              // Lần refresh trả về tin đã được server lưu trước khi timeout.
+              return Result.success(
+                MessageBatch(
+                  items: [
+                    _m1,
+                    ChatMessage(id: 'm_srv', senderId: 'u1', body: 'Tin timeout', createdAt: now),
+                  ],
+                  hasMore: false,
+                ),
+              );
+            });
+        when(() => repo.sendMessage('c1', 'Tin timeout'))
+            .thenAnswer((_) async => const Result.failure(TimeoutFailure(isMutation: true)));
 
         final bloc = build(pollInterval: const Duration(seconds: 60));
         addTearDown(bloc.close);
@@ -325,9 +316,8 @@ void main() {
         if (markCalls == 1) return const Result.failure(NetworkFailure());
         return const Result.success(1);
       });
-      when(
-        () => repo.getMessages('c1', before: null, limit: 30, cancellation: any(named: 'cancellation')),
-      ).thenAnswer((_) async => Result.success(MessageBatch(items: [_m1], hasMore: false)));
+      when(() => repo.getMessages('c1', before: null, limit: 30, cancellation: any(named: 'cancellation')))
+          .thenAnswer((_) async => Result.success(MessageBatch(items: [_m1], hasMore: false)));
 
       final bloc = build(pollInterval: const Duration(seconds: 60));
       addTearDown(bloc.close);
@@ -348,14 +338,13 @@ void main() {
 
     test('T-R09-02: refresh lỗi mạng tạm thời vẫn đặt lại lịch polling có backoff, không làm chết polling', () async {
       var calls = 0;
-      when(() => repo.getMessages('c1', before: null, limit: 30, cancellation: any(named: 'cancellation'))).thenAnswer((
-        _,
-      ) async {
-        calls++;
-        if (calls == 1) return Result.success(MessageBatch(items: [_m1], hasMore: false));
-        if (calls == 2) return const Result.failure(NetworkFailure());
-        return Result.success(MessageBatch(items: [_m1, _m2], hasMore: false));
-      });
+      when(() => repo.getMessages('c1', before: null, limit: 30, cancellation: any(named: 'cancellation')))
+          .thenAnswer((_) async {
+            calls++;
+            if (calls == 1) return Result.success(MessageBatch(items: [_m1], hasMore: false));
+            if (calls == 2) return const Result.failure(NetworkFailure());
+            return Result.success(MessageBatch(items: [_m1, _m2], hasMore: false));
+          });
 
       final bloc = build(
         pollInterval: const Duration(milliseconds: 30),
@@ -377,13 +366,12 @@ void main() {
 
     test('STATE-04: không markRead khi không hiển thị (_visible=false) và dừng polling khi ForbiddenFailure', () async {
       var pollCount = 0;
-      when(() => repo.getMessages('c1', before: null, limit: 30, cancellation: any(named: 'cancellation'))).thenAnswer((
-        _,
-      ) async {
-        pollCount++;
-        if (pollCount == 1) return Result.success(MessageBatch(items: [_m1], hasMore: false));
-        return const Result.failure(ForbiddenFailure());
-      });
+      when(() => repo.getMessages('c1', before: null, limit: 30, cancellation: any(named: 'cancellation')))
+          .thenAnswer((_) async {
+            pollCount++;
+            if (pollCount == 1) return Result.success(MessageBatch(items: [_m1], hasMore: false));
+            return const Result.failure(ForbiddenFailure());
+          });
 
       final bloc = build(pollInterval: const Duration(milliseconds: 30));
       addTearDown(bloc.close);
@@ -405,21 +393,20 @@ void main() {
         final now = DateTime.now();
         final sendCompleter = Completer<Result<ChatMessage>>();
         var calls = 0;
-        when(
-          () => repo.getMessages('c1', before: null, limit: 30, cancellation: any(named: 'cancellation')),
-        ).thenAnswer((_) async {
-          calls++;
-          if (calls == 1) return Result.success(MessageBatch(items: [_m1], hasMore: false));
-          return Result.success(
-            MessageBatch(
-              items: [
-                _m1,
-                ChatMessage(id: 'm_srv_poll', senderId: 'u1', body: 'Tin đến trước timeout', createdAt: now),
-              ],
-              hasMore: false,
-            ),
-          );
-        });
+        when(() => repo.getMessages('c1', before: null, limit: 30, cancellation: any(named: 'cancellation')))
+            .thenAnswer((_) async {
+              calls++;
+              if (calls == 1) return Result.success(MessageBatch(items: [_m1], hasMore: false));
+              return Result.success(
+                MessageBatch(
+                  items: [
+                    _m1,
+                    ChatMessage(id: 'm_srv_poll', senderId: 'u1', body: 'Tin đến trước timeout', createdAt: now),
+                  ],
+                  hasMore: false,
+                ),
+              );
+            });
         when(() => repo.sendMessage('c1', 'Tin đến trước timeout')).thenAnswer((_) => sendCompleter.future);
 
         final bloc = build(pollInterval: const Duration(seconds: 60));

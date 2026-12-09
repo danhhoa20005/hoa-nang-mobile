@@ -51,9 +51,8 @@ void main() {
   );
 
   void stubLoadClass(String cid, {List<ClassCareReport> reports = const []}) {
-    when(
-      () => careRepo.getClassCareReports(cid, cancellation: any(named: 'cancellation')),
-    ).thenAnswer((_) async => Result.success(reports));
+    when(() => careRepo.getClassCareReports(cid, cancellation: any(named: 'cancellation')))
+        .thenAnswer((_) async => Result.success(reports));
     when(
       () => studentRepo.getClassStudents(
         classroomId: cid,
@@ -94,9 +93,8 @@ void main() {
       'server trả 500 → submitStatus=failure, KHÔNG báo thành công và giữ trạng thái chưa lưu',
       setUp: () {
         stubLoadClass('c1');
-        when(
-          () => careRepo.saveClassCareReport(any()),
-        ).thenAnswer((_) async => const Result.failure(ServerFailure(statusCode: 500, message: 'Lỗi server')));
+        when(() => careRepo.saveClassCareReport(any()))
+            .thenAnswer((_) async => const Result.failure(ServerFailure(statusCode: 500, message: 'Lỗi server')));
       },
       build: build,
       act: (b) async {
@@ -166,9 +164,8 @@ void main() {
             cancellation: any(named: 'cancellation'),
           ),
         ).thenAnswer((_) async => const Result.success(_studentPage));
-        when(
-          () => careRepo.getClassCareReports('c2', cancellation: any(named: 'cancellation')),
-        ).thenAnswer((_) async => const Result.success([]));
+        when(() => careRepo.getClassCareReports('c2', cancellation: any(named: 'cancellation')))
+            .thenAnswer((_) async => const Result.success([]));
       },
       build: build,
       act: (b) async {
@@ -277,9 +274,8 @@ void main() {
             cancellation: any(named: 'cancellation'),
           ),
         ).thenAnswer((_) async => const Result.success(_studentPage));
-        when(
-          () => careRepo.saveClassCareReport(any()),
-        ).thenAnswer((_) async => const Result.failure(TimeoutFailure(isMutation: true)));
+        when(() => careRepo.saveClassCareReport(any()))
+            .thenAnswer((_) async => const Result.failure(TimeoutFailure(isMutation: true)));
       },
       build: build,
       act: (b) async {

@@ -44,7 +44,7 @@ class AppStatusChip extends StatelessWidget {
                 label,
                 style: Theme.of(context).textTheme.labelSmall?.copyWith(color: fg, fontWeight: FontWeight.w800),
                 preferSingleLine: true,
-                minSingleLineScale: 0.76,
+                minSingleLineScale: 0.88,
               ),
             ),
           ],

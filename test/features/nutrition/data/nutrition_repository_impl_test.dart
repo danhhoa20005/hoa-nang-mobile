@@ -60,9 +60,8 @@ void main() {
     });
 
     test('getMenus trả Failure khi ApiClient ném AppException', () async {
-      when(
-        () => client.get(ApiEndpoints.menus, cancellation: any(named: 'cancellation')),
-      ).thenThrow(const AppException(NetworkFailure()));
+      when(() => client.get(ApiEndpoints.menus, cancellation: any(named: 'cancellation')))
+          .thenThrow(const AppException(NetworkFailure()));
 
       final result = await repo.getMenus();
       expect(result.failureOrNull, const NetworkFailure());
@@ -83,9 +82,8 @@ void main() {
       expect(ok.isSuccess, isTrue);
       expect(ok.valueOrNull!.classroomName, 'Mầm 1');
 
-      when(
-        () => client.get(ApiEndpoints.dietaryAlerts('c2'), cancellation: any(named: 'cancellation')),
-      ).thenThrow(const AppException(ForbiddenFailure()));
+      when(() => client.get(ApiEndpoints.dietaryAlerts('c2'), cancellation: any(named: 'cancellation')))
+          .thenThrow(const AppException(ForbiddenFailure()));
       final err = await repo.getClassroomDietaryAlerts('c2');
       expect(err.failureOrNull, const ForbiddenFailure());
     });

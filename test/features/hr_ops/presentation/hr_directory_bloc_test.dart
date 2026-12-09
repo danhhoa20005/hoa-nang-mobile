@@ -58,12 +58,10 @@ void main() {
         cancellation: any(named: 'cancellation'),
       ),
     ).thenAnswer((_) async => const Result.success([_teacherEmp, _principalEmp]));
-    when(
-      () => repo.getDepartments(cancellation: any(named: 'cancellation')),
-    ).thenAnswer((_) async => const Result.success([HrDepartment(id: 'd1', code: 'MN', name: 'Tổ Mầm Non')]));
-    when(
-      () => repo.getInternalAccounts(cancellation: any(named: 'cancellation')),
-    ).thenAnswer((_) async => const Result.success([_ownHrAccount]));
+    when(() => repo.getDepartments(cancellation: any(named: 'cancellation')))
+        .thenAnswer((_) async => const Result.success([HrDepartment(id: 'd1', code: 'MN', name: 'Tổ Mầm Non')]));
+    when(() => repo.getInternalAccounts(cancellation: any(named: 'cancellation')))
+        .thenAnswer((_) async => const Result.success([_ownHrAccount]));
   });
 
   group('HrDirectoryBloc', () {

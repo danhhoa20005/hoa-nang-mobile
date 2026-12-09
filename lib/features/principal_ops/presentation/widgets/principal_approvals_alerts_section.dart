@@ -120,10 +120,8 @@ class PrincipalApprovalsAndAlertsSection extends StatelessWidget {
                     children: [
                       Text(
                         l10n.prinViewAlertDetails,
-                        style: Theme.of(context).textTheme.labelMedium?.copyWith(
-                          color: Theme.of(context).colorScheme.primary,
-                          fontWeight: FontWeight.w700,
-                        ),
+                        style: Theme.of(context).textTheme.labelMedium
+                            ?.copyWith(color: Theme.of(context).colorScheme.primary, fontWeight: FontWeight.w700),
                       ),
                       Icon(Icons.chevron_right_rounded, size: 18, color: Theme.of(context).colorScheme.primary),
                     ],

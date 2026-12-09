@@ -118,7 +118,7 @@ class _HnTactileButtonState extends State<HnTactileButton> {
                     widget.label,
                     textAlign: TextAlign.center,
                     preferSingleLine: true,
-                    minSingleLineScale: 0.78,
+                    minSingleLineScale: 0.88,
                     style: theme.textTheme.labelLarge?.copyWith(
                       color: fgColor,
                       fontWeight: FontWeight.w800,

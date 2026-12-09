@@ -147,7 +147,7 @@ class _PrincipalOperationsViewState extends State<PrincipalOperationsView> {
                             ),
                           ],
                           const SizedBox(height: AppSpacing.sm),
-                          _buildSegment(context, state, bloc, busy),
+                          _buildSegment(context, state: state, bloc: bloc, busy: busy),
                         ],
                       ),
                     ),
@@ -217,57 +217,61 @@ class _PrincipalOperationsViewState extends State<PrincipalOperationsView> {
     };
   }
 
-  Widget _buildSegment(BuildContext context, PrincipalOperationsState state, PrincipalOperationsBloc bloc, bool busy) =>
-      switch (state.segment) {
-        PrincipalOpsSegment.classes => OpsClassesSection(
-          classrooms: state.classrooms,
-          students: state.students,
-          selectedClassroomId: state.selectedClassroomId,
-          searchQuery: state.searchQuery,
-          searchController: _searchCtrl,
+  Widget _buildSegment(
+    BuildContext context, {
+    required PrincipalOperationsState state,
+    required PrincipalOperationsBloc bloc,
+    required bool busy,
+  }) => switch (state.segment) {
+    PrincipalOpsSegment.classes => OpsClassesSection(
+      classrooms: state.classrooms,
+      students: state.students,
+      selectedClassroomId: state.selectedClassroomId,
+      searchQuery: state.searchQuery,
+      searchController: _searchCtrl,
+      busy: busy,
+      onSelectClassroomFilter: (id) =>
+          bloc.add(OperationsStudentFilterChanged(classroomId: id, clearClassroom: id == null)),
+      onSearchChanged: (q) => bloc.add(OperationsStudentFilterChanged(search: q)),
+      onClearStudentFilters: () {
+        _searchCtrl.clear();
+        bloc.add(const OperationsStudentFilterChanged(clearClassroom: true, search: ''));
+      },
+      onAssignHomeroom: (cls) =>
+          showAssignHomeroomSheet(context, bloc: bloc, classroom: cls, candidates: state.teacherCandidates),
+      onChangeStudentStatus: (st) => showChangeStudentStatusSheet(context, bloc: bloc, student: st),
+      onTransferStudent: (st) =>
+          showTransferStudentSheet(context, bloc: bloc, student: st, classrooms: state.classrooms),
+    ),
+    PrincipalOpsSegment.parents => Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        StudentLeaveListSection(
+          items: state.studentLeaves,
           busy: busy,
-          onSelectClassroomFilter: (id) =>
-              bloc.add(OperationsStudentFilterChanged(classroomId: id, clearClassroom: id == null)),
-          onSearchChanged: (q) => bloc.add(OperationsStudentFilterChanged(search: q)),
-          onClearStudentFilters: () {
-            _searchCtrl.clear();
-            bloc.add(const OperationsStudentFilterChanged(clearClassroom: true, search: ''));
-          },
-          onAssignHomeroom: (cls) =>
-              showAssignHomeroomSheet(context, bloc: bloc, classroom: cls, candidates: state.teacherCandidates),
-          onChangeStudentStatus: (st) => showChangeStudentStatusSheet(context, bloc: bloc, student: st),
-          onTransferStudent: (st) =>
-              showTransferStudentSheet(context, bloc: bloc, student: st, classrooms: state.classrooms),
+          onReview: (item, approve) => OpsActionDialogs.reviewStudentLeave(context, item, approve),
         ),
-        PrincipalOpsSegment.parents => Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            StudentLeaveListSection(
-              items: state.studentLeaves,
-              busy: busy,
-              onReview: (item, approve) => OpsActionDialogs.reviewStudentLeave(context, item, approve),
-            ),
-            ParentFeedbackListSection(
-              items: state.parentFeedbacks,
-              busy: busy,
-              onRespond: (item) => OpsActionDialogs.respondFeedback(context, item),
-            ),
-            ProfileChangeListSection(
-              items: state.profileChanges,
-              busy: busy,
-              onReview: (item, approve) => OpsActionDialogs.reviewProfileChange(context, item, approve),
-            ),
-          ],
-        ),
-        PrincipalOpsSegment.security => OpsSecuritySection(
+        ParentFeedbackListSection(
+          items: state.parentFeedbacks,
           busy: busy,
-          dashboard: state.guardDashboard,
-          incidents: state.incidents,
-          activeEmergency: state.activeEmergency,
-          onAcknowledgeIncident: (item) => bloc.add(SecurityIncidentAcknowledged(item.id)),
-          onCloseIncident: (item) => OpsActionDialogs.closeIncident(context, item),
-          onResolveEmergency: (em) => OpsActionDialogs.resolveEmergency(context, em),
-          onIncidentMutated: () => bloc.add(const OperationsRefreshed()),
+          onRespond: (item) => OpsActionDialogs.respondFeedback(context, item),
         ),
-      };
+        ProfileChangeListSection(
+          items: state.profileChanges,
+          busy: busy,
+          onReview: (item, approve) => OpsActionDialogs.reviewProfileChange(context, item, approve),
+        ),
+      ],
+    ),
+    PrincipalOpsSegment.security => OpsSecuritySection(
+      busy: busy,
+      dashboard: state.guardDashboard,
+      incidents: state.incidents,
+      activeEmergency: state.activeEmergency,
+      onAcknowledgeIncident: (item) => bloc.add(SecurityIncidentAcknowledged(item.id)),
+      onCloseIncident: (item) => OpsActionDialogs.closeIncident(context, item),
+      onResolveEmergency: (em) => OpsActionDialogs.resolveEmergency(context, em),
+      onIncidentMutated: () => bloc.add(const OperationsRefreshed()),
+    ),
+  };
 }

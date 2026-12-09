@@ -1,19 +1,26 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+import '../../../../app/config/app_config.dart';
 import '../../../../app/theme/app_tokens.dart';
 import '../../../../core/localization/l10n.dart';
+import '../../../../core/platform/external_link_launcher.dart';
 import '../../../../core/widgets/app_dialogs.dart';
 import '../../domain/usecases/chat_usecases.dart';
 import '../bloc/chat_thread_bloc.dart';
+import 'chat_safety_dialog.dart';
 
-/// Hành động nhấn giữ trên tin nhắn: hỗ trợ sao chép cho cả hai phía, sửa/xóa cho tin của chính mình.
+/// Hành động nhấn giữ trên tin nhắn: sao chép cho cả hai phía, sửa/xóa cho tin của mình,
+/// và báo cáo vi phạm / hướng dẫn an toàn cho tin nhắn nhận được (`HN9-013`).
 Future<void> showChatMessageActions(
   BuildContext context, {
   required ThreadItem item,
   required ChatThreadBloc bloc,
   required bool canEditOrDelete,
+  bool isIncoming = false,
   ValueChanged<ThreadItem>? onStartInlineEdit,
+  AppConfig? configOverride,
+  ExternalLinkLauncher linkLauncher = const ExternalLinkLauncher(),
 }) async {
   if (item.message.deleted) return;
   final l10n = context.l10n;
@@ -29,6 +36,14 @@ Future<void> showChatMessageActions(
             title: Text(l10n.chatCopyAction),
             onTap: () => Navigator.of(sheetCtx).pop('copy'),
           ),
+          if (isIncoming)
+            ListTile(
+              key: const ValueKey<String>('chat.action.reportSafety'),
+              minTileHeight: AppSizes.minTouch + 4,
+              leading: Icon(Icons.flag_outlined, color: Theme.of(sheetCtx).colorScheme.error),
+              title: Text(l10n.chatReportSafetyAction),
+              onTap: () => Navigator.of(sheetCtx).pop('report_safety'),
+            ),
           if (canEditOrDelete) ...[
             ListTile(
               minTileHeight: AppSizes.minTouch + 4,
@@ -53,6 +68,17 @@ Future<void> showChatMessageActions(
     await Clipboard.setData(ClipboardData(text: item.message.body));
     if (!context.mounted) return;
     showLucianPopupToast(context, message: l10n.chatCopiedToast, tone: LucianToastTone.info);
+  } else if (action == 'report_safety') {
+    final otherUserId = bloc.state.conversation?.otherUserId ?? (isIncoming ? item.message.senderId : '');
+    await showChatSafetyDialog(
+      context,
+      bloc: bloc,
+      targetMessageId: item.message.id,
+      counterpartUserId: otherUserId,
+      isBlocked: bloc.state.isConversationBlocked,
+      configOverride: configOverride,
+      linkLauncher: linkLauncher,
+    );
   } else if (action == 'edit' && canEditOrDelete) {
     if (onStartInlineEdit != null) {
       onStartInlineEdit(item);

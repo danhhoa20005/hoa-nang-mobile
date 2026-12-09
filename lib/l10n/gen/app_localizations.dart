@@ -4352,6 +4352,102 @@ abstract class AppLocalizations {
   /// **'{current}/{max}'**
   String chatCharCount(int current, int max);
 
+  /// No description provided for @chatReportSafetyAction.
+  ///
+  /// In vi, this message translates to:
+  /// **'Báo cáo vi phạm / Hướng dẫn an toàn'**
+  String get chatReportSafetyAction;
+
+  /// No description provided for @chatSafetyCopyReportTemplate.
+  ///
+  /// In vi, this message translates to:
+  /// **'Sao chép mẫu báo cáo (đã che PII)'**
+  String get chatSafetyCopyReportTemplate;
+
+  /// No description provided for @chatSafetyReportTemplateCopied.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã sao chép mẫu báo cáo an toàn (không chứa dữ liệu cá nhân).'**
+  String get chatSafetyReportTemplateCopied;
+
+  /// No description provided for @chatSafetyOpenSupportLink.
+  ///
+  /// In vi, this message translates to:
+  /// **'Mở kênh hỗ trợ nhà trường'**
+  String get chatSafetyOpenSupportLink;
+
+  /// No description provided for @chatReportReasonLabel.
+  ///
+  /// In vi, this message translates to:
+  /// **'Lý do báo cáo tới Ban Giám hiệu'**
+  String get chatReportReasonLabel;
+
+  /// No description provided for @chatReportReasonInappropriate.
+  ///
+  /// In vi, this message translates to:
+  /// **'Nội dung chưa phù hợp môi trường sư phạm'**
+  String get chatReportReasonInappropriate;
+
+  /// No description provided for @chatReportReasonHarassment.
+  ///
+  /// In vi, this message translates to:
+  /// **'Quấy rối hoặc ngôn từ thiếu tôn trọng'**
+  String get chatReportReasonHarassment;
+
+  /// No description provided for @chatReportReasonSpam.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tin nhắn rác / lặp lại bất thường'**
+  String get chatReportReasonSpam;
+
+  /// No description provided for @chatReportReasonChildSafety.
+  ///
+  /// In vi, this message translates to:
+  /// **'Lo ngại liên quan an toàn trẻ em'**
+  String get chatReportReasonChildSafety;
+
+  /// No description provided for @chatReportReasonPrivacy.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chia sẻ thông tin cá nhân không phù hợp'**
+  String get chatReportReasonPrivacy;
+
+  /// No description provided for @chatReportSubmitBtn.
+  ///
+  /// In vi, this message translates to:
+  /// **'Gửi báo cáo chính thức tới Ban Giám hiệu'**
+  String get chatReportSubmitBtn;
+
+  /// No description provided for @chatReportSubmittedToast.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã gửi báo cáo tin nhắn tới Ban Giám hiệu nhà trường.'**
+  String get chatReportSubmittedToast;
+
+  /// No description provided for @chatBlockUserBtn.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chặn tin nhắn 1:1 với người này'**
+  String get chatBlockUserBtn;
+
+  /// No description provided for @chatUnblockUserBtn.
+  ///
+  /// In vi, this message translates to:
+  /// **'Bỏ chặn tin nhắn 1:1'**
+  String get chatUnblockUserBtn;
+
+  /// No description provided for @chatBlockedThreadBanner.
+  ///
+  /// In vi, this message translates to:
+  /// **'Hội thoại 1:1 đang tạm khóa gửi tin nhắn do thiết lập chặn an toàn. Các thông báo đón trả trẻ, điểm danh và thông báo trường vẫn hoạt động bình thường.'**
+  String get chatBlockedThreadBanner;
+
+  /// No description provided for @chatBlockUpdatedToast.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã cập nhật trạng thái chặn hội thoại 1:1.'**
+  String get chatBlockUpdatedToast;
+
   /// No description provided for @classroomsSwitchClass.
   ///
   /// In vi, this message translates to:
@@ -4807,6 +4903,30 @@ abstract class AppLocalizations {
   /// In vi, this message translates to:
   /// **'Xóa mũi tiêm {vaccineName} của bé {studentName}?'**
   String rdClsVaxDeleteBody(String vaccineName, String studentName);
+
+  /// No description provided for @clsReconcileCandidatesTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Phát hiện hồ sơ cùng họ tên và ngày sinh trong lớp'**
+  String get clsReconcileCandidatesTitle;
+
+  /// No description provided for @clsReconcileCandidatesBody.
+  ///
+  /// In vi, this message translates to:
+  /// **'Hệ thống tìm thấy hồ sơ trùng họ tên/ngày sinh trên danh sách lớp. Vì hai bé sinh đôi hoặc trùng tên có thể cùng ngày sinh, vui lòng kiểm tra mã học sinh bên dưới trước khi quyết định để tránh tạo trùng hồ sơ:'**
+  String get clsReconcileCandidatesBody;
+
+  /// No description provided for @clsReconcileConfirmExistingBtn.
+  ///
+  /// In vi, this message translates to:
+  /// **'Hồ sơ đã tạo rồi — đóng biểu mẫu'**
+  String get clsReconcileConfirmExistingBtn;
+
+  /// No description provided for @clsReconcileConfirmDistinctBtn.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đây là bé khác — mở khóa để gửi lại'**
+  String get clsReconcileConfirmDistinctBtn;
 
   /// No description provided for @appName.
   ///
@@ -24101,7 +24221,7 @@ abstract class AppLocalizations {
   /// No description provided for @settingsPrivacyDeletionBody.
   ///
   /// In vi, this message translates to:
-  /// **'Tài khoản người lớn (phụ huynh, giáo viên, nhân sự) do nhà trường cấp có thể yêu cầu khóa hoặc xóa qua văn phòng nhà trường hoặc đường dẫn xóa tài khoản chính thức. Hồ sơ học sinh, điểm danh và sức khỏe do nhà trường quản lý theo quy định lưu trữ giáo dục và không tự động bị xóa khi khóa tài khoản phụ huynh.'**
+  /// **'Tài khoản người lớn (phụ huynh, giáo viên, nhân sự) do nhà trường cấp: (1) Tạm khóa tài khoản đình chỉ ngay quyền đăng nhập trên mọi thiết bị nhưng giữ nguyên dữ liệu; (2) Yêu cầu xóa tài khoản sẽ xóa thông tin tài khoản cá nhân theo quy trình xác minh của nhà trường. Hồ sơ học sinh, điểm danh và sức khỏe của trẻ được nhà trường lưu giữ theo thời hạn pháp luật giáo dục quy định và không tự động bị xóa khi khóa hoặc xóa tài khoản phụ huynh.'**
   String get settingsPrivacyDeletionBody;
 
   /// No description provided for @settingsOfficialLinksTitle.
@@ -25747,6 +25867,54 @@ abstract class AppLocalizations {
   /// In vi, this message translates to:
   /// **'Vuốt hoặc bấm Quay lại lần nữa để thoát ứng dụng'**
   String get shellBackAgainToExit;
+
+  /// No description provided for @settingsOpenExternalLink.
+  ///
+  /// In vi, this message translates to:
+  /// **'Mở trang web'**
+  String get settingsOpenExternalLink;
+
+  /// No description provided for @settingsExternalLinkOpenFailed.
+  ///
+  /// In vi, this message translates to:
+  /// **'Không mở được trình duyệt ngoài. Đã hỗ trợ sao chép địa chỉ liên kết.'**
+  String get settingsExternalLinkOpenFailed;
+
+  /// No description provided for @settingsDataRightsRowTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Quyền dữ liệu, tạm khóa & xóa tài khoản'**
+  String get settingsDataRightsRowTitle;
+
+  /// No description provided for @settingsDataRightsRowSubtitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Phân biệt tạm khóa, xóa dữ liệu cá nhân và thời hạn lưu trữ hồ sơ trường'**
+  String get settingsDataRightsRowSubtitle;
+
+  /// No description provided for @settingsPrivacyLockOutcomeTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'1. Tạm khóa / thu hồi quyền đăng nhập'**
+  String get settingsPrivacyLockOutcomeTitle;
+
+  /// No description provided for @settingsPrivacyLockOutcomeBody.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đình chỉ ngay lập tức phiên đăng nhập hiện tại trên mọi thiết bị (khi mất máy hoặc tạm ngừng công tác/theo học), có thể khôi phục khi văn phòng nhà trường xác minh.'**
+  String get settingsPrivacyLockOutcomeBody;
+
+  /// No description provided for @settingsPrivacyEraseOutcomeTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'2. Xóa tài khoản cá nhân & lưu giữ hồ sơ học vụ'**
+  String get settingsPrivacyEraseOutcomeTitle;
+
+  /// No description provided for @settingsPrivacyEraseOutcomeBody.
+  ///
+  /// In vi, this message translates to:
+  /// **'Xóa thông tin tài khoản người dùng sau khi đối chiếu danh tính. Các hồ sơ bắt buộc theo quy định giáo dục và kế toán (học bạ, điểm danh, bàn giao trẻ, chứng từ học phí) được lưu trữ theo thời hạn luật định của nhà trường.'**
+  String get settingsPrivacyEraseOutcomeBody;
 
   /// No description provided for @payrollTitle.
   ///

@@ -7,7 +7,6 @@ import '../../../../app/router/app_paths.dart';
 import '../../../../app/shell/tenant_module_gate.dart';
 import '../../../../app/theme/app_tokens.dart';
 import '../../../../core/bloc/load_status.dart';
-import '../../../../core/errors/failure.dart';
 import '../../../../core/formatting/formatters.dart';
 import '../../../../core/localization/l10n.dart';
 import '../../../../core/session/tenant_modules.dart';
@@ -64,11 +63,10 @@ class StudentDetailView extends StatelessWidget {
               a.mutationStatus != b.mutationStatus &&
               b.mutationStatus == SubmitStatus.failure &&
               b.mutationFailure != null &&
-              b.mutationFailure is! TimeoutFailure &&
-              b.mutationFailure is! NetworkFailure,
-          listener: (context, s) => ScaffoldMessenger.of(
-            context,
-          ).showSnackBar(SnackBar(content: Text(failureMessage(l10n, s.mutationFailure!)))),
+              !b.hasUnknownMutation,
+          listener: (context, s) =>
+              ScaffoldMessenger.of(context)
+                  .showSnackBar(SnackBar(content: Text(failureMessage(l10n, s.mutationFailure!)))),
         ),
       ],
       child: BlocBuilder<StudentDetailBloc, StudentDetailState>(
@@ -169,9 +167,8 @@ class _DetailBody extends StatelessWidget {
     final canMutate = !state.mutationForbidden && isTenantModuleEnabled(context, TenantModules.students);
     final canCare = isTenantModuleEnabled(context, TenantModules.dailyCare);
     final canAttendance = isTenantModuleEnabled(context, TenantModules.attendance);
-    final hasUnknownMutation =
-        state.mutationStatus == SubmitStatus.failure &&
-        (state.mutationFailure is TimeoutFailure || state.mutationFailure is NetworkFailure);
+    final hasUnknownMutation = state.hasUnknownMutation;
+    final writeLocked = hasUnknownMutation || state.mutationStatus == SubmitStatus.submitting;
 
     final identitySubParts = <String>[
       if (detail.summary.className.isNotEmpty) detail.summary.className,
@@ -187,14 +184,12 @@ class _DetailBody extends StatelessWidget {
             title: l10n.acctUnknownWriteTitle,
             message: l10n.acctUnknownWriteFallback,
             reconcileLabel: l10n.attendanceReloadStatus,
-            onReconcile: () => bloc
-              ..add(const StudentDetailMutationCleared())
-              ..add(
-                StudentDetailRefreshed(
-                  attendanceEnabled: readTenantModuleEnabled(context, TenantModules.attendance),
-                  nutritionEnabled: readTenantModuleEnabled(context, TenantModules.nutrition),
-                ),
+            onReconcile: () => bloc.add(
+              StudentDetailRefreshed(
+                attendanceEnabled: readTenantModuleEnabled(context, TenantModules.attendance),
+                nutritionEnabled: readTenantModuleEnabled(context, TenantModules.nutrition),
               ),
+            ),
           ),
           const SizedBox(height: AppSpacing.sm),
         ],
@@ -261,7 +256,7 @@ class _DetailBody extends StatelessWidget {
                   icon: Icons.edit_outlined,
                   variant: AppButtonVariant.outlined,
                   expand: false,
-                  onPressed: () => _openEditStudent(context, detail),
+                  onPressed: writeLocked ? null : () => _openEditStudent(context, detail),
                 ),
             ],
           ),
@@ -287,6 +282,7 @@ class _DetailBody extends StatelessWidget {
         StudentHealthRecordsSection(
           detail: detail,
           canMutate: canMutate,
+          mutationLocked: writeLocked,
           onAddGrowth: () => showStudentGrowthSheet(context, detail: detail, bloc: bloc),
           onDeleteGrowth: (g) => _confirmDeleteGrowth(context, detail, g),
           onAddVaccination: () => showStudentVaccinationSheet(context, detail: detail, bloc: bloc),

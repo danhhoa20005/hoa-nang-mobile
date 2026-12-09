@@ -48,115 +48,117 @@ class _LucianAnnouncementPillState extends State<LucianAnnouncementPill> {
     final tactile = context.tactile;
     final reducedMotion = MediaQuery.disableAnimationsOf(context);
 
-    return Align(
-      alignment: Alignment.centerLeft,
-      child: AnimatedSize(
-        duration: reducedMotion ? AppDurations.reducedMotion : AppDurations.spring,
-        curve: const Cubic(0.3, 1.18, 0.45, 1.0),
-        alignment: Alignment.centerLeft,
-        child: Container(
-          constraints: const BoxConstraints(minHeight: 46),
-          padding: EdgeInsets.fromLTRB(7, AppSpacing.xs, _minimized ? 7 : AppSpacing.xs, AppSpacing.xs),
-          decoration: BoxDecoration(
-            color: scheme.surface,
-            borderRadius: AppRadius.chip,
-            border: Border.all(color: tactile.outlineSubtle, width: 1.15),
-            boxShadow: [
-              BoxShadow(color: tactile.cardShadow, blurRadius: 16, offset: const Offset(0, 6), spreadRadius: -4),
-            ],
+    final pill = Container(
+      constraints: const BoxConstraints(minHeight: 46),
+      padding: EdgeInsets.fromLTRB(7, AppSpacing.xs, _minimized ? 7 : AppSpacing.xs, AppSpacing.xs),
+      decoration: BoxDecoration(
+        color: scheme.surface,
+        borderRadius: AppRadius.chip,
+        border: Border.all(color: tactile.outlineSubtle, width: 1.15),
+        boxShadow: [BoxShadow(color: tactile.cardShadow, blurRadius: 16, offset: const Offset(0, 6), spreadRadius: -4)],
+      ),
+      child: Row(
+        mainAxisSize: _minimized ? MainAxisSize.min : MainAxisSize.max,
+        children: [
+          Semantics(
+            button: _minimized,
+            label: _minimized ? (widget.expandTooltip ?? widget.title) : null,
+            child: InkWell(
+              borderRadius: AppRadius.chip,
+              onTap: _minimized ? () => _setMinimized(false) : widget.onTap,
+              child: Container(
+                width: 32,
+                height: 32,
+                alignment: Alignment.center,
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  gradient: LinearGradient(
+                    begin: Alignment.topLeft,
+                    end: Alignment.bottomRight,
+                    colors: [tactile.brandFaceTop, tactile.actionStrong],
+                  ),
+                  boxShadow: [
+                    BoxShadow(
+                      color: tactile.brandFace.withValues(alpha: 0.35),
+                      blurRadius: 8,
+                      offset: const Offset(0, 3),
+                    ),
+                  ],
+                ),
+                child: const Icon(Icons.auto_awesome_rounded, size: 16, color: Colors.white),
+              ),
+            ),
           ),
-          child: Row(
-            mainAxisSize: _minimized ? MainAxisSize.min : MainAxisSize.max,
-            children: [
-              Semantics(
-                button: _minimized,
-                label: _minimized ? (widget.expandTooltip ?? widget.title) : null,
+          if (!_minimized) ...[
+            const SizedBox(width: AppSpacing.sm),
+            Expanded(
+              child: Semantics(
+                button: true,
+                label: '${widget.title} — ${widget.actionLabel}',
                 child: InkWell(
-                  borderRadius: AppRadius.chip,
-                  onTap: _minimized ? () => _setMinimized(false) : widget.onTap,
-                  child: Container(
-                    width: 32,
-                    height: 32,
-                    alignment: Alignment.center,
-                    decoration: BoxDecoration(
-                      shape: BoxShape.circle,
-                      gradient: LinearGradient(
-                        begin: Alignment.topLeft,
-                        end: Alignment.bottomRight,
-                        colors: [tactile.brandFaceTop, tactile.actionStrong],
-                      ),
-                      boxShadow: [
-                        BoxShadow(
-                          color: tactile.brandFace.withValues(alpha: 0.35),
-                          blurRadius: 8,
-                          offset: const Offset(0, 3),
+                  borderRadius: AppRadius.input,
+                  onTap: widget.onTap,
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(vertical: AppSpacing.xxs),
+                    child: Row(
+                      children: [
+                        Expanded(
+                          child: AppReadableText(
+                            widget.title,
+                            style: theme.textTheme.labelMedium?.copyWith(
+                              fontWeight: FontWeight.w700,
+                              color: scheme.onSurface,
+                            ),
+                            preferSingleLine: true,
+                            minSingleLineScale: 0.88,
+                          ),
+                        ),
+                        const SizedBox(width: AppSpacing.xs),
+                        Text(
+                          '${widget.actionLabel} →',
+                          style: theme.textTheme.labelSmall?.copyWith(
+                            color: tactile.linkText,
+                            fontWeight: FontWeight.w800,
+                          ),
                         ),
                       ],
                     ),
-                    child: const Icon(Icons.auto_awesome_rounded, size: 16, color: Colors.white),
                   ),
                 ),
               ),
-              if (!_minimized) ...[
-                const SizedBox(width: AppSpacing.sm),
-                Expanded(
-                  child: Semantics(
-                    button: true,
-                    label: '${widget.title} — ${widget.actionLabel}',
-                    child: InkWell(
-                      borderRadius: AppRadius.input,
-                      onTap: widget.onTap,
-                      child: Padding(
-                        padding: const EdgeInsets.symmetric(vertical: AppSpacing.xxs),
-                        child: Row(
-                          children: [
-                            Expanded(
-                              child: AppReadableText(
-                                widget.title,
-                                style: theme.textTheme.labelMedium?.copyWith(
-                                  fontWeight: FontWeight.w700,
-                                  color: scheme.onSurface,
-                                ),
-                                preferSingleLine: true,
-                                minSingleLineScale: 0.76,
-                              ),
-                            ),
-                            const SizedBox(width: AppSpacing.xs),
-                            Text(
-                              '${widget.actionLabel} →',
-                              style: theme.textTheme.labelSmall?.copyWith(
-                                color: tactile.linkText,
-                                fontWeight: FontWeight.w800,
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                    ),
-                  ),
+            ),
+            const SizedBox(width: AppSpacing.xxs),
+            Semantics(
+              button: true,
+              label:
+                  widget.dismissTooltip ??
+                  Localizations.of<AppLocalizations>(context, AppLocalizations)?.commonCollapse ??
+                  PureL10n.pCoreCollapse(),
+              child: InkWell(
+                borderRadius: AppRadius.chip,
+                onTap: () => _setMinimized(true),
+                child: const SizedBox(
+                  width: AppSizes.minTouch,
+                  height: AppSizes.minTouch,
+                  child: Icon(Icons.close_rounded, size: 16),
                 ),
-                const SizedBox(width: AppSpacing.xxs),
-                Semantics(
-                  button: true,
-                  label:
-                      widget.dismissTooltip ??
-                      Localizations.of<AppLocalizations>(context, AppLocalizations)?.commonCollapse ??
-                      PureL10n.pCoreCollapse(),
-                  child: InkWell(
-                    borderRadius: AppRadius.chip,
-                    onTap: () => _setMinimized(true),
-                    child: const SizedBox(
-                      width: AppSizes.minTouch,
-                      height: AppSizes.minTouch,
-                      child: Icon(Icons.close_rounded, size: 16),
-                    ),
-                  ),
-                ),
-              ],
-            ],
-          ),
-        ),
+              ),
+            ),
+          ],
+        ],
       ),
+    );
+
+    return Align(
+      alignment: Alignment.centerLeft,
+      child: reducedMotion
+          ? pill
+          : AnimatedSize(
+              duration: AppDurations.spring,
+              curve: const Cubic(0.3, 1.18, 0.45, 1.0),
+              alignment: Alignment.centerLeft,
+              child: pill,
+            ),
     );
   }
 }

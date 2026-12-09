@@ -101,9 +101,8 @@ void main() {
     listBloc = _MockTuitionListBloc();
     detailBloc = _MockTuitionDetailBloc();
     receiptBloc = _MockTuitionReceiptBloc();
-    when(
-      () => childBloc.state,
-    ).thenReturn(const ChildSelectorState(status: LoadStatus.success, children: [_child], selectedId: 'stu-1'));
+    when(() => childBloc.state)
+        .thenReturn(const ChildSelectorState(status: LoadStatus.success, children: [_child], selectedId: 'stu-1'));
     sl
       ..registerFactory<TuitionListBloc>(() => listBloc)
       ..registerFactory<TuitionDetailBloc>(() => detailBloc)
@@ -180,9 +179,8 @@ void main() {
         lastUpdated: DateTime.utc(2026, 11, 30, 4),
       ),
     );
-    when(
-      () => receiptBloc.state,
-    ).thenReturn(TuitionReceiptState(status: LoadStatus.success, paymentId: 'pay-1', receipt: _receipt));
+    when(() => receiptBloc.state)
+        .thenReturn(TuitionReceiptState(status: LoadStatus.success, paymentId: 'pay-1', receipt: _receipt));
 
     await tester.pumpWidget(
       _wrap(
@@ -223,9 +221,8 @@ void main() {
       totalAmount: null,
       paidAmount: null,
     );
-    when(
-      () => receiptBloc.state,
-    ).thenReturn(TuitionReceiptState(status: LoadStatus.success, paymentId: 'pay-9', receipt: nullReceipt));
+    when(() => receiptBloc.state)
+        .thenReturn(TuitionReceiptState(status: LoadStatus.success, paymentId: 'pay-9', receipt: nullReceipt));
 
     await tester.pumpWidget(
       _wrap(

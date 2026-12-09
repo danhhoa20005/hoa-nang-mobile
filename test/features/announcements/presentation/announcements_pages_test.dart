@@ -32,9 +32,8 @@ void main() {
     listBloc = _MockAnnouncementsBloc();
     formBloc = _MockFormBloc();
     classBloc = _MockClassSelectorBloc();
-    when(
-      () => classBloc.state,
-    ).thenReturn(const ClassSelectorState(status: LoadStatus.success, classrooms: [_classroom], selectedId: 'cls1'));
+    when(() => classBloc.state)
+        .thenReturn(const ClassSelectorState(status: LoadStatus.success, classrooms: [_classroom], selectedId: 'cls1'));
     when(() => formBloc.state).thenReturn(const AnnouncementFormState());
   });
 

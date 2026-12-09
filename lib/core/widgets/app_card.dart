@@ -251,12 +251,8 @@ class AppSectionHeader extends StatelessWidget {
       header: true,
       child: Text(
         title,
-        style: Theme.of(context).textTheme.titleMedium?.copyWith(
-          fontSize: 17.5,
-          height: 23 / 17.5,
-          fontWeight: FontWeight.w800,
-          letterSpacing: -0.25,
-        ),
+        style: Theme.of(context).textTheme.titleMedium
+            ?.copyWith(fontSize: 17.5, height: 23 / 17.5, fontWeight: FontWeight.w800, letterSpacing: -0.25),
       ),
     );
     final actionBtn = hasAction

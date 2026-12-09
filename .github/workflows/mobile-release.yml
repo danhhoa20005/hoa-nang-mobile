@@ -60,16 +60,16 @@ jobs:
             exit 1
           fi
 
-      - name: Setup Java 17 & Flutter 3.44.4
+      - name: Setup Java 17 & Flutter 3.47.9
         uses: actions/setup-java@b6effb05e454b25005698d916606bdc6ffcbf961 # v5
         with:
           distribution: temurin
           java-version: '17'
 
-      - name: Setup Flutter 3.44.4 (pinned)
+      - name: Setup Flutter 3.47.9 (pinned)
         uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2
         with:
-          flutter-version: '3.44.4'
+          flutter-version: '3.47.9'
           channel: stable
           cache: true
 
@@ -141,6 +141,7 @@ jobs:
           flutter build appbundle --release \
             --dart-define=APP_ENV=prod \
             --dart-define=APP_CHANNEL=store \
+            --dart-define=REQUIRE_STORE_URLS=true \
             --dart-define=APP_GIT_SHA="$GITHUB_SHA" \
             --dart-define=ENABLE_GITHUB_SELF_UPDATE=false \
             --dart-define=API_BASE_URL="$API_URL" \
@@ -169,4 +170,114 @@ jobs:
             ${{ steps.layout.outputs.mobile_prefix }}build/app/outputs/bundle/release/app-release.aab
             ${{ steps.layout.outputs.mobile_prefix }}build/app/outputs/bundle/release/app-release.aab.sha256
             ${{ steps.layout.outputs.mobile_prefix }}build/app/outputs/bundle/release/release-provenance.json
+          retention-days: 30
+
+  verify-ios-release-archive:
+    name: Verify & Build Production iOS Release Bundle / IPA (macOS 26 / Xcode 26)
+    runs-on: macos-26
+    environment: production-mobile-release
+    timeout-minutes: 35
+    steps:
+      - name: Checkout immutable tag/commit
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+
+      - name: Detect mobile root directory
+        id: layout
+        run: |
+          if [ -d mobile ] && [ -f mobile/pubspec.yaml ]; then
+            MOBILE_DIR="mobile"
+            MOBILE_PREFIX="mobile/"
+          else
+            MOBILE_DIR="."
+            MOBILE_PREFIX=""
+          fi
+          echo "mobile_dir=${MOBILE_DIR}" >> "$GITHUB_OUTPUT"
+          echo "mobile_prefix=${MOBILE_PREFIX}" >> "$GITHUB_OUTPUT"
+          echo "MOBILE_DIR=${MOBILE_DIR}" >> "$GITHUB_ENV"
+
+      - name: Setup Flutter 3.47.9 (pinned)
+        uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2
+        with:
+          flutter-version: '3.47.9'
+          channel: stable
+          cache: true
+
+      - name: Validate iOS Store Provenance, Deployment Target 15.0 & Privacy Manifest
+        working-directory: ${{ steps.layout.outputs.mobile_dir }}
+        env:
+          REF_NAME: ${{ github.ref_name }}
+          REF_TYPE: ${{ github.ref_type }}
+          API_URL: ${{ github.event.inputs.api_base_url || vars.PROD_API_BASE_URL }}
+          PRIVACY_URL: ${{ vars.PRIVACY_POLICY_URL }}
+          TERMS_URL: ${{ vars.TERMS_URL }}
+          SUPPORT_URL: ${{ vars.SUPPORT_URL }}
+          ACCOUNT_DELETION_URL: ${{ vars.ACCOUNT_DELETION_URL }}
+          APPLE_TEAM_ID: ${{ secrets.APPLE_DISTRIBUTION_TEAM_ID }}
+        run: |
+          xcodebuild -version
+          python3 tools/scan_secrets.py
+          python3 tools/verify_supply_chain.py
+          if [[ "$REF_TYPE" == "tag" ]]; then
+            python3 tools/verify_version_provenance.py \
+              --git-tag "$REF_NAME" \
+              --git-sha "$GITHUB_SHA" \
+              --channel store \
+              --require-store-urls \
+              --api-url "$API_URL" \
+              --privacy-url "$PRIVACY_URL" \
+              --terms-url "$TERMS_URL" \
+              --support-url "$SUPPORT_URL" \
+              --account-deletion-url "$ACCOUNT_DELETION_URL"
+          else
+            python3 tools/verify_version_provenance.py \
+              --git-sha "$GITHUB_SHA" \
+              --channel store \
+              --require-store-urls \
+              --api-url "$API_URL" \
+              --privacy-url "$PRIVACY_URL" \
+              --terms-url "$TERMS_URL" \
+              --support-url "$SUPPORT_URL" \
+              --account-deletion-url "$ACCOUNT_DELETION_URL"
+          fi
+          if [[ "$APPLE_TEAM_ID" == "8PH76Z79P7" ]]; then
+            echo "ERROR: Personal development team ID 8PH76Z79P7 cannot be used for App Store distribution."
+            exit 1
+          fi
+          plutil -lint ios/Runner/Info.plist ios/Runner/PrivacyInfo.xcprivacy
+          grep -q "ITSAppUsesNonExemptEncryption" ios/Runner/Info.plist
+
+      - name: Build iOS release bundle (--no-codesign) & verify compiled PrivacyInfo.xcprivacy
+        working-directory: ${{ steps.layout.outputs.mobile_dir }}
+        env:
+          API_URL: ${{ github.event.inputs.api_base_url || vars.PROD_API_BASE_URL }}
+          PRIVACY_URL: ${{ vars.PRIVACY_POLICY_URL }}
+          TERMS_URL: ${{ vars.TERMS_URL }}
+          SUPPORT_URL: ${{ vars.SUPPORT_URL }}
+          ACCOUNT_DELETION_URL: ${{ vars.ACCOUNT_DELETION_URL }}
+        run: |
+          flutter pub get --enforce-lockfile
+          flutter build ios --release --no-codesign \
+            --dart-define=APP_ENV=prod \
+            --dart-define=APP_CHANNEL=store \
+            --dart-define=REQUIRE_STORE_URLS=true \
+            --dart-define=APP_GIT_SHA="$GITHUB_SHA" \
+            --dart-define=ENABLE_GITHUB_SELF_UPDATE=false \
+            --dart-define=API_BASE_URL="$API_URL" \
+            --dart-define=PRIVACY_POLICY_URL="$PRIVACY_URL" \
+            --dart-define=TERMS_URL="$TERMS_URL" \
+            --dart-define=SUPPORT_URL="$SUPPORT_URL" \
+            --dart-define=ACCOUNT_DELETION_URL="$ACCOUNT_DELETION_URL"
+          test -f build/ios/iphoneos/Runner.app/PrivacyInfo.xcprivacy
+          plutil -lint build/ios/iphoneos/Runner.app/PrivacyInfo.xcprivacy build/ios/iphoneos/Runner.app/Info.plist
+          python3 tools/verify_version_provenance.py \
+            --git-sha "$GITHUB_SHA" \
+            --channel store \
+            --artifact build/ios/iphoneos/Runner.app/Info.plist \
+            --emit-manifest build/ios/iphoneos/ios-release-provenance.json
+
+      - name: Upload iOS release provenance manifest
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+        with:
+          name: kindexa-ios-provenance-${{ github.sha }}
+          path: ${{ steps.layout.outputs.mobile_prefix }}build/ios/iphoneos/ios-release-provenance.json
           retention-days: 30

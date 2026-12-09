@@ -125,6 +125,11 @@ jobs:
           python3 tools/verify_version_provenance.py
           python3 tools/verify_supply_chain.py --self-test
           python3 tools/verify_supply_chain.py
+          python3 tools/verify_coverage_ratchet.py --self-test
+          python3 tools/verify_doc_inventory.py --self-test
+          python3 tools/verify_doc_inventory.py
+          python3 tools/verify_guard_mutations.py --self-test
+          python3 tools/verify_guard_mutations.py
 
       - name: Check bash syntax of hooks and gate scripts
         run: |
@@ -137,10 +142,10 @@ jobs:
           bash -n "$MOBILE_DIR/tools/check_file_length.sh"
           bash -n "$MOBILE_DIR/tools/run_quality_gates.sh"
 
-      - name: Setup Flutter 3.44.4 (pinned)
+      - name: Setup Flutter 3.47.9 (pinned)
         uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2
         with:
-          flutter-version: '3.44.4'
+          flutter-version: '3.47.9'
           channel: stable
           cache: true
 
@@ -189,10 +194,10 @@ jobs:
           echo "mobile_prefix=${MOBILE_PREFIX}" >> "$GITHUB_OUTPUT"
           echo "MOBILE_DIR=${MOBILE_DIR}" >> "$GITHUB_ENV"
 
-      - name: Setup Flutter 3.44.4 (pinned)
+      - name: Setup Flutter 3.47.9 (pinned)
         uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2
         with:
-          flutter-version: '3.44.4'
+          flutter-version: '3.47.9'
           channel: stable
           cache: true
 
@@ -202,21 +207,11 @@ jobs:
           flutter pub get --enforce-lockfile
           TZ=UTC flutter test --exclude-tags=golden --coverage -r compact
 
-      - name: Summarize LCOV line coverage
+      - name: Verify 4-tier & 28-feature LCOV coverage ratchet (HN9-015)
         working-directory: ${{ steps.layout.outputs.mobile_dir }}
         run: |
-          python3 - <<'PY'
-          import pathlib
-          lcov = pathlib.Path('coverage/lcov.info')
-          lf = lh = 0
-          for line in lcov.read_text(encoding='utf-8').splitlines():
-              if line.startswith('LF:'):
-                  lf += int(line[3:])
-              elif line.startswith('LH:'):
-                  lh += int(line[3:])
-          pct = (lh / lf * 100.0) if lf else 0.0
-          print(f'Line coverage: {lh}/{lf} ({pct:.2f}%)')
-          PY
+          python3 tools/verify_coverage_ratchet.py --self-test
+          python3 tools/verify_coverage_ratchet.py --lcov coverage/lcov.info --baseline tools/coverage_baseline.json
 
       - name: Upload LCOV coverage artifact
         uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
@@ -249,10 +244,10 @@ jobs:
           echo "mobile_prefix=${MOBILE_PREFIX}" >> "$GITHUB_OUTPUT"
           echo "MOBILE_DIR=${MOBILE_DIR}" >> "$GITHUB_ENV"
 
-      - name: Setup Flutter 3.44.4 (pinned)
+      - name: Setup Flutter 3.47.9 (pinned)
         uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2
         with:
-          flutter-version: '3.44.4'
+          flutter-version: '3.47.9'
           channel: stable
           cache: true
 
@@ -285,14 +280,14 @@ jobs:
           echo "mobile_prefix=${MOBILE_PREFIX}" >> "$GITHUB_OUTPUT"
           echo "MOBILE_DIR=${MOBILE_DIR}" >> "$GITHUB_ENV"
 
-      - name: Setup Flutter 3.44.4 (pinned)
+      - name: Setup Flutter 3.47.9 (pinned)
         uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2
         with:
-          flutter-version: '3.44.4'
+          flutter-version: '3.47.9'
           channel: stable
           cache: true
 
-      - name: Generate canonical Linux (ubuntu-24.04 + Flutter 3.44.4) golden PNGs
+      - name: Generate canonical Linux (ubuntu-24.04 + Flutter 3.47.9) golden PNGs
         working-directory: ${{ steps.layout.outputs.mobile_dir }}
         run: |
           flutter pub get --enforce-lockfile

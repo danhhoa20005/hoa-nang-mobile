@@ -31,6 +31,15 @@ DART_BUILD_NUMBER_RE = re.compile(
 )
 GIT_TAG_RE = re.compile(r"^(?:refs/tags/)?v([0-9]+\.[0-9]+\.[0-9]+)(?:\+([1-9][0-9]*))?$")
 HEX_SHA_RE = re.compile(r"^[0-9a-fA-F]{7,40}$")
+PUBSPEC_SDK_FLOOR_RE = re.compile(r"^\s*sdk:\s*['\"]?\^?([0-9]+)\.([0-9]+)\.([0-9]+)", re.MULTILINE)
+WORKFLOW_FLUTTER_PIN_RE = re.compile(r"flutter-version:\s*['\"]?([0-9]+)\.([0-9]+)\.([0-9]+)['\"]?")
+PODFILE_IOS_RE = re.compile(r"platform\s*:ios\s*,\s*['\"]([0-9]+\.[0-9]+)['\"]")
+PBXPROJ_IOS_RE = re.compile(r"IPHONEOS_DEPLOYMENT_TARGET\s*=\s*([0-9]+\.[0-9]+)\s*;")
+
+# GHSA-frr6-h895-5pxp patched minimum floor (Flutter >= 3.47.8, Dart >= 3.13.7)
+MIN_FLUTTER_VERSION = (3, 47, 8)
+MIN_DART_VERSION = (3, 13, 7)
+EXPECTED_IOS_DEPLOYMENT_TARGET = "15.0"
 
 
 def parse_pubspec_version(pubspec_text: str) -> tuple[str, int]:
@@ -46,6 +55,88 @@ def parse_app_build_info(dart_text: str) -> tuple[str, int]:
     if not m_ver or not m_num:
         raise ValueError("app_build_info.dart missing canonical APP_VERSION / APP_BUILD_NUMBER defaults")
     return m_ver.group(1), int(m_num.group(1))
+
+
+def parse_semver_tuple(raw: str, label: str) -> tuple[int, int, int]:
+    m = re.match(r"^\s*([0-9]+)\.([0-9]+)\.([0-9]+)", (raw or "").strip())
+    if not m:
+        raise ValueError(f"Invalid semantic version for {label}: '{raw}'")
+    return int(m.group(1)), int(m.group(2)), int(m.group(3))
+
+
+def validate_sdk_and_platform_floor(
+    *,
+    pubspec_text: str,
+    workflow_texts: dict[str, str] | None = None,
+    podfile_text: str | None = None,
+    pbxproj_text: str | None = None,
+    runtime_flutter_version: str | None = None,
+    runtime_dart_version: str | None = None,
+) -> None:
+    m_sdk = PUBSPEC_SDK_FLOOR_RE.search(pubspec_text)
+    if not m_sdk:
+        raise ValueError("pubspec.yaml missing valid environment.sdk floor ('sdk: ^X.Y.Z')")
+    pubspec_dart = (int(m_sdk.group(1)), int(m_sdk.group(2)), int(m_sdk.group(3)))
+    if pubspec_dart < MIN_DART_VERSION:
+        raise ValueError(
+            f"pubspec.yaml Dart SDK floor {'.'.join(map(str, pubspec_dart))} is below "
+            f"GHSA-frr6-h895-5pxp minimum {'.'.join(map(str, MIN_DART_VERSION))}"
+        )
+
+    if runtime_flutter_version is not None:
+        fl_tuple = parse_semver_tuple(runtime_flutter_version, "Flutter SDK")
+        if fl_tuple < MIN_FLUTTER_VERSION:
+            raise ValueError(
+                f"Active Flutter SDK {runtime_flutter_version} is below GHSA-frr6-h895-5pxp "
+                f"patched floor {'.'.join(map(str, MIN_FLUTTER_VERSION))}"
+            )
+    if runtime_dart_version is not None:
+        dt_tuple = parse_semver_tuple(runtime_dart_version, "Dart SDK")
+        if dt_tuple < MIN_DART_VERSION:
+            raise ValueError(
+                f"Active Dart SDK {runtime_dart_version} is below GHSA-frr6-h895-5pxp "
+                f"patched floor {'.'.join(map(str, MIN_DART_VERSION))}"
+            )
+
+    if workflow_texts:
+        for wf_name, wf_text in workflow_texts.items():
+            pins = WORKFLOW_FLUTTER_PIN_RE.findall(wf_text)
+            if not pins:
+                raise ValueError(f"Workflow {wf_name} missing explicit flutter-version pin")
+            for pin in pins:
+                pin_tuple = (int(pin[0]), int(pin[1]), int(pin[2]))
+                if pin_tuple < MIN_FLUTTER_VERSION:
+                    raise ValueError(
+                        f"Workflow {wf_name} pins Flutter {'.'.join(pin)}, below "
+                        f"GHSA-frr6-h895-5pxp minimum {'.'.join(map(str, MIN_FLUTTER_VERSION))}"
+                    )
+
+    if podfile_text is not None:
+        m_pod = PODFILE_IOS_RE.search(podfile_text)
+        if not m_pod or m_pod.group(1) != EXPECTED_IOS_DEPLOYMENT_TARGET:
+            got = m_pod.group(1) if m_pod else "missing"
+            raise ValueError(
+                f"ios/Podfile platform :ios must be '{EXPECTED_IOS_DEPLOYMENT_TARGET}' (got '{got}')"
+            )
+
+    if pbxproj_text is not None:
+        targets = PBXPROJ_IOS_RE.findall(pbxproj_text)
+        if not targets or any(t != EXPECTED_IOS_DEPLOYMENT_TARGET for t in targets):
+            raise ValueError(
+                f"ios/Runner.xcodeproj/project.pbxproj IPHONEOS_DEPLOYMENT_TARGET must be "
+                f"{EXPECTED_IOS_DEPLOYMENT_TARGET} across all configurations (got {sorted(set(targets))})"
+            )
+
+
+def detect_active_flutter_sdk() -> tuple[str | None, str | None]:
+    try:
+        raw = subprocess.check_output(
+            ["flutter", "--version", "--machine"], text=True, stderr=subprocess.DEVNULL
+        )
+        data = json.loads(raw)
+        return data.get("frameworkVersion"), data.get("dartSdkVersion")
+    except (OSError, subprocess.CalledProcessError, json.JSONDecodeError):
+        return None, None
 
 
 def validate_parity(
@@ -225,6 +316,34 @@ def run_self_test() -> int:
         except ValueError:
             pass
     print("PASS [verify_version_provenance --self-test]: Store URL gate 1/1 valid & 7/7 invalid fixtures verified.")
+
+    good_sdk_kwargs = {
+        "pubspec_text": "name: school_mobile\nversion: 0.2.5+7\nenvironment:\n  sdk: ^3.13.7\n",
+        "workflow_texts": {"mobile-quality-gates.yml": "flutter-version: '3.47.9'\n"},
+        "podfile_text": "platform :ios, '15.0'\n",
+        "pbxproj_text": "IPHONEOS_DEPLOYMENT_TARGET = 15.0;\nIPHONEOS_DEPLOYMENT_TARGET = 15.0;\n",
+        "runtime_flutter_version": "3.47.9",
+        "runtime_dart_version": "3.13.7",
+    }
+    validate_sdk_and_platform_floor(**good_sdk_kwargs)
+    bad_sdk_cases = [
+        ("unpatched_pubspec_dart", {"pubspec_text": "name: school_mobile\nenvironment:\n  sdk: ^3.12.2\n"}),
+        ("unpatched_workflow_flutter", {"workflow_texts": {"mobile-quality-gates.yml": "flutter-version: '3.44.4'\n"}}),
+        ("unpatched_runtime_flutter", {"runtime_flutter_version": "3.47.7"}),
+        ("unpatched_runtime_dart", {"runtime_dart_version": "3.13.6"}),
+        ("podfile_ios_drift", {"podfile_text": "platform :ios, '13.0'\n"}),
+        ("pbxproj_ios_drift", {"pbxproj_text": "IPHONEOS_DEPLOYMENT_TARGET = 13.0;\n"}),
+    ]
+    for label, sdk_override in bad_sdk_cases:
+        candidate_sdk = dict(good_sdk_kwargs)
+        candidate_sdk.update(sdk_override)
+        try:
+            validate_sdk_and_platform_floor(**candidate_sdk)
+            print(f"SELF-TEST FAIL: expected ValueError for SDK/iOS floor fixture {label}", file=sys.stderr)
+            return 1
+        except ValueError:
+            pass
+    print("PASS [verify_version_provenance --self-test]: GHSA-frr6-h895-5pxp SDK & iOS 15.0 floor 1/1 valid & 6/6 downgrade fixtures verified.")
     return 0
 
 
@@ -261,12 +380,31 @@ def main() -> int:
     )
 
     try:
+        pubspec_text = (mobile_root / "pubspec.yaml").read_text(encoding="utf-8")
         ver, build = validate_parity(
-            pubspec_text=(mobile_root / "pubspec.yaml").read_text(encoding="utf-8"),
+            pubspec_text=pubspec_text,
             dart_text=(mobile_root / "lib/core/config/app_build_info.dart").read_text(encoding="utf-8"),
             gradle_text=(mobile_root / "android/app/build.gradle.kts").read_text(encoding="utf-8"),
             plist_text=(mobile_root / "ios/Runner/Info.plist").read_text(encoding="utf-8"),
             git_tag=args.git_tag,
+        )
+        workflows_dir = (
+            mobile_root / ".github/workflows"
+            if (mobile_root / ".github/workflows").is_dir()
+            else mobile_root.parent / ".github/workflows"
+        )
+        wf_texts = {
+            wf.name: wf.read_text(encoding="utf-8")
+            for wf in sorted(workflows_dir.glob("mobile-*.yml"))
+        } if workflows_dir.is_dir() else {}
+        runtime_flutter, runtime_dart = detect_active_flutter_sdk()
+        validate_sdk_and_platform_floor(
+            pubspec_text=pubspec_text,
+            workflow_texts=wf_texts,
+            podfile_text=(mobile_root / "ios/Podfile").read_text(encoding="utf-8"),
+            pbxproj_text=(mobile_root / "ios/Runner.xcodeproj/project.pbxproj").read_text(encoding="utf-8"),
+            runtime_flutter_version=runtime_flutter,
+            runtime_dart_version=runtime_dart,
         )
         git_sha = resolve_git_sha(mobile_root, args.git_sha)
         checked_urls = None
@@ -306,6 +444,10 @@ def main() -> int:
             "channel": args.channel,
             "gitSha": git_sha,
             "gitTag": args.git_tag or None,
+            "flutterVersion": runtime_flutter,
+            "dartVersion": runtime_dart,
+            "tlsAdvisoryRemediated": "GHSA-frr6-h895-5pxp",
+            "iosDeploymentTarget": EXPECTED_IOS_DEPLOYMENT_TARGET,
             "storeUrlsValidated": bool(checked_urls),
             "artifacts": artifacts_meta,
         }

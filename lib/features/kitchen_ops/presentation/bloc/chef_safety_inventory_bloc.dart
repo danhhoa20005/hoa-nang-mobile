@@ -24,36 +24,9 @@ class ChefSafetyInventoryBloc extends Bloc<ChefSafetyInventoryEvent, ChefSafetyI
       super(const ChefSafetyInventoryState()) {
     on<ChefSafetyInventoryLoaded>(_onLoaded, transformer: restartable());
     on<ChefSafetyInventoryRefreshed>(_onRefreshed, transformer: droppable());
-    on<ChefSafetyStepSubmitted>(_onSafetyStep, transformer: droppable());
-    on<ChefFoodSampleCreated>(_onFoodSampleCreated, transformer: droppable());
-    on<ChefFoodSampleDisposed>(
-      (e, emit) => _runWrite(
-        emit,
-        () => _repo.disposeFoodSample(sampleId: e.sampleId, status: e.status, notes: e.notes),
-        e.status == 'disposed_normal'
-            ? PureL10n.pKitchMsgSampleDisposedNormal()
-            : PureL10n.pKitchMsgSampleStatusUpdated(),
-        chefOnly: true,
-      ),
-      transformer: droppable(),
-    );
-    on<ChefIngredientCreated>(_onIngredientCreated, transformer: droppable());
-    on<ChefInventoryImported>(_onInventoryImported, transformer: droppable());
-    on<ChefInventoryExported>(_onInventoryExported, transformer: droppable());
-    on<ChefInventoryReturned>(_onInventoryReturned, transformer: droppable());
-    on<ChefInventoryDisposed>(
-      (e, emit) => _runWrite(
-        emit,
-        () => _repo.disposeInventoryLot(lotId: e.lotId, reason: e.reason),
-        PureL10n.pKitchMsgLotDisposed(),
-      ),
-      transformer: droppable(),
-    );
-    on<ChefKitchenRequestCreated>(_onKitchenRequestCreated, transformer: droppable());
-    on<ChefProcurementRequestCreated>(_onProcurementRequestCreated, transformer: droppable());
-    on<ChefSupplierCreated>(_onSupplierCreated, transformer: droppable());
-    on<ChefEquipmentCreated>(_onEquipmentCreated, transformer: droppable());
-    on<ChefEquipmentMaintenanceLogged>(_onEquipmentMaintenanceLogged, transformer: droppable());
+    on<ChefSafetySampleWriteEvent>(_onSafetySampleWrite, transformer: droppable());
+    on<ChefInventoryStockWriteEvent>(_onInventoryStockWrite, transformer: droppable());
+    on<ChefResourceRequestWriteEvent>(_onResourceRequestWrite, transformer: droppable());
     on<ChefSafetyInventoryFeedbackCleared>(
       (_, emit) => emit(state.copyWith(submitStatus: SubmitStatus.idle, clearSubmitFailure: true, clearFeedback: true)),
     );
@@ -155,152 +128,170 @@ class ChefSafetyInventoryBloc extends Bloc<ChefSafetyInventoryEvent, ChefSafetyI
     });
   }
 
-  Future<void> _onSafetyStep(ChefSafetyStepSubmitted e, Emitter<ChefSafetyInventoryState> emit) => _runWrite(
-    emit,
-    () => _repo.recordSafetyStep(
-      dateKey: state.dateKey.isNotEmpty ? state.dateKey : SchoolTime.todayKey(_clock()),
-      mealType: e.mealType,
-      step: e.step,
-      checks: e.checks,
-      note: e.note,
-    ),
-    PureL10n.pKitchMsgSafetyStepSaved(e.step, e.mealType.label),
-    chefOnly: true,
-  );
+  Future<void> _onSafetySampleWrite(ChefSafetySampleWriteEvent event, Emitter<ChefSafetyInventoryState> emit) {
+    final effectiveDate = state.dateKey.isNotEmpty ? state.dateKey : SchoolTime.todayKey(_clock());
+    return switch (event) {
+      ChefSafetyStepSubmitted() => _runWrite(
+        emit,
+        () => _repo.recordSafetyStep(
+          dateKey: effectiveDate,
+          mealType: event.mealType,
+          step: event.step,
+          checks: event.checks,
+          note: event.note,
+        ),
+        PureL10n.pKitchMsgSafetyStepSaved(event.step, event.mealType.label),
+        chefOnly: true,
+      ),
+      ChefFoodSampleCreated() => _runWrite(
+        emit,
+        () => _repo.createFoodSample(
+          sampleCode: event.sampleCode,
+          mealDateKey: effectiveDate,
+          mealType: event.mealType,
+          dishName: event.dishName,
+          dishCategory: event.dishCategory,
+          sampleWeightGram: event.sampleWeightGram,
+          sampleUnit: event.sampleUnit,
+          storageTemperature: event.storageTemperature,
+          storageFridge: event.storageFridge,
+          notes: event.notes,
+        ),
+        PureL10n.pKitchMsgSampleCreated(event.dishName),
+        chefOnly: true,
+      ),
+      ChefFoodSampleDisposed(:final sampleId, :final status, :final notes) => _runWrite(
+        emit,
+        () => _repo.disposeFoodSample(sampleId: sampleId, status: status, notes: notes),
+        status == 'disposed_normal'
+            ? PureL10n.pKitchMsgSampleDisposedNormal()
+            : PureL10n.pKitchMsgSampleStatusUpdated(),
+        chefOnly: true,
+      ),
+    };
+  }
 
-  Future<void> _onFoodSampleCreated(ChefFoodSampleCreated e, Emitter<ChefSafetyInventoryState> emit) => _runWrite(
-    emit,
-    () => _repo.createFoodSample(
-      sampleCode: e.sampleCode,
-      mealDateKey: state.dateKey.isNotEmpty ? state.dateKey : SchoolTime.todayKey(_clock()),
-      mealType: e.mealType,
-      dishName: e.dishName,
-      dishCategory: e.dishCategory,
-      sampleWeightGram: e.sampleWeightGram,
-      sampleUnit: e.sampleUnit,
-      storageTemperature: e.storageTemperature,
-      storageFridge: e.storageFridge,
-      notes: e.notes,
-    ),
-    PureL10n.pKitchMsgSampleCreated(e.dishName),
-    chefOnly: true,
-  );
+  Future<void> _onInventoryStockWrite(ChefInventoryStockWriteEvent event, Emitter<ChefSafetyInventoryState> emit) {
+    final effectiveDate = state.dateKey.isNotEmpty ? state.dateKey : SchoolTime.todayKey(_clock());
+    return switch (event) {
+      ChefIngredientCreated() => _runWrite(
+        emit,
+        () => _repo.createIngredient(
+          name: event.name,
+          category: event.category,
+          unit: event.unit,
+          minStockAlert: event.minStockAlert,
+          description: event.description,
+        ),
+        PureL10n.pKitchMsgIngredientCreated(event.name),
+      ),
+      ChefInventoryImported() => _runWrite(
+        emit,
+        () => _repo.importInventory(
+          ingredientId: event.ingredientId,
+          quantity: event.quantity,
+          unit: event.unit,
+          costPerUnit: event.costPerUnit,
+          expiryDateKey: event.expiryDateKey,
+          supplierName: event.supplierName,
+          storageLocation: event.storageLocation,
+          supplierId: event.supplierId,
+          batchNumber: event.batchNumber,
+        ),
+        PureL10n.pKitchMsgInventoryImported(),
+      ),
+      ChefInventoryExported() => _runWrite(
+        emit,
+        () => _repo.exportInventoryFefo(
+          ingredientId: event.ingredientId,
+          quantity: event.quantity,
+          mealDateKey: effectiveDate,
+          mealType: event.mealType,
+          reason: event.reason,
+        ),
+        PureL10n.pKitchMsgInventoryExported(),
+      ),
+      ChefInventoryReturned() => _runWrite(
+        emit,
+        () => _repo.returnInventoryLot(
+          lotId: event.lotId,
+          quantity: event.quantity,
+          sourceExportTransactionId: event.sourceExportTransactionId,
+          reason: event.reason,
+        ),
+        PureL10n.pKitchMsgInventoryReturned(),
+      ),
+      ChefInventoryDisposed(:final lotId, :final reason) => _runWrite(
+        emit,
+        () => _repo.disposeInventoryLot(lotId: lotId, reason: reason),
+        PureL10n.pKitchMsgLotDisposed(),
+      ),
+    };
+  }
 
-  Future<void> _onIngredientCreated(ChefIngredientCreated e, Emitter<ChefSafetyInventoryState> emit) => _runWrite(
-    emit,
-    () => _repo.createIngredient(
-      name: e.name,
-      category: e.category,
-      unit: e.unit,
-      minStockAlert: e.minStockAlert,
-      description: e.description,
-    ),
-    PureL10n.pKitchMsgIngredientCreated(e.name),
-  );
-
-  Future<void> _onInventoryImported(ChefInventoryImported e, Emitter<ChefSafetyInventoryState> emit) => _runWrite(
-    emit,
-    () => _repo.importInventory(
-      ingredientId: e.ingredientId,
-      quantity: e.quantity,
-      unit: e.unit,
-      costPerUnit: e.costPerUnit,
-      expiryDateKey: e.expiryDateKey,
-      supplierName: e.supplierName,
-      storageLocation: e.storageLocation,
-      supplierId: e.supplierId,
-      batchNumber: e.batchNumber,
-    ),
-    PureL10n.pKitchMsgInventoryImported(),
-  );
-
-  Future<void> _onInventoryExported(ChefInventoryExported e, Emitter<ChefSafetyInventoryState> emit) => _runWrite(
-    emit,
-    () => _repo.exportInventoryFefo(
-      ingredientId: e.ingredientId,
-      quantity: e.quantity,
-      mealDateKey: state.dateKey.isNotEmpty ? state.dateKey : SchoolTime.todayKey(_clock()),
-      mealType: e.mealType,
-      reason: e.reason,
-    ),
-    PureL10n.pKitchMsgInventoryExported(),
-  );
-
-  Future<void> _onInventoryReturned(ChefInventoryReturned e, Emitter<ChefSafetyInventoryState> emit) => _runWrite(
-    emit,
-    () => _repo.returnInventoryLot(
-      lotId: e.lotId,
-      quantity: e.quantity,
-      sourceExportTransactionId: e.sourceExportTransactionId,
-      reason: e.reason,
-    ),
-    PureL10n.pKitchMsgInventoryReturned(),
-  );
-
-  Future<void> _onKitchenRequestCreated(ChefKitchenRequestCreated e, Emitter<ChefSafetyInventoryState> emit) =>
-      _runWrite(
+  Future<void> _onResourceRequestWrite(ChefResourceRequestWriteEvent event, Emitter<ChefSafetyInventoryState> emit) {
+    return switch (event) {
+      ChefKitchenRequestCreated() => _runWrite(
         emit,
         () => _repo.createKitchenRequest(
-          requestCode: e.requestCode,
-          requestType: e.requestType,
-          title: e.title,
-          items: e.items,
-          priority: e.priority,
-          neededByDateKey: e.neededByDateKey,
+          requestCode: event.requestCode,
+          requestType: event.requestType,
+          title: event.title,
+          items: event.items,
+          priority: event.priority,
+          neededByDateKey: event.neededByDateKey,
         ),
         PureL10n.pKitchMsgKitchenRequestSent(),
-      );
-
-  Future<void> _onProcurementRequestCreated(ChefProcurementRequestCreated e, Emitter<ChefSafetyInventoryState> emit) =>
-      _runWrite(
+      ),
+      ChefProcurementRequestCreated() => _runWrite(
         emit,
-        () =>
-            _repo.createProcurementRequest(category: e.category, reason: e.reason, items: e.items, urgency: e.urgency),
+        () => _repo.createProcurementRequest(
+          category: event.category,
+          reason: event.reason,
+          items: event.items,
+          urgency: event.urgency,
+        ),
         PureL10n.pKitchMsgProcurementSent(),
-      );
-
-  Future<void> _onSupplierCreated(ChefSupplierCreated e, Emitter<ChefSafetyInventoryState> emit) => _runWrite(
-    emit,
-    () => _repo.createSupplier(
-      name: e.name,
-      code: e.code,
-      phone: e.phone,
-      contactPerson: e.contactPerson,
-      address: e.address,
-      categories: e.categories,
-      note: e.note,
-    ),
-    PureL10n.pKitchMsgSupplierCreated(e.name),
-  );
-
-  Future<void> _onEquipmentCreated(ChefEquipmentCreated e, Emitter<ChefSafetyInventoryState> emit) => _runWrite(
-    emit,
-    () => _repo.createEquipment(
-      name: e.name,
-      code: e.code,
-      category: e.category,
-      condition: e.condition,
-      location: e.location,
-      notes: e.notes,
-    ),
-    PureL10n.pKitchMsgEquipmentCreated(e.name),
-  );
-
-  Future<void> _onEquipmentMaintenanceLogged(
-    ChefEquipmentMaintenanceLogged e,
-    Emitter<ChefSafetyInventoryState> emit,
-  ) => _runWrite(
-    emit,
-    () => _repo.logEquipmentMaintenance(
-      equipmentId: e.equipmentId,
-      description: e.description,
-      cost: e.cost,
-      technician: e.technician,
-      notes: e.notes,
-      newCondition: e.newCondition,
-    ),
-    PureL10n.pKitchMsgMaintenanceLogged(),
-  );
+      ),
+      ChefSupplierCreated() => _runWrite(
+        emit,
+        () => _repo.createSupplier(
+          name: event.name,
+          code: event.code,
+          phone: event.phone,
+          contactPerson: event.contactPerson,
+          address: event.address,
+          categories: event.categories,
+          note: event.note,
+        ),
+        PureL10n.pKitchMsgSupplierCreated(event.name),
+      ),
+      ChefEquipmentCreated() => _runWrite(
+        emit,
+        () => _repo.createEquipment(
+          name: event.name,
+          code: event.code,
+          category: event.category,
+          condition: event.condition,
+          location: event.location,
+          notes: event.notes,
+        ),
+        PureL10n.pKitchMsgEquipmentCreated(event.name),
+      ),
+      ChefEquipmentMaintenanceLogged() => _runWrite(
+        emit,
+        () => _repo.logEquipmentMaintenance(
+          equipmentId: event.equipmentId,
+          description: event.description,
+          cost: event.cost,
+          technician: event.technician,
+          notes: event.notes,
+          newCondition: event.newCondition,
+        ),
+        PureL10n.pKitchMsgMaintenanceLogged(),
+      ),
+    };
+  }
 }
 
 Cancellation _replaceCancel(Cancellation? prev) {

@@ -60,3 +60,36 @@ extension ChatRepositoryUnreadX on ChatRepository {
     return countResult.map((total) => UnreadChatSnapshot(total: total));
   }
 }
+
+/// Hợp đồng kiểm duyệt nội dung UGC & chặn 1:1 theo phạm vi trường (`POST /chat/reports`, `/chat/blocks*` — `HN9-013`).
+///
+/// NOTE: Tách sub-interface + extension fallback tương tự [ChatUnreadDetailsRepository] để tương thích 100%
+/// với các test double chỉ triển khai [ChatRepository].
+abstract interface class ChatSafetyModerationRepository {
+  Future<Result<bool>> reportMessage({
+    required String conversationId,
+    required String messageId,
+    required String reason,
+    String note = '',
+  });
+
+  Future<Result<Set<String>>> getBlockedUserIds({Cancellation? cancellation});
+
+  Future<Result<bool>> setUserBlocked({
+    required String blockedUserId,
+    String? conversationId,
+    bool blocked = true,
+    String reason = 'other',
+  });
+}
+
+extension ChatRepositorySafetyX on ChatRepository {
+  bool get supportsSafetyModeration => this is ChatSafetyModerationRepository;
+
+  Future<Result<Set<String>>> getBlockedUserIdsOrEmpty({Cancellation? cancellation}) async {
+    if (this is ChatSafetyModerationRepository) {
+      return (this as ChatSafetyModerationRepository).getBlockedUserIds(cancellation: cancellation);
+    }
+    return const Result.success(<String>{});
+  }
+}

@@ -278,14 +278,12 @@ void main() {
       );
       expect((await repo.getTeacherCandidates()).valueOrNull?.single.userId, 'u1');
 
-      when(
-        () => api.put('/classrooms/c1/homeroom-teacher', body: {'teacherId': 'u1'}),
-      ).thenAnswer((_) async => {'success': true});
+      when(() => api.put('/classrooms/c1/homeroom-teacher', body: {'teacherId': 'u1'}))
+          .thenAnswer((_) async => {'success': true});
       expect((await repo.assignHomeroomTeacher('c1', teacherId: 'u1')).isSuccess, isTrue);
 
-      when(
-        () => api.put('/hr/staffing/classrooms/c1', body: any(named: 'body')),
-      ).thenAnswer((_) async => {'success': true});
+      when(() => api.put('/hr/staffing/classrooms/c1', body: any(named: 'body')))
+          .thenAnswer((_) async => {'success': true});
       expect((await repo.assignClassroomStaff('c1', homeroomTeacherId: 'u1', requiredTeachers: 2)).isSuccess, isTrue);
 
       when(() => api.post('/hr/staffing/shifts', body: any(named: 'body'))).thenAnswer((_) async => {'success': true});
@@ -305,9 +303,8 @@ void main() {
       when(() => api.delete('/hr/staffing/shifts/sh1')).thenAnswer((_) async => {'success': true});
       expect((await repo.cancelShift('sh1')).isSuccess, isTrue);
 
-      when(
-        () => api.post('/hr/staffing/replacements', body: any(named: 'body')),
-      ).thenAnswer((_) async => {'success': true});
+      when(() => api.post('/hr/staffing/replacements', body: any(named: 'body')))
+          .thenAnswer((_) async => {'success': true});
       expect(
         (await repo.createReplacement(
           date: '2026-12-08',
@@ -383,9 +380,8 @@ void main() {
       );
       expect((await repo.getDailyTimekeeping('2026-12-08')).isSuccess, isTrue);
 
-      when(
-        () => api.get('/timekeeping/corrections/pending', cancellation: any(named: 'cancellation')),
-      ).thenAnswer((_) async => {'data': const <Object?>[]});
+      when(() => api.get('/timekeeping/corrections/pending', cancellation: any(named: 'cancellation')))
+          .thenAnswer((_) async => {'data': const <Object?>[]});
       expect((await repo.getPendingCorrections()).isSuccess, isTrue);
 
       when(
@@ -444,14 +440,12 @@ void main() {
       );
       expect((await repo.getBiometricDevices()).valueOrNull?.single.deviceCode, 'HIK-01');
 
-      when(
-        () => api.get('/timekeeping/devices-unmapped', cancellation: any(named: 'cancellation')),
-      ).thenAnswer((_) async => {'data': const <Object?>[]});
+      when(() => api.get('/timekeeping/devices-unmapped', cancellation: any(named: 'cancellation')))
+          .thenAnswer((_) async => {'data': const <Object?>[]});
       expect((await repo.getUnmappedEvents()).isSuccess, isTrue);
 
-      when(
-        () => api.get('/timekeeping/devices/dev1/person-mappings', cancellation: any(named: 'cancellation')),
-      ).thenAnswer((_) async => {'data': const <Object?>[]});
+      when(() => api.get('/timekeeping/devices/dev1/person-mappings', cancellation: any(named: 'cancellation')))
+          .thenAnswer((_) async => {'data': const <Object?>[]});
       expect((await repo.getDevicePersonMappings('dev1')).isSuccess, isTrue);
 
       when(() => api.post('/timekeeping/devices/dev1/person-mappings', body: any(named: 'body'))).thenAnswer(
@@ -470,9 +464,8 @@ void main() {
         'map1',
       );
 
-      when(
-        () => api.delete('/timekeeping/devices/dev1/person-mappings/map1'),
-      ).thenAnswer((_) async => {'success': true});
+      when(() => api.delete('/timekeeping/devices/dev1/person-mappings/map1'))
+          .thenAnswer((_) async => {'success': true});
       expect((await repo.deleteDevicePersonMapping('dev1', 'map1')).isSuccess, isTrue);
 
       // Payroll & Comms + HrAnnouncementGuard
@@ -545,9 +538,8 @@ void main() {
         isTrue,
       );
 
-      when(
-        () => api.post('/hr/internal/timesheets', body: {'employeeId': 'emp1', 'period': '2026-12'}),
-      ).thenAnswer((_) async => {'message': 'Đã gửi bảng công'});
+      when(() => api.post('/hr/internal/timesheets', body: {'employeeId': 'emp1', 'period': '2026-12'}))
+          .thenAnswer((_) async => {'message': 'Đã gửi bảng công'});
       expect((await repo.publishMonthlyTimesheet(employeeId: 'emp1', period: '2026-12')).isSuccess, isTrue);
 
       when(() => api.get('/hr/audit/options', cancellation: any(named: 'cancellation'))).thenAnswer(

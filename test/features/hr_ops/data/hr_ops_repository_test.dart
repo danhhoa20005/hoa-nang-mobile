@@ -210,9 +210,9 @@ void main() {
       expect(okRes.isSuccess, isTrue);
 
       final body =
-          verify(
-                () => client.post(ApiEndpoints.hrInternalAnnouncements, body: captureAny(named: 'body')),
-              ).captured.single
+          verify(() => client.post(ApiEndpoints.hrInternalAnnouncements, body: captureAny(named: 'body')))
+                  .captured
+                  .single
               as Map<String, Object?>;
       expect(body['category'], 'general');
       expect(body['priority'], 'normal');
@@ -241,9 +241,8 @@ void main() {
       await repo.sendInternalAnnouncement(input);
       await repo.sendInternalAnnouncement(input);
 
-      final bodies = verify(
-        () => client.post(ApiEndpoints.hrInternalAnnouncements, body: captureAny(named: 'body')),
-      ).captured;
+      final bodies = verify(() => client.post(ApiEndpoints.hrInternalAnnouncements, body: captureAny(named: 'body')))
+          .captured;
       expect(bodies.length, 2);
       expect((bodies[0] as Map<String, Object?>)['requestId'], 'fixed_req_key_1234567890');
       expect((bodies[1] as Map<String, Object?>)['requestId'], 'fixed_req_key_1234567890');

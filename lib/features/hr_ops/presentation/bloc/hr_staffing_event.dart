@@ -10,7 +10,12 @@ sealed class HrStaffingEvent extends Equatable {
   List<Object?> get props => const [];
 }
 
-final class HrStaffingStarted extends HrStaffingEvent {
+/// Nhóm sự kiện tải, làm mới hoặc đổi ngày điều phối nhân sự (`restartable` chung).
+sealed class HrStaffingLoadEvent extends HrStaffingEvent {
+  const HrStaffingLoadEvent();
+}
+
+final class HrStaffingStarted extends HrStaffingLoadEvent {
   const HrStaffingStarted({this.date});
 
   final DateTime? date;
@@ -19,11 +24,11 @@ final class HrStaffingStarted extends HrStaffingEvent {
   List<Object?> get props => [date];
 }
 
-final class HrStaffingRefreshed extends HrStaffingEvent {
+final class HrStaffingRefreshed extends HrStaffingLoadEvent {
   const HrStaffingRefreshed();
 }
 
-final class HrStaffingDateChanged extends HrStaffingEvent {
+final class HrStaffingDateChanged extends HrStaffingLoadEvent {
   const HrStaffingDateChanged(this.date);
 
   final DateTime date;
@@ -32,7 +37,12 @@ final class HrStaffingDateChanged extends HrStaffingEvent {
   List<Object?> get props => [date];
 }
 
-final class HrStaffingSegmentChanged extends HrStaffingEvent {
+/// Nhóm sự kiện cập nhật tab và xóa phản hồi giao diện đồng bộ của Tab Điều phối.
+sealed class HrStaffingUiStateEvent extends HrStaffingEvent {
+  const HrStaffingUiStateEvent();
+}
+
+final class HrStaffingSegmentChanged extends HrStaffingUiStateEvent {
   const HrStaffingSegmentChanged(this.segment);
 
   final HrStaffingSegment segment;
@@ -173,6 +183,6 @@ final class HrStudentTransferred extends HrStaffingEvent {
   List<Object?> get props => [studentId, toClassroomId, reason, effectiveDate, idempotencyKey];
 }
 
-final class HrStaffingFeedbackCleared extends HrStaffingEvent {
+final class HrStaffingFeedbackCleared extends HrStaffingUiStateEvent {
   const HrStaffingFeedbackCleared();
 }

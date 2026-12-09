@@ -38,9 +38,8 @@ void main() {
       link: '/pickups',
       isRead: false,
     );
-    when(
-      () => notifBloc.state,
-    ).thenReturn(const NotificationsState(status: LoadStatus.success, items: [item], unreadCount: 2));
+    when(() => notifBloc.state)
+        .thenReturn(const NotificationsState(status: LoadStatus.success, items: [item], unreadCount: 2));
 
     await tester.pumpWidget(
       MaterialApp(
@@ -89,9 +88,8 @@ void main() {
       isRead: true,
     );
     when(() => authBloc.state).thenReturn(const AuthState(status: AuthStatus.authenticated, session: disabledSession));
-    when(
-      () => notifBloc.state,
-    ).thenReturn(const NotificationsState(status: LoadStatus.success, items: [readItem], unreadCount: 0));
+    when(() => notifBloc.state)
+        .thenReturn(const NotificationsState(status: LoadStatus.success, items: [readItem], unreadCount: 0));
 
     await tester.pumpWidget(
       MaterialApp(

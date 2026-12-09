@@ -46,7 +46,7 @@ class ChatThreadBloc extends Bloc<ChatThreadEvent, ChatThreadState> {
     on<ChatOutgoingEvent>(_onOutgoing, transformer: droppable());
     on<ChatFailedMessageDiscarded>(_onDiscardFailed);
     on<ChatMessageActionEvent>(_onMessageAction, transformer: sequential());
-    on<ChatConversationArchived>(_onArchived, transformer: droppable());
+    on<ChatConversationModerationEvent>(_onConversationModeration, transformer: droppable());
     on<_ChatMarkReadConfirmed>(_onMarkReadConfirmed);
     on<ChatPollTicked>(_onPollTicked, transformer: droppable());
     on<ChatThreadExternalInvalidated>(_onExternalInvalidated, transformer: restartable());
@@ -96,11 +96,14 @@ class ChatThreadBloc extends Bloc<ChatThreadEvent, ChatThreadState> {
 
     final convFuture = _getConversation(event.conversationId, cancellation: cancellation);
     final msgFuture = _getMessages(event.conversationId, cancellation: cancellation);
+    final blockedFuture = _chatRepository?.getBlockedUserIdsOrEmpty(cancellation: cancellation);
     final convResult = await convFuture;
     final msgResult = await msgFuture;
+    final blockedIds = (await blockedFuture)?.valueOrNull ?? const <String>{};
     if (cancellation.isCancelled || generation != _generation || emit.isDone) return;
 
     final conversation = convResult.valueOrNull;
+    final isBlocked = conversation != null && blockedIds.contains(conversation.otherUserId);
     if (conversation != null && conversation.id.isNotEmpty && conversation.id != event.conversationId) {
       emit(state.copyWith(status: LoadStatus.failure, failure: const ForbiddenFailure()));
       return;
@@ -139,6 +142,7 @@ class ChatThreadBloc extends Bloc<ChatThreadEvent, ChatThreadState> {
             lastUpdated: DateTime.now(),
             initialFirstUnreadId: firstUnreadId,
             clearInitialFirstUnreadId: firstUnreadId == null,
+            isConversationBlocked: isBlocked,
             clearFailure: true,
           ),
         );
@@ -300,7 +304,10 @@ class ChatThreadBloc extends Bloc<ChatThreadEvent, ChatThreadState> {
         final updated = state.items
             .map((item) => item.key == localKey ? item.copyWith(delivery: nextState, failure: failure) : item)
             .toList(growable: false);
-        emit(state.copyWith(items: updated));
+        final blockedByServer = failure is ForbiddenFailure && failure.code == 'CHAT_CONVERSATION_BLOCKED';
+        emit(
+          state.copyWith(items: updated, isConversationBlocked: blockedByServer ? true : state.isConversationBlocked),
+        );
       },
       (sent) {
         final alreadyFromPoll = state.items.any((i) => !i.isLocal && i.message.id == sent.id);
@@ -357,9 +364,30 @@ class ChatThreadBloc extends Bloc<ChatThreadEvent, ChatThreadState> {
     final convId = state.conversationId;
     final scopeGen = _scopeGeneration;
     emit(state.copyWith(actionStatus: SubmitStatus.submitting, clearActionFailure: true));
+    if (event is ChatMessageReported) {
+      if (_chatRepository case final ChatSafetyModerationRepository safetyRepo) {
+        final reportRes = await safetyRepo.reportMessage(
+          conversationId: convId,
+          messageId: event.messageId,
+          reason: event.reason,
+          note: event.note,
+        );
+        if (scopeGen != _scopeGeneration || convId != state.conversationId || emit.isDone) return;
+        reportRes.fold(
+          (failure) => emit(state.copyWith(actionStatus: SubmitStatus.failure, actionFailure: failure)),
+          (_) => emit(
+            state.copyWith(actionStatus: SubmitStatus.success, reportSubmittedTick: state.reportSubmittedTick + 1),
+          ),
+        );
+      } else {
+        emit(state.copyWith(actionStatus: SubmitStatus.failure, actionFailure: const ModuleUnavailableFailure()));
+      }
+      return;
+    }
     final result = switch (event) {
       ChatMessageEdited(:final messageId, :final body) => await _editMessage(convId, messageId, body),
       ChatMessageDeleted(:final messageId) => await _deleteMessage(convId, messageId),
+      ChatMessageReported() => throw StateError('Handled above'),
     };
     if (scopeGen != _scopeGeneration || convId != state.conversationId || emit.isDone) return;
     result.fold(

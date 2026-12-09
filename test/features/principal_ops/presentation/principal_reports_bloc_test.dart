@@ -237,9 +237,8 @@ void main() {
             ),
           ),
         );
-        when(
-          () => repo.getFinanceReport('11-2026', cancellation: any(named: 'cancellation')),
-        ).thenAnswer((_) async => const Result.failure(ServerFailure(message: 'Lỗi tải báo cáo học phí')));
+        when(() => repo.getFinanceReport('11-2026', cancellation: any(named: 'cancellation')))
+            .thenAnswer((_) async => const Result.failure(ServerFailure(message: 'Lỗi tải báo cáo học phí')));
         return PrincipalReportsBloc(repo);
       },
       act: (bloc) => bloc.add(const ReportsStarted(isVicePrincipal: false, month: '2026-11')),

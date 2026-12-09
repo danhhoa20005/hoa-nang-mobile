@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../core/bloc/load_status.dart';
+import '../../core/diagnostics/redacted_error_reporter.dart';
 import '../../core/session/tenant_modules.dart';
 import '../../features/auth/domain/entities/auth_entities.dart';
 import '../../features/auth/presentation/bloc/auth_bloc.dart';
@@ -12,6 +13,7 @@ import '../../features/classrooms/presentation/bloc/class_selector_bloc.dart';
 import '../../features/notifications/domain/usecases/push_payload_parser.dart';
 import '../../features/notifications/presentation/bloc/push_notification_bloc.dart';
 import '../../features/students/presentation/bloc/child_selector_bloc.dart';
+import '../config/app_config.dart';
 import '../di/injector.dart';
 import 'unread_badges_bloc.dart';
 
@@ -198,7 +200,9 @@ class _SessionScopeState extends State<SessionScope> {
     unread.add(UnreadBadgesLifecycleChanged(paused: paused));
     if (paused) return;
     final notifEnabled = session.tenant.isModuleEnabled(TenantModules.notifications);
-    final chatEnabled = session.user.role.canUseChat && session.tenant.isModuleEnabled(TenantModules.chat);
+    final buildChatEnabled = !sl.isRegistered<AppConfig>() || sl<AppConfig>().enableChat;
+    final chatEnabled =
+        buildChatEnabled && session.user.role.canUseChat && session.tenant.isModuleEnabled(TenantModules.chat);
     unread.add(UnreadBadgesRefreshed(notificationsEnabled: notifEnabled, chatEnabled: chatEnabled));
   }
 
@@ -230,6 +234,8 @@ class _SessionScopeState extends State<SessionScope> {
       }
       return;
     }
+    // SECURITY (HN9-019): Xóa sạch bộ đệm sự cố chẩn đoán RAM ngay khi đăng xuất, hết phiên hoặc đổi tài khoản/trường.
+    RedactedErrorReporter.instance.clear();
     final oldChild = _childBloc;
     final oldClass = _classBloc;
     final oldUnread = _unreadBloc;

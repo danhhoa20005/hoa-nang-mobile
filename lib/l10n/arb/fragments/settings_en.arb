@@ -69,7 +69,7 @@
   "settingsPrivacyContactTitle": "Account and data requests",
   "settingsPrivacyContactBody": "To update access permissions, reset your password, or request account deletion, please contact the school office directly.",
   "settingsPrivacyDeletionTitle": "Data rights & account deletion",
-  "settingsPrivacyDeletionBody": "Adult accounts (parents, teachers, staff) are provisioned by the school and may be deactivated or deleted by contacting the school office or using the official deletion link. School-managed student, attendance, and health records are retained per educational and legal obligations and are not automatically erased when a parent account is removed.",
+  "settingsPrivacyDeletionBody": "Adult accounts (parents, teachers, staff) are provisioned by the school: (1) Account lock/deactivation immediately suspends sign-in access across all devices while preserving records for potential reactivation; (2) Account deletion permanently removes personal sign-in account data following school verification. Official student enrollment, attendance, pickup, and health records remain retained by the school under statutory educational retention rules and are not automatically erased when a parent account is locked or deleted.",
   "settingsOfficialLinksTitle": "Official school links",
   "settingsOfficialLinksNotConfigured": "Official online pages (Privacy Policy, Terms, Support, Account Deletion) are not yet configured. Please contact the school office for full documents.",
   "settingsLinkPrivacyPolicy": "Privacy Policy (Web)",
@@ -392,5 +392,13 @@
   "menuSubStaffLeave": "Submit & track personal leave",
   "menuSubPayroll": "Monthly salary & allowance breakdown",
   "menuSubTabDestination": "Open main workspace tab",
-  "shellBackAgainToExit": "Swipe or press back again to exit the app"
+  "shellBackAgainToExit": "Swipe or press back again to exit the app",
+  "settingsOpenExternalLink": "Open web page",
+  "settingsExternalLinkOpenFailed": "Could not open external browser. You can copy the link instead.",
+  "settingsDataRightsRowTitle": "Data rights, account lock & deletion",
+  "settingsDataRightsRowSubtitle": "Account lock vs personal data deletion & school record retention",
+  "settingsPrivacyLockOutcomeTitle": "1. Temporary account lock / access revocation",
+  "settingsPrivacyLockOutcomeBody": "Immediately revokes active sessions across all devices (for lost devices or temporary leave) and can be restored after school office verification.",
+  "settingsPrivacyEraseOutcomeTitle": "2. Personal account deletion & statutory retention",
+  "settingsPrivacyEraseOutcomeBody": "Removes personal user-account data after identity verification. Mandatory educational and financial records (student roster, attendance, child handovers, tuition receipts) remain retained under statutory school obligations."
 }

@@ -23,6 +23,7 @@ class RoleNavDestination {
     required this.icon,
     required this.selectedIcon,
     this.requiredModules,
+    this.requiredModulesForUser,
     this.isVisibleForUser,
     this.isMenuFallback = false,
     this.isChatTab = false,
@@ -34,14 +35,16 @@ class RoleNavDestination {
   final IconData icon;
   final IconData selectedIcon;
   final List<String>? requiredModules;
+  final List<String> Function(AuthUser? user)? requiredModulesForUser;
   final bool Function(AuthUser user)? isVisibleForUser;
   final bool isMenuFallback;
   final bool isChatTab;
 
-  bool isVisible({AuthUser? user, Tenant? tenant}) {
+  bool isVisible({AuthUser? user, Tenant? tenant, bool chatEnabled = true}) {
     if (isMenuFallback) return true;
+    if (isChatTab && !chatEnabled) return false;
     if (user != null && isVisibleForUser != null && !isVisibleForUser!(user)) return false;
-    final modules = requiredModules;
+    final modules = requiredModulesForUser != null ? requiredModulesForUser!(user) : requiredModules;
     if (modules != null && modules.isNotEmpty && tenant != null) return tenant.isAnyModuleEnabled(modules);
     return true;
   }
@@ -49,6 +52,7 @@ class RoleNavDestination {
 
 /// Sổ đăng ký điều hướng trung tâm cho cả 7 vai trò + phân nhánh nhân viên hỗ trợ (HN-019).
 abstract final class RoleNavRegistry {
+  /// Hợp toàn bộ module phê duyệt Ban Giám hiệu (dùng cho cổng `TenantModuleGate` bao ngoài shell).
   static const List<String> principalApprovalsModules = [
     _TM.finance,
     _TM.hr,
@@ -59,6 +63,31 @@ abstract final class RoleNavRegistry {
     _TM.feedback,
     _TM.pickups,
   ];
+
+  /// Các phân hệ mở phân mục Phê duyệt của Hiệu trưởng (`finance`, `hr`, `kitchen` — `HN9-010`).
+  static const List<String> principalExecutiveApprovalsModules = [
+    _TM.finance,
+    _TM.hr,
+    _TM.timekeeping,
+    _TM.nutrition,
+    _TM.procurement,
+  ];
+
+  /// Các phân hệ mở phân mục Phê duyệt của Phó Hiệu trưởng (`menus`, `leaves`, `parents` — `HN9-010`).
+  static const List<String> vicePrincipalApprovalsModules = [
+    _TM.nutrition,
+    _TM.hr,
+    _TM.attendance,
+    _TM.feedback,
+    _TM.pickups,
+  ];
+
+  /// Trả danh sách module yêu cầu cho tab Phê duyệt theo đúng chức danh Hiệu trưởng / Phó Hiệu trưởng.
+  static List<String> approvalsModulesFor({AuthUser? user}) {
+    if (user == null) return principalApprovalsModules;
+    return user.isVicePrincipal ? vicePrincipalApprovalsModules : principalExecutiveApprovalsModules;
+  }
+
   static const List<String> principalOperationsModules = [
     _TM.classrooms,
     _TM.students,
@@ -99,9 +128,16 @@ abstract final class RoleNavRegistry {
   };
 
   /// Danh sách tab đang hiển thị cho [user] và [tenant] (luôn giữ ít nhất tab Menu).
-  static List<RoleNavDestination> visibleDestinations({required UserRole role, AuthUser? user, Tenant? tenant}) {
+  static List<RoleNavDestination> visibleDestinations({
+    required UserRole role,
+    AuthUser? user,
+    Tenant? tenant,
+    bool chatEnabled = true,
+  }) {
     final all = destinationsFor(role, user: user);
-    final visible = all.where((d) => d.isVisible(user: user, tenant: tenant)).toList(growable: false);
+    final visible = all
+        .where((d) => d.isVisible(user: user, tenant: tenant, chatEnabled: chatEnabled))
+        .toList(growable: false);
     if (visible.isNotEmpty) return visible;
     final fallback = all.where((d) => d.isMenuFallback).toList(growable: false);
     return fallback.isNotEmpty ? fallback : all.take(1).toList(growable: false);
@@ -115,6 +151,7 @@ abstract final class RoleNavRegistry {
     AuthUser? user,
     Tenant? tenant,
     bool onlyVisible = false,
+    bool chatEnabled = true,
   }) {
     final trimmed = path.trim();
     if (trimmed.isEmpty) return null;
@@ -122,7 +159,7 @@ abstract final class RoleNavRegistry {
     final normalized = rawPath.length > 1 && rawPath.endsWith('/') ? rawPath.substring(0, rawPath.length - 1) : rawPath;
     for (final dest in destinationsFor(role, user: user)) {
       if (dest.path == normalized) {
-        if (onlyVisible && !dest.isVisible(user: user, tenant: tenant)) return null;
+        if (onlyVisible && !dest.isVisible(user: user, tenant: tenant, chatEnabled: chatEnabled)) return null;
         return dest;
       }
     }
@@ -130,8 +167,8 @@ abstract final class RoleNavRegistry {
   }
 
   /// Đường dẫn tab hiển thị đầu tiên (điểm rơi cuối cùng luôn là `/<role>/account` Menu).
-  static String firstVisiblePath({required UserRole role, AuthUser? user, Tenant? tenant}) {
-    final visible = visibleDestinations(role: role, user: user, tenant: tenant);
+  static String firstVisiblePath({required UserRole role, AuthUser? user, Tenant? tenant, bool chatEnabled = true}) {
+    final visible = visibleDestinations(role: role, user: user, tenant: tenant, chatEnabled: chatEnabled);
     return visible.isNotEmpty ? visible.first.path : _P.homeFor(role);
   }
 
@@ -156,6 +193,7 @@ abstract final class RoleNavRegistry {
     NavLabelBuilder l, {
     required _Icons ic,
     List<String>? m,
+    List<String> Function(AuthUser?)? mu,
     bool Function(AuthUser)? v,
     bool menu = false,
     bool chat = false,
@@ -166,6 +204,7 @@ abstract final class RoleNavRegistry {
     icon: ic.$1,
     selectedIcon: ic.$2,
     requiredModules: m,
+    requiredModulesForUser: mu,
     isVisibleForUser: v,
     isMenuFallback: menu,
     isChatTab: chat,
@@ -221,6 +260,7 @@ abstract final class RoleNavRegistry {
       (l) => l.navApprovals,
       ic: (Icons.fact_check_outlined, Icons.fact_check_rounded),
       m: principalApprovalsModules,
+      mu: (user) => approvalsModulesFor(user: user),
     ),
     _d(
       2,

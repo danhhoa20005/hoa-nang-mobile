@@ -37,6 +37,14 @@ extension _GuardGateActionHandlers on GuardGatePickupBloc {
     return true;
   }
 
+  Future<void> _handleHandoverWrite(GuardGateHandoverWriteEvent event, Emitter<GuardGatePickupState> emit) {
+    return switch (event) {
+      GuardGatePickupConfirmed() => _handlePickupConfirmed(event, emit),
+      GuardGateDirectHandoverSubmitted() => _handleDirectHandover(event, emit),
+      GuardGateUndoHandoverSubmitted() => _handleUndoHandover(event, emit),
+    };
+  }
+
   Future<void> _handlePickupConfirmed(GuardGatePickupConfirmed event, Emitter<GuardGatePickupState> emit) async {
     if (_rejectWhenOutcomeUnknown(emit, PureL10n.pGuardActionConfirmHandover())) return;
     final validationError = _validateVerification(

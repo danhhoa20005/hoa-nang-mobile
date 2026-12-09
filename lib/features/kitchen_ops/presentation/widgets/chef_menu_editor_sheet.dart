@@ -454,7 +454,7 @@ class _DishDropdown extends StatelessWidget {
             child: AppReadableText(
               '${d.name} (${d.calories.round()} kcal)',
               preferSingleLine: true,
-              minSingleLineScale: 0.76,
+              minSingleLineScale: 0.88,
             ),
           ),
       ],

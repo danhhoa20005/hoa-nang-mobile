@@ -151,9 +151,8 @@ void main() {
       bankAccountNumber: '007100999888',
       baseSalary: 9500000,
     );
-    when(
-      () => dirBloc.state,
-    ).thenReturn(const HrDirectoryState(status: LoadStatus.success, privacyRevealed: true, employees: [teacher]));
+    when(() => dirBloc.state)
+        .thenReturn(const HrDirectoryState(status: LoadStatus.success, privacyRevealed: true, employees: [teacher]));
 
     await tester.pumpWidget(
       _wrap(
@@ -305,9 +304,8 @@ void main() {
   testWidgets('HrHomeView hiển thị thẻ Cần xử lý hôm nay trên bộ chuyển danh bạ và AppFilterEmptyState khi lọc rỗng', (
     tester,
   ) async {
-    when(
-      () => dirBloc.state,
-    ).thenReturn(const HrDirectoryState(status: LoadStatus.success, searchQuery: 'không khớp', employees: []));
+    when(() => dirBloc.state)
+        .thenReturn(const HrDirectoryState(status: LoadStatus.success, searchQuery: 'không khớp', employees: []));
 
     await tester.pumpWidget(
       _wrap(

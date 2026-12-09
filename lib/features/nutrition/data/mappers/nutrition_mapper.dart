@@ -1,5 +1,6 @@
 import '../../../../core/errors/app_exception.dart';
 import '../../../../core/errors/failure.dart';
+import '../../../../core/network/allergy_safety_parser.dart';
 import '../../../../core/network/api_response.dart';
 import '../../domain/entities/nutrition_entities.dart';
 
@@ -34,8 +35,8 @@ abstract final class NutritionMapper {
       status: json.strOr('status'),
       dietaryType: json.strOr('dietaryType', 'standard'),
       approvalNote: json.strOr('approvalNote'),
-      medicalNotes: json.strOr('medicalNotes'),
-      allergensExcluded: json.strList('allergensExcluded'),
+      medicalNotes: AllergySafetyParser.strictOptionalString(json, 'medicalNotes', context: 'weekly menu') ?? '',
+      allergensExcluded: AllergySafetyParser.parseStrictAllergenStrings(json, 'allergensExcluded'),
       allergyWarnings: warnings,
       days: days,
     );
@@ -43,7 +44,7 @@ abstract final class NutritionMapper {
 
   static ClassroomDietaryAlerts dietaryAlerts(JsonMap root) {
     final alerts = requireStrictDataList(root).map(_studentAlert).toList(growable: false);
-    final blockedAllergens = root.strList('blockedAllergens');
+    final blockedAllergens = AllergySafetyParser.parseStrictAllergenStrings(root, 'blockedAllergens');
     final rawCount = root.integer('count') ?? 0;
     final minEffective = alerts.isNotEmpty ? alerts.length : (blockedAllergens.isNotEmpty ? 1 : 0);
     return ClassroomDietaryAlerts(
@@ -103,12 +104,21 @@ abstract final class NutritionMapper {
   }
 
   static MenuAllergyWarning _menuAllergyWarning(JsonMap json) {
+    final allergenMatched =
+        AllergySafetyParser.strictOptionalString(json, 'allergenMatched', context: 'menu allergy warning') ?? '';
+    final diseaseMatched =
+        AllergySafetyParser.strictOptionalString(json, 'diseaseMatched', context: 'menu allergy warning') ?? '';
+    if (allergenMatched.isEmpty && diseaseMatched.isEmpty) {
+      throw const AppException(
+        MalformedResponseFailure(message: 'Missing allergenMatched/diseaseMatched in menu allergy warning'),
+      );
+    }
     return MenuAllergyWarning(
-      studentId: json.id('studentId') ?? '',
-      studentName: json.strOr('studentName').trim(),
-      allergenMatched: json.strOr('allergenMatched').trim(),
-      diseaseMatched: json.strOr('diseaseMatched').trim(),
-      dishName: json.strOr('dishName').trim(),
+      studentId: AllergySafetyParser.requireStudentId(json, context: 'menu allergy warning'),
+      studentName: AllergySafetyParser.strictOptionalString(json, 'studentName', context: 'menu allergy warning') ?? '',
+      allergenMatched: allergenMatched,
+      diseaseMatched: diseaseMatched,
+      dishName: AllergySafetyParser.strictOptionalString(json, 'dishName', context: 'menu allergy warning') ?? '',
       dayOfWeek: json.strOr('dayOfWeek').trim().toLowerCase(),
       mealType: json.strOr('mealType').trim(),
       resolved: json.boolOr('resolved'),
@@ -206,44 +216,28 @@ abstract final class NutritionMapper {
   }
 
   static StudentDietaryAlert _studentAlert(JsonMap json) {
-    final rawAllergies = json['allergies'];
-    final allergies = <StudentAllergyItem>[];
-    if (rawAllergies != null) {
-      if (rawAllergies is! List<Object?>) {
-        throw const AppException(MalformedResponseFailure(message: 'Invalid dietary alert allergies field type'));
-      }
-      for (final entry in rawAllergies) {
-        if (entry is! String && entry is! Map<String, Object?>) {
-          throw const AppException(MalformedResponseFailure(message: 'Corrupted dietary alert allergy entry'));
-        }
-        final parsed = _parseAllergyEntry(entry);
-        if (parsed != null) allergies.add(parsed);
-      }
+    if (json.containsKey('disease') || json.containsKey('medicalNotes')) {
+      AllergySafetyParser.hasStrictMedicalNote(json);
     }
-    return StudentDietaryAlert(
-      studentId: json.id('studentId') ?? json.id('_id') ?? '',
-      studentName: json.strOr('studentName'),
-      allergies: List<StudentAllergyItem>.unmodifiable(allergies),
-      medicalReviewRequired: json.boolOr('medicalReviewRequired'),
-      medicalNote: json.strOr('medicalNote'),
+    final rawReview = json['medicalReviewRequired'];
+    if (rawReview != null && rawReview is! bool) {
+      throw const AppException(MalformedResponseFailure(message: 'Invalid medicalReviewRequired type'));
+    }
+    final entries = AllergySafetyParser.parseStrictAllergyEntries(
+      json['allergies'],
+      fieldName: 'dietary alert allergies',
     );
-  }
-
-  static StudentAllergyItem? _parseAllergyEntry(Object? entry) {
-    if (entry is String) {
-      final allergen = entry.trim();
-      return allergen.isEmpty ? null : StudentAllergyItem(allergen: allergen);
-    }
-    if (entry is Map<String, Object?>) {
-      final allergen = (entry.str('allergen') ?? entry.str('name') ?? '').trim();
-      final note = entry.strOr('note').trim();
-      if (allergen.isEmpty && note.isEmpty) return null;
-      return StudentAllergyItem(
-        allergen: allergen.isEmpty ? note : allergen,
-        severity: StudentAllergyItem.normalizeSeverity(entry.str('severity')),
-        note: allergen.isEmpty ? '' : note,
-      );
-    }
-    return null;
+    return StudentDietaryAlert(
+      studentId: AllergySafetyParser.requireStudentId(json, context: 'nutrition dietary alert'),
+      studentName:
+          AllergySafetyParser.strictOptionalString(json, 'studentName', context: 'nutrition dietary alert') ?? '',
+      allergies: List<StudentAllergyItem>.unmodifiable([
+        for (final entry in entries)
+          StudentAllergyItem(allergen: entry.allergen, severity: entry.severity, note: entry.note),
+      ]),
+      medicalReviewRequired: json.boolOr('medicalReviewRequired'),
+      medicalNote:
+          AllergySafetyParser.strictOptionalString(json, 'medicalNote', context: 'nutrition dietary alert') ?? '',
+    );
   }
 }

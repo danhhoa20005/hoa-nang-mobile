@@ -84,6 +84,16 @@ final class ChatMessageDeleted extends ChatMessageActionEvent {
   const ChatMessageDeleted(super.messageId);
 }
 
+final class ChatMessageReported extends ChatMessageActionEvent {
+  const ChatMessageReported(super.messageId, {required this.reason, this.note = ''});
+
+  final String reason;
+  final String note;
+
+  @override
+  List<Object?> get props => [messageId, reason, note];
+}
+
 /// Nhịp polling foreground (do Timer trong BLoC phát).
 final class ChatPollTicked extends ChatThreadEvent {
   const ChatPollTicked();
@@ -112,14 +122,31 @@ final class ChatThreadVisibilityChanged extends ChatThreadEvent {
   List<Object?> get props => [visible];
 }
 
+/// Nhóm thao tác kiểm soát trạng thái hội thoại (lưu trữ hoặc chặn/bỏ chặn 1:1).
+sealed class ChatConversationModerationEvent extends ChatThreadEvent {
+  const ChatConversationModerationEvent();
+}
+
 /// Lưu trữ hoặc khôi phục cuộc trò chuyện hiện tại qua API thật (HN-009).
-final class ChatConversationArchived extends ChatThreadEvent {
+final class ChatConversationArchived extends ChatConversationModerationEvent {
   const ChatConversationArchived({this.archived = true});
 
   final bool archived;
 
   @override
   List<Object?> get props => [archived];
+}
+
+/// Chặn hoặc bỏ chặn gửi tin nhắn 1:1 với người đối diện qua `/chat/blocks*` (`HN9-013`).
+final class ChatUserBlockToggled extends ChatConversationModerationEvent {
+  const ChatUserBlockToggled({required this.blockedUserId, required this.blocked, this.reason = 'other'});
+
+  final String blockedUserId;
+  final bool blocked;
+  final String reason;
+
+  @override
+  List<Object?> get props => [blockedUserId, blocked, reason];
 }
 
 /// Nội bộ: xác nhận đánh dấu đã đọc thành công để đồng bộ badge chưa đọc (HN-021).

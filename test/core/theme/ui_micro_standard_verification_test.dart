@@ -211,101 +211,98 @@ void main() {
     }
   });
 
-  group(
-    'MIC-003, MIC-004, MIC-006, MIC-011: Accessibility Guidelines & Stress 320×568 + 100%/200% font + VI/EN + Dark',
-    () {
-      for (final cfg in const [
-        (Locale('vi'), Brightness.light, false, 1.0),
-        (Locale('vi'), Brightness.light, false, 2.0),
-        (Locale('en'), Brightness.dark, true, 2.0),
-      ]) {
-        testWidgets(
-          'Shared micro components đạt Flutter guidelines ở 320×568 + ${(cfg.$4 * 100).round()}% (${cfg.$1.languageCode}/${cfg.$2.name})',
-          (tester) async {
-            final handle = tester.ensureSemantics();
-            try {
-              tester.view.physicalSize = const Size(320, 568);
-              tester.view.devicePixelRatio = 1.0;
-              addTearDown(tester.view.resetPhysicalSize);
-              addTearDown(tester.view.resetDevicePixelRatio);
+  group('MIC-003, MIC-004, MIC-006, MIC-011: Accessibility Guidelines & Stress 320×568 + 100%/200% font + VI/EN + Dark', () {
+    for (final cfg in const [
+      (Locale('vi'), Brightness.light, false, 1.0),
+      (Locale('vi'), Brightness.light, false, 2.0),
+      (Locale('en'), Brightness.dark, true, 2.0),
+    ]) {
+      testWidgets(
+        'Shared micro components đạt Flutter guidelines ở 320×568 + ${(cfg.$4 * 100).round()}% (${cfg.$1.languageCode}/${cfg.$2.name})',
+        (tester) async {
+          final handle = tester.ensureSemantics();
+          try {
+            tester.view.physicalSize = const Size(320, 568);
+            tester.view.devicePixelRatio = 1.0;
+            addTearDown(tester.view.resetPhysicalSize);
+            addTearDown(tester.view.resetDevicePixelRatio);
 
-              final textCtrl = TextEditingController();
-              addTearDown(textCtrl.dispose);
+            final textCtrl = TextEditingController();
+            addTearDown(textCtrl.dispose);
 
-              await tester.pumpWidget(
-                MediaQuery(
-                  data: MediaQueryData(
-                    size: const Size(320, 568),
-                    textScaler: TextScaler.linear(cfg.$4),
-                    disableAnimations: cfg.$3,
-                  ),
-                  child: MaterialApp(
-                    theme: AppTheme.build(RoleTheme.parent, cfg.$2),
-                    locale: cfg.$1,
-                    localizationsDelegates: AppLocalizations.localizationsDelegates,
-                    supportedLocales: AppLocalizations.supportedLocales,
-                    home: Scaffold(
-                      appBar: AppBar(title: const Text('Điểm danh · ắ ẵ ặ ế ễ ệ ₫')),
-                      body: SingleChildScrollView(
-                        padding: const EdgeInsets.all(AppSpacing.md),
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.stretch,
-                          children: [
-                            AppSearchBar(onChanged: (_) {}),
-                            const SizedBox(height: AppSpacing.sm),
-                            AppDateSelector(date: DateTime(2026, 12, 4), onChanged: (_) {}),
-                            const SizedBox(height: AppSpacing.sm),
-                            AppTextField(
-                              controller: textCtrl,
-                              label: 'Ghi chú dị ứng',
-                              hint: 'Tôm, cua, đậu phộng · 12.500.000 ₫',
-                            ),
-                            const SizedBox(height: AppSpacing.sm),
-                            const AppInlineErrorText(
-                              message: 'Chưa xác nhận được giao dịch 12.500.000 ₫. Vui lòng thử lại.',
-                            ),
-                            const SizedBox(height: AppSpacing.sm),
-                            Wrap(
-                              spacing: AppSpacing.xs,
-                              runSpacing: AppSpacing.xs,
-                              children: [
-                                const AppStatusChip(label: 'Có mặt', tone: StatusTone.success),
-                                AppFilterChip(label: 'Dị ứng', count: 2, selected: true, onSelected: (_) {}),
-                              ],
-                            ),
-                            const SizedBox(height: AppSpacing.sm),
-                            HnSegmentedTabs<int>(
-                              selected: 0,
-                              onChanged: (_) {},
-                              options: const [
-                                HnSegmentOption(value: 0, label: 'Hôm nay'),
-                                HnSegmentOption(value: 1, label: 'Lịch sử'),
-                              ],
-                            ),
-                            const SizedBox(height: AppSpacing.md),
-                            AppButton(label: 'Lưu điểm danh', icon: Icons.check_rounded, onPressed: () {}),
-                          ],
-                        ),
+            await tester.pumpWidget(
+              MediaQuery(
+                data: MediaQueryData(
+                  size: const Size(320, 568),
+                  textScaler: TextScaler.linear(cfg.$4),
+                  disableAnimations: cfg.$3,
+                ),
+                child: MaterialApp(
+                  theme: AppTheme.build(RoleTheme.parent, cfg.$2),
+                  locale: cfg.$1,
+                  localizationsDelegates: AppLocalizations.localizationsDelegates,
+                  supportedLocales: AppLocalizations.supportedLocales,
+                  home: Scaffold(
+                    appBar: AppBar(title: const Text('Điểm danh · ắ ẵ ặ ế ễ ệ ₫')),
+                    body: SingleChildScrollView(
+                      padding: const EdgeInsets.all(AppSpacing.md),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          AppSearchBar(onChanged: (_) {}),
+                          const SizedBox(height: AppSpacing.sm),
+                          AppDateSelector(date: DateTime(2026, 12, 4), onChanged: (_) {}),
+                          const SizedBox(height: AppSpacing.sm),
+                          AppTextField(
+                            controller: textCtrl,
+                            label: 'Ghi chú dị ứng',
+                            hint: 'Tôm, cua, đậu phộng · 12.500.000 ₫',
+                          ),
+                          const SizedBox(height: AppSpacing.sm),
+                          const AppInlineErrorText(
+                            message: 'Chưa xác nhận được giao dịch 12.500.000 ₫. Vui lòng thử lại.',
+                          ),
+                          const SizedBox(height: AppSpacing.sm),
+                          Wrap(
+                            spacing: AppSpacing.xs,
+                            runSpacing: AppSpacing.xs,
+                            children: [
+                              const AppStatusChip(label: 'Có mặt', tone: StatusTone.success),
+                              AppFilterChip(label: 'Dị ứng', count: 2, selected: true, onSelected: (_) {}),
+                            ],
+                          ),
+                          const SizedBox(height: AppSpacing.sm),
+                          HnSegmentedTabs<int>(
+                            selected: 0,
+                            onChanged: (_) {},
+                            options: const [
+                              HnSegmentOption(value: 0, label: 'Hôm nay'),
+                              HnSegmentOption(value: 1, label: 'Lịch sử'),
+                            ],
+                          ),
+                          const SizedBox(height: AppSpacing.md),
+                          AppButton(label: 'Lưu điểm danh', icon: Icons.check_rounded, onPressed: () {}),
+                        ],
                       ),
                     ),
                   ),
                 ),
-              );
-              await tester.pumpAndSettle();
+              ),
+            );
+            await tester.pumpAndSettle();
 
-              expect(tester.takeException(), isNull);
-              await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
-              await expectLater(tester, meetsGuideline(iOSTapTargetGuideline));
-              await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
-              await expectLater(tester, meetsGuideline(textContrastGuideline));
-            } finally {
-              handle.dispose();
-            }
-          },
-        );
-      }
-    },
-  );
+            expect(tester.takeException(), isNull);
+            await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
+            await expectLater(tester, meetsGuideline(iOSTapTargetGuideline));
+            await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
+            await expectLater(tester, meetsGuideline(textContrastGuideline));
+          } finally {
+            handle.dispose();
+          }
+        },
+      );
+    }
+  });
 
   group('MIC-015: Cổng tĩnh chống trôi token & vi phạm khả năng đọc trong lib/', () {
     test(

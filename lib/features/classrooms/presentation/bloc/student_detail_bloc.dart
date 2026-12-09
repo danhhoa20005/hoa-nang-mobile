@@ -79,7 +79,8 @@ class StudentDetailBloc extends Bloc<StudentDetailEvent, StudentDetailState> {
       emit(const StudentDetailState(status: LoadStatus.failure, failure: NotFoundFailure()));
       return;
     }
-    if (state.studentId != studentId) {
+    final sameStudent = state.studentId == studentId;
+    if (!sameStudent) {
       _scopeGeneration++;
     }
 
@@ -98,6 +99,10 @@ class StudentDetailBloc extends Bloc<StudentDetailEvent, StudentDetailState> {
               status: LoadStatus.loading,
               attendanceStatus: _attendanceEnabled ? LoadStatus.loading : LoadStatus.empty,
               transferStatus: getTransfer == null ? LoadStatus.initial : LoadStatus.loading,
+              mutationStatus: sameStudent ? state.mutationStatus : SubmitStatus.idle,
+              mutationFailure: sameStudent ? state.mutationFailure : null,
+              mutationForbidden: sameStudent && state.mutationForbidden,
+              hasUnknownMutation: sameStudent && state.hasUnknownMutation,
               attendanceEnabled: _attendanceEnabled,
               nutritionEnabled: _nutritionEnabled,
             ),
@@ -130,12 +135,20 @@ class StudentDetailBloc extends Bloc<StudentDetailEvent, StudentDetailState> {
         );
       },
       (detail) {
+        if (detail.summary.id != studentId) {
+          const mismatch = MalformedResponseFailure(message: 'Student detail studentId mismatch');
+          emit(
+            state.status.hasContent
+                ? state.copyWith(status: LoadStatus.success, failure: mismatch)
+                : state.copyWith(status: LoadStatus.failure, failure: mismatch),
+          );
+          return;
+        }
         final (attStatus, attRecords, attFailure) = !_attendanceEnabled
             ? (LoadStatus.empty, const <AttendanceRecord>[], null)
             : _resolveAttendance(attendanceResult);
         final (trStatus, trRecords, trFailure) = _resolveTransfer(transferResult);
-        final clearUnknownMutation =
-            isRefresh && (state.mutationFailure is TimeoutFailure || state.mutationFailure is NetworkFailure);
+        final clearUnknownMutation = state.hasUnknownMutation;
         emit(
           state.copyWith(
             status: LoadStatus.success,
@@ -151,6 +164,7 @@ class StudentDetailBloc extends Bloc<StudentDetailEvent, StudentDetailState> {
             clearTransferFailure: trFailure == null,
             mutationStatus: clearUnknownMutation ? SubmitStatus.idle : state.mutationStatus,
             clearMutationFailure: clearUnknownMutation,
+            hasUnknownMutation: false,
             lastUpdated: _clock(),
           ),
         );
@@ -259,42 +273,80 @@ class StudentDetailBloc extends Bloc<StudentDetailEvent, StudentDetailState> {
   }
 
   void _onDetailUpdated(StudentDetailUpdated event, Emitter<StudentDetailState> emit) {
+    final incoming = event.detail;
+    if (incoming != null) {
+      final activeId = state.studentId;
+      if (activeId == null || activeId.isEmpty || incoming.summary.id != activeId) {
+        emit(
+          state.copyWith(
+            mutationStatus: SubmitStatus.failure,
+            mutationFailure: const MalformedResponseFailure(message: 'Mismatched studentId on detail update'),
+            hasUnknownMutation: true,
+          ),
+        );
+        return;
+      }
+    }
     emit(
       state.copyWith(
-        detail: event.detail ?? state.detail,
+        detail: incoming ?? state.detail,
         mutationForbidden: event.forbidden ? true : state.mutationForbidden,
-        lastUpdated: event.detail == null ? state.lastUpdated : _clock(),
+        lastUpdated: incoming == null ? state.lastUpdated : _clock(),
       ),
     );
   }
 
   void _onMutationCleared(StudentDetailMutationCleared event, Emitter<StudentDetailState> emit) {
+    if (state.hasUnknownMutation || state.mutationStatus == SubmitStatus.submitting) return;
     emit(state.copyWith(mutationStatus: SubmitStatus.idle, clearMutationFailure: true));
   }
 
   Future<void> _onHealthMutation(StudentHealthMutationEvent event, Emitter<StudentDetailState> emit) async {
     final studentId = state.studentId;
-    if (studentId == null || studentId.isEmpty || state.mutationStatus == SubmitStatus.submitting) return;
+    if (studentId == null ||
+        studentId.isEmpty ||
+        state.hasUnknownMutation ||
+        state.mutationStatus == SubmitStatus.submitting) {
+      return;
+    }
     final scopeGen = _scopeGeneration;
     emit(state.copyWith(mutationStatus: SubmitStatus.submitting, clearMutationFailure: true));
     final result = await _dispatchHealthMutation(studentId, event);
     if (result == null || scopeGen != _scopeGeneration || emit.isDone || state.studentId != studentId) return;
     result.fold(
-      (failure) => emit(
-        state.copyWith(
-          mutationStatus: SubmitStatus.failure,
-          mutationFailure: failure,
-          mutationForbidden: failure is ForbiddenFailure ? true : state.mutationForbidden,
-        ),
-      ),
-      (updated) => emit(
-        state.copyWith(
-          detail: updated,
-          mutationStatus: SubmitStatus.success,
-          clearMutationFailure: true,
-          lastUpdated: _clock(),
-        ),
-      ),
+      (failure) {
+        final isIndeterminate =
+            failure is TimeoutFailure || failure is NetworkFailure || failure is MalformedResponseFailure;
+        emit(
+          state.copyWith(
+            mutationStatus: SubmitStatus.failure,
+            mutationFailure: failure,
+            mutationForbidden: failure is ForbiddenFailure ? true : state.mutationForbidden,
+            hasUnknownMutation: state.hasUnknownMutation || isIndeterminate,
+          ),
+        );
+      },
+      (updated) {
+        if (updated.summary.id != studentId) {
+          emit(
+            state.copyWith(
+              mutationStatus: SubmitStatus.failure,
+              mutationFailure: const MalformedResponseFailure(message: 'Post-mutation studentId mismatch'),
+              hasUnknownMutation: true,
+            ),
+          );
+          return;
+        }
+        emit(
+          state.copyWith(
+            detail: updated,
+            mutationStatus: SubmitStatus.success,
+            clearMutationFailure: true,
+            hasUnknownMutation: false,
+            lastUpdated: _clock(),
+          ),
+        );
+      },
     );
   }
 

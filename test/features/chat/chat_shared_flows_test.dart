@@ -193,9 +193,8 @@ void main() {
           selectedId: 's1',
         ),
       );
-      when(
-        () => convBloc.state,
-      ).thenReturn(const ConversationsState(status: LoadStatus.success, showArchived: true, items: [_archivedConv]));
+      when(() => convBloc.state)
+          .thenReturn(const ConversationsState(status: LoadStatus.success, showArchived: true, items: [_archivedConv]));
 
       await tester.pumpWidget(
         MultiBlocProvider(
@@ -238,9 +237,8 @@ void main() {
           ),
         ),
       );
-      when(
-        () => convBloc.state,
-      ).thenReturn(const ConversationsState(status: LoadStatus.success, items: [_convClass1, _convClass2]));
+      when(() => convBloc.state)
+          .thenReturn(const ConversationsState(status: LoadStatus.success, items: [_convClass1, _convClass2]));
       when(() => contactsBloc.state).thenReturn(
         const ChatContactsState(
           status: LoadStatus.success,

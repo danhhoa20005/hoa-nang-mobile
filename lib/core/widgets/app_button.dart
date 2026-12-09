@@ -43,7 +43,7 @@ class AppButton extends StatelessWidget {
                     label,
                     textAlign: TextAlign.center,
                     preferSingleLine: true,
-                    minSingleLineScale: 0.76,
+                    minSingleLineScale: 0.88,
                   ),
                 ),
               ],

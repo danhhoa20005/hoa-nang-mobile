@@ -45,15 +45,24 @@ GoRouter createRouter(
     navigatorKey: rootNavigatorKey,
     initialLocation: AppPaths.splash,
     refreshListenable: refreshListenable ?? StreamListenable(authBloc.stream),
-    redirect: (context, state) =>
-        resolveRedirect(authBloc.state, state.matchedLocation, needsOnboarding: needsOnboarding?.call() ?? false),
+    redirect: (context, state) => resolveRedirect(
+      authBloc.state,
+      state.matchedLocation,
+      needsOnboarding: needsOnboarding?.call() ?? false,
+      chatEnabled: isBuildChatEnabled(),
+    ),
     errorBuilder: (context, state) {
       final l10n = context.l10n;
       final session = authBloc.state.session;
       final role = authBloc.state.role;
       final fallbackPath = role == null
           ? AppPaths.login
-          : RoleNavRegistry.firstVisiblePath(role: role, user: session?.user, tenant: session?.tenant);
+          : RoleNavRegistry.firstVisiblePath(
+              role: role,
+              user: session?.user,
+              tenant: session?.tenant,
+              chatEnabled: isBuildChatEnabled(),
+            );
       return Scaffold(
         appBar: AppBar(title: Text(l10n.appName)),
         body: AppEmptyState(
@@ -90,7 +99,12 @@ GoRouter createRouter(
           final role = authBloc.state.role;
           final fallbackPath = role == null
               ? AppPaths.login
-              : RoleNavRegistry.firstVisiblePath(role: role, user: session?.user, tenant: session?.tenant);
+              : RoleNavRegistry.firstVisiblePath(
+                  role: role,
+                  user: session?.user,
+                  tenant: session?.tenant,
+                  chatEnabled: isBuildChatEnabled(),
+                );
           return ModuleUnavailableView(
             title: context.l10n.appName,
             onBackHome: () => context.canPop() ? context.pop() : context.go(fallbackPath),

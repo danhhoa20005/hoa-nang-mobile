@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Cổng Chất lượng Tự động hợp nhất cho School Mobile (Flutter 3.44.4 / Dart 3.12.2).
+# Cổng Chất lượng Tự động hợp nhất cho Kindexa Mobile (Flutter 3.47.9 / Dart 3.13.7).
 # Sử dụng:
 #   bash tools/run_quality_gates.sh --fast   # Format, strict analyze, kiến trúc, metrics ratchet
 #   bash tools/run_quality_gates.sh --full   # Toàn bộ cổng tĩnh + kiểm tra l10n + toàn bộ flutter test
@@ -21,6 +21,11 @@ python3 tools/verify_version_provenance.py --self-test
 python3 tools/verify_version_provenance.py
 python3 tools/verify_supply_chain.py --self-test
 python3 tools/verify_supply_chain.py
+python3 tools/verify_coverage_ratchet.py --self-test
+python3 tools/verify_doc_inventory.py --self-test
+python3 tools/verify_doc_inventory.py
+python3 tools/verify_guard_mutations.py --self-test
+python3 tools/verify_guard_mutations.py
 
 echo "=== [1/5] Dart Format Check (page_width=120) ==="
 dart format -l 120 --output=none --set-exit-if-changed lib test integration_test test_driver tools
@@ -41,10 +46,12 @@ echo "=== [4/5] Structural Quality Metrics Ratchet & LOC Advisory ==="
 dart run tools/check_quality_metrics.dart
 
 if [[ "$MODE" == "--full" ]]; then
-  echo "=== [5/5] Full Flutter Test Suite (TZ=UTC + Multi-Timezone Contract) ==="
-  TZ=UTC flutter test -r compact
+  echo "=== [5/5] Full Flutter Test Suite + 4-Tier/28-Feature Coverage Ratchet (TZ=UTC + Multi-Timezone) ==="
+  TZ=UTC flutter test --exclude-tags=golden --coverage -r compact
+  TZ=UTC flutter test --tags=golden -r compact
   TZ=Asia/Ho_Chi_Minh flutter test test/core/formatting/formatters_timezone_test.dart -r compact
   TZ=America/Los_Angeles flutter test test/core/formatting/formatters_timezone_test.dart -r compact
+  python3 tools/verify_coverage_ratchet.py --lcov coverage/lcov.info --baseline tools/coverage_baseline.json
 else
   echo "=== [5/5] Fast mode complete (run --full before PR/handover to execute flutter test) ==="
 fi

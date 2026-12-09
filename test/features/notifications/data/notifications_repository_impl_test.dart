@@ -52,9 +52,8 @@ void main() {
     });
 
     test('markAllRead từ chối HTTP 200 HTML bằng MalformedResponseFailure', () async {
-      when(
-        () => client.patch(ApiEndpoints.notificationsReadAll),
-      ).thenAnswer((_) async => '<html><body>Captive Portal</body></html>');
+      when(() => client.patch(ApiEndpoints.notificationsReadAll))
+          .thenAnswer((_) async => '<html><body>Captive Portal</body></html>');
 
       final res = await repo.markAllRead();
       expect(res.failureOrNull, isA<MalformedResponseFailure>());

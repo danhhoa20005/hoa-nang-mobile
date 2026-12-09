@@ -186,7 +186,7 @@ class _LucianInlineAlertState extends State<LucianInlineAlert> {
                                                 fontWeight: FontWeight.w800,
                                               ),
                                               preferSingleLine: true,
-                                              minSingleLineScale: 0.76,
+                                              minSingleLineScale: 0.88,
                                             ),
                                           ),
                                           const SizedBox(width: AppSpacing.xxs),

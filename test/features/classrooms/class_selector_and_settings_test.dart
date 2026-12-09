@@ -42,9 +42,9 @@ void main() {
 
     blocTest<ClassSelectorBloc, ClassSelectorState>(
       'giáo viên nhiều lớp → chọn lớp đầu tiên và hỗ trợ đổi lớp',
-      setUp: () => when(
-        () => repo.getMyClassrooms(cancellation: any(named: 'cancellation')),
-      ).thenAnswer((_) async => const Result.success([_c1, _c2])),
+      setUp: () =>
+          when(() => repo.getMyClassrooms(cancellation: any(named: 'cancellation')))
+              .thenAnswer((_) async => const Result.success([_c1, _c2])),
       build: build,
       act: (b) async {
         b.add(const ClassSelectorStarted());
@@ -68,9 +68,9 @@ void main() {
 
     blocTest<ClassSelectorBloc, ClassSelectorState>(
       'không có lớp → empty; lỗi lần đầu → failure',
-      setUp: () => when(
-        () => repo.getMyClassrooms(cancellation: any(named: 'cancellation')),
-      ).thenAnswer((_) async => const Result.success([])),
+      setUp: () =>
+          when(() => repo.getMyClassrooms(cancellation: any(named: 'cancellation')))
+              .thenAnswer((_) async => const Result.success([])),
       build: build,
       act: (b) => b.add(const ClassSelectorStarted()),
       expect: () => [
@@ -122,9 +122,8 @@ void main() {
     expect(s1Flag?.hasMedicalNote, isTrue);
     expect(dietRes.valueOrNull?.containsKey('s2'), isFalse);
 
-    when(
-      () => client.get(ApiEndpoints.classrooms, cancellation: any(named: 'cancellation')),
-    ).thenThrow(const AppException(ForbiddenFailure()));
+    when(() => client.get(ApiEndpoints.classrooms, cancellation: any(named: 'cancellation')))
+        .thenThrow(const AppException(ForbiddenFailure()));
     expect((await repo.getMyClassrooms()).failureOrNull, isA<ForbiddenFailure>());
 
     // DATA-03: Từ chối bản ghi lớp thiếu hoặc rỗng _id thay vì chọn classroomId rỗng.

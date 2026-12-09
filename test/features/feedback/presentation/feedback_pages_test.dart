@@ -58,9 +58,8 @@ void main() {
     childBloc = _MockChildSelectorBloc();
     listBloc = _MockFeedbackListBloc();
     formBloc = _MockFeedbackFormBloc();
-    when(
-      () => childBloc.state,
-    ).thenReturn(const ChildSelectorState(status: LoadStatus.success, children: [_child], selectedId: 'stu-1'));
+    when(() => childBloc.state)
+        .thenReturn(const ChildSelectorState(status: LoadStatus.success, children: [_child], selectedId: 'stu-1'));
     sl
       ..registerFactory<FeedbackListBloc>(() => listBloc)
       ..registerFactory<FeedbackFormBloc>(() => formBloc);
@@ -100,9 +99,8 @@ void main() {
   });
 
   testWidgets('FeedbackListPage hiển thị lỗi và gọi lại khi bấm Thử lại', (tester) async {
-    when(
-      () => listBloc.state,
-    ).thenReturn(const FeedbackListState(status: LoadStatus.failure, studentId: 'stu-1', failure: NetworkFailure()));
+    when(() => listBloc.state)
+        .thenReturn(const FeedbackListState(status: LoadStatus.failure, studentId: 'stu-1', failure: NetworkFailure()));
 
     await tester.pumpWidget(_wrap(const FeedbackListPage(), childBloc: childBloc));
     await tester.pumpAndSettle();
@@ -136,9 +134,8 @@ void main() {
   });
 
   testWidgets('C-02: FeedbackFormPage hiển thị AppUnknownWriteState khi NetworkFailure/TimeoutFailure', (tester) async {
-    when(
-      () => formBloc.state,
-    ).thenReturn(const FeedbackFormState(status: SubmitStatus.failure, failure: NetworkFailure()));
+    when(() => formBloc.state)
+        .thenReturn(const FeedbackFormState(status: SubmitStatus.failure, failure: NetworkFailure()));
 
     await tester.pumpWidget(_wrap(const FeedbackFormPage(), childBloc: childBloc));
     await tester.pumpAndSettle();

@@ -187,9 +187,8 @@ void main() {
   testWidgets(
     'T-12: AccountPage giáo viên chia chuẩn 4 nhóm công việc (Lớp học -> Chăm sóc -> Phối hợp trường -> Chấm công cá nhân)',
     (tester) async {
-      when(
-        () => authBloc.state,
-      ).thenReturn(const AuthState(status: AuthStatus.authenticated, session: _teacherSession));
+      when(() => authBloc.state)
+          .thenReturn(const AuthState(status: AuthStatus.authenticated, session: _teacherSession));
 
       await tester.pumpWidget(wrap(const AccountPage()));
       await tester.pumpAndSettle();
@@ -227,9 +226,8 @@ void main() {
   testWidgets(
     'PT-02 & T-12: Tìm kiếm trên Menu tìm được cả tab thanh đáy & mục bảo mật, đóng mở accordion và 0 tràn ở 320dp/200%',
     (tester) async {
-      when(
-        () => authBloc.state,
-      ).thenReturn(const AuthState(status: AuthStatus.authenticated, session: _teacherSession));
+      when(() => authBloc.state)
+          .thenReturn(const AuthState(status: AuthStatus.authenticated, session: _teacherSession));
 
       await tester.pumpWidget(wrap(const AccountPage(), theme: AppTheme.build(RoleTheme.teacher, Brightness.light)));
       await tester.pumpAndSettle();
@@ -396,9 +394,8 @@ void main() {
   testWidgets(
     'CA-03, CA-05 & CA-02: Teacher catalog đồng nhất 14 đầu việc 4 nhóm (0 trộn Tài khoản), OS 200% TextScaler composition, Search constraints & fallback Kiểm tra cập nhật',
     (tester) async {
-      when(
-        () => authBloc.state,
-      ).thenReturn(const AuthState(status: AuthStatus.authenticated, session: _teacherSession));
+      when(() => authBloc.state)
+          .thenReturn(const AuthState(status: AuthStatus.authenticated, session: _teacherSession));
 
       late List<String> flatTitles;
       late List<String> sectionTitles;

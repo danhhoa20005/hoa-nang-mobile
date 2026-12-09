@@ -37,7 +37,8 @@ class TeacherRosterList extends StatelessWidget {
     final items = state.visibleRoster;
     final todayKey = SchoolTime.todayKey();
     final activeDateKey = state.effectiveDateKey(todayKey);
-    final isToday = activeDateKey == todayKey;
+    final isToday = !state.isReadOnlyDate(todayKey);
+    final canMutate = state.canMutate(todayKey);
     final activeDate = SchoolTime.parseDateKey(activeDateKey) ?? SchoolTime.now();
     final todayDate = SchoolTime.parseDateKey(todayKey) ?? SchoolTime.now();
 
@@ -187,6 +188,7 @@ class TeacherRosterList extends StatelessWidget {
             TeacherRosterTile(
               item: item,
               busy: busy,
+              locked: !canMutate,
               readOnly: !isToday,
               allowUndo: isToday && item.canUndo,
               onHandover: () => onHandover(item),

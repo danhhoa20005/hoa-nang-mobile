@@ -655,7 +655,12 @@ abstract final class FacebookAllShortcutsCatalog {
     Tenant? tenant,
   }) {
     final l = c.l10n;
-    final visibleDests = RoleNavRegistry.visibleDestinations(role: role, user: user, tenant: tenant);
+    final visibleDests = RoleNavRegistry.visibleDestinations(
+      role: role,
+      user: user,
+      tenant: tenant,
+      chatEnabled: isBuildChatEnabled(),
+    );
     return [
       for (final dest in visibleDests)
         if (!dest.isMenuFallback)
@@ -846,9 +851,8 @@ class FacebookAllShortcutsView extends StatelessWidget {
             padding: const EdgeInsets.all(AppSpacing.md),
             child: Text(
               l10n.settingsMenuSearchEmpty(query),
-              style: Theme.of(
-                context,
-              ).textTheme.bodyMedium?.copyWith(color: Theme.of(context).colorScheme.onSurfaceVariant),
+              style: Theme.of(context).textTheme.bodyMedium
+                  ?.copyWith(color: Theme.of(context).colorScheme.onSurfaceVariant),
             ),
           )
         else

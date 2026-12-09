@@ -259,14 +259,13 @@ void main() {
           cancellation: any(named: 'cancellation'),
         ),
       ).thenAnswer((_) async => const Result.success([_att1]));
-      when(() => classroomRepo.getClassroomDietaryAlertMap('c1', cancellation: any(named: 'cancellation'))).thenAnswer((
-        _,
-      ) async {
-        calls++;
-        return calls == 1
-            ? const Result.failure(ServerFailure(message: 'Dị ứng tạm lỗi'))
-            : const Result.success({'s1': ClassroomStudentDietFlag(allergensSummary: 'Tôm')});
-      });
+      when(() => classroomRepo.getClassroomDietaryAlertMap('c1', cancellation: any(named: 'cancellation')))
+          .thenAnswer((_) async {
+            calls++;
+            return calls == 1
+                ? const Result.failure(ServerFailure(message: 'Dị ứng tạm lỗi'))
+                : const Result.success({'s1': ClassroomStudentDietFlag(allergensSummary: 'Tôm')});
+          });
     },
     build: () => build(withDietary: true),
     act: (b) async {

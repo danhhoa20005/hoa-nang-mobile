@@ -38,6 +38,7 @@ class MainActivity : FlutterActivity() {
   private val privacyChannel = "vn.kindexa.app/privacy_shield"
   private val notificationsChannelName = "vn.kindexa.app/system_notifications"
   private val appInstallerChannelName = "vn.kindexa.app/app_installer"
+  private val externalLinksChannelName = "vn.kindexa.app/external_links"
 
   private var notificationsChannel: MethodChannel? = null
   private var pendingPermissionResult: MethodChannel.Result? = null
@@ -126,6 +127,28 @@ class MainActivity : FlutterActivity() {
     notificationsChannel =
       MethodChannel(flutterEngine.dartExecutor.binaryMessenger, notificationsChannelName).also { ch ->
         ch.setMethodCallHandler { call, result -> handleNotificationCall(call, result) }
+      }
+
+    MethodChannel(flutterEngine.dartExecutor.binaryMessenger, externalLinksChannelName)
+      .setMethodCallHandler { call, result ->
+        if (call.method == "openExternalUrl") {
+          val rawUrl = call.argument<String>("url")?.trim() ?: ""
+          val uri = runCatching { Uri.parse(rawUrl) }.getOrNull()
+          if (uri == null || uri.scheme?.lowercase() != "https" || uri.host.isNullOrBlank()) {
+            result.success(false)
+          } else {
+            val opened = runCatching {
+              val browserIntent = Intent(Intent.ACTION_VIEW, uri).apply {
+                addCategory(Intent.CATEGORY_BROWSABLE)
+              }
+              startActivity(browserIntent)
+              true
+            }.getOrDefault(false)
+            result.success(opened)
+          }
+        } else {
+          result.notImplemented()
+        }
       }
 
     if (BuildConfig.SELF_UPDATE_INSTALLER_ENABLED) {

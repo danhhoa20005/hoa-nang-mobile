@@ -429,17 +429,25 @@ class FacebookExpandableSection extends StatelessWidget {
             ),
           ),
         ),
-        AnimatedSize(
-          duration: duration,
-          curve: Curves.easeOutCubic,
-          alignment: Alignment.topCenter,
-          child: expanded
+        if (reducedMotion)
+          (expanded
               ? Padding(
                   padding: const EdgeInsets.only(bottom: AppSpacing.sm),
                   child: child,
                 )
-              : const SizedBox.shrink(),
-        ),
+              : const SizedBox.shrink())
+        else
+          AnimatedSize(
+            duration: duration,
+            curve: Curves.easeOutCubic,
+            alignment: Alignment.topCenter,
+            child: expanded
+                ? Padding(
+                    padding: const EdgeInsets.only(bottom: AppSpacing.sm),
+                    child: child,
+                  )
+                : const SizedBox.shrink(),
+          ),
       ],
     );
   }

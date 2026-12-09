@@ -115,5 +115,9 @@
         "type": "String"
       }
     }
-  }
+  },
+  "clsReconcileCandidatesTitle": "Phát hiện hồ sơ cùng họ tên và ngày sinh trong lớp",
+  "clsReconcileCandidatesBody": "Hệ thống tìm thấy hồ sơ trùng họ tên/ngày sinh trên danh sách lớp. Vì hai bé sinh đôi hoặc trùng tên có thể cùng ngày sinh, vui lòng kiểm tra mã học sinh bên dưới trước khi quyết định để tránh tạo trùng hồ sơ:",
+  "clsReconcileConfirmExistingBtn": "Hồ sơ đã tạo rồi — đóng biểu mẫu",
+  "clsReconcileConfirmDistinctBtn": "Đây là bé khác — mở khóa để gửi lại"
 }

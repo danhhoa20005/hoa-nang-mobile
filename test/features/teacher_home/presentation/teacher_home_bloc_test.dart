@@ -14,7 +14,7 @@ import 'package:school_mobile/features/teacher_home/presentation/bloc/teacher_ho
 
 class _MockRepo extends Mock implements TeacherHomeRepository {}
 
-final _now = DateTime(2026, 11, 30, 8);
+final _now = DateTime.utc(2026, 11, 30, 1); // 2026-11-30 08:00 UTC+7
 const _overviewA = ClassOverview(
   className: 'Mầm 1',
   totalStudents: 20,
@@ -53,12 +53,10 @@ void main() {
       TeacherHomeBloc(repository: repo, clock: clock ?? () => _now, isModuleEnabled: isModuleEnabled);
 
   void stubSuccess(String cid, ClassOverview overview) {
-    when(
-      () => repo.getUnreadNotificationCount(cancellation: any(named: 'cancellation')),
-    ).thenAnswer((_) async => const Result.success(2));
-    when(
-      () => repo.getClassOverview(cid, cancellation: any(named: 'cancellation')),
-    ).thenAnswer((_) async => Result.success(overview));
+    when(() => repo.getUnreadNotificationCount(cancellation: any(named: 'cancellation')))
+        .thenAnswer((_) async => const Result.success(2));
+    when(() => repo.getClassOverview(cid, cancellation: any(named: 'cancellation')))
+        .thenAnswer((_) async => Result.success(overview));
     when(
       () => repo.getAttendanceClassOverview(
         cid,
@@ -83,15 +81,12 @@ void main() {
         cancellation: any(named: 'cancellation'),
       ),
     ).thenAnswer((_) async => const Result.success(_pickup));
-    when(
-      () => repo.getPendingLeaves(cid, cancellation: any(named: 'cancellation')),
-    ).thenAnswer((_) async => const Result.success([_leave]));
-    when(
-      () => repo.getDietaryAlerts(cid, cancellation: any(named: 'cancellation')),
-    ).thenAnswer((_) async => const Result.success(_dietary));
-    when(
-      () => repo.getOperationalAlerts(cancellation: any(named: 'cancellation')),
-    ).thenAnswer((_) async => const Result.success([_alert]));
+    when(() => repo.getPendingLeaves(cid, cancellation: any(named: 'cancellation')))
+        .thenAnswer((_) async => const Result.success([_leave]));
+    when(() => repo.getDietaryAlerts(cid, cancellation: any(named: 'cancellation')))
+        .thenAnswer((_) async => const Result.success(_dietary));
+    when(() => repo.getOperationalAlerts(cancellation: any(named: 'cancellation')))
+        .thenAnswer((_) async => const Result.success([_alert]));
   }
 
   blocTest<TeacherHomeBloc, TeacherHomeState>(
@@ -148,9 +143,8 @@ void main() {
     'lỗi khi làm mới giữ dữ liệu cũ và gắn refreshFailure cho SnackBar',
     setUp: () {
       stubSuccess('c1', _overviewA);
-      when(
-        () => repo.getDietaryAlerts('c1', cancellation: any(named: 'cancellation')),
-      ).thenAnswer((_) async => const Result.failure(ServerFailure()));
+      when(() => repo.getDietaryAlerts('c1', cancellation: any(named: 'cancellation')))
+          .thenAnswer((_) async => const Result.failure(ServerFailure()));
     },
     build: build,
     seed: () => const TeacherHomeState(
@@ -372,10 +366,10 @@ void main() {
     test(
       'STATE-05 & PT-04: giữ lastUpdated & refreshFailure khi còn slice lỗi; chỉ nâng khi toàn bộ slice sạch',
       () async {
-        final t1 = DateTime(2026, 11, 30, 8);
-        final t2 = DateTime(2026, 11, 30, 9);
-        final t3 = DateTime(2026, 11, 30, 10);
-        final t4 = DateTime(2026, 11, 30, 11);
+        final t1 = DateTime.utc(2026, 11, 30, 1); // 08:00 UTC+7
+        final t2 = DateTime.utc(2026, 11, 30, 2); // 09:00 UTC+7
+        final t3 = DateTime.utc(2026, 11, 30, 3); // 10:00 UTC+7
+        final t4 = DateTime.utc(2026, 11, 30, 4); // 11:00 UTC+7
         var currentTime = t1;
         stubSuccess('c1', _overviewA);
 
@@ -395,9 +389,8 @@ void main() {
             cancellation: any(named: 'cancellation'),
           ),
         ).thenAnswer((_) async => const Result.failure(NetworkFailure()));
-        when(
-          () => repo.getDietaryAlerts('c1', cancellation: any(named: 'cancellation')),
-        ).thenAnswer((_) async => const Result.failure(ServerFailure()));
+        when(() => repo.getDietaryAlerts('c1', cancellation: any(named: 'cancellation')))
+            .thenAnswer((_) async => const Result.failure(ServerFailure()));
         bloc.add(const TeacherHomeRefreshed());
         await Future<void>.delayed(const Duration(milliseconds: 20));
 
@@ -425,9 +418,8 @@ void main() {
 
         // Retry dietaryAlerts thành công ở t4 -> toàn bộ slice sạch -> nâng lastUpdated = t4 & xóa refreshFailure!
         currentTime = t4;
-        when(
-          () => repo.getDietaryAlerts('c1', cancellation: any(named: 'cancellation')),
-        ).thenAnswer((_) async => const Result.success(_dietary));
+        when(() => repo.getDietaryAlerts('c1', cancellation: any(named: 'cancellation')))
+            .thenAnswer((_) async => const Result.success(_dietary));
         bloc.add(const TeacherHomeSectionRetried(TeacherHomeSection.dietaryAlerts));
         await Future<void>.delayed(const Duration(milliseconds: 20));
 

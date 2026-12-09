@@ -75,7 +75,15 @@ class TeacherPickupBloc extends Bloc<TeacherPickupEvent, TeacherPickupState> {
   Future<void> _onDateChanged(TeacherPickupDateChanged event, Emitter<TeacherPickupState> emit) async {
     final nextDate = event.dateKey.trim();
     if (nextDate.isEmpty) return;
-    if (nextDate == state.effectiveDateKey(_today()) && state.status != LoadStatus.initial) return;
+    final today = _today();
+    final alreadyLoadedForDate =
+        nextDate == state.effectiveDateKey(today) &&
+        state.classRoster != null &&
+        !state.isStaleRosterDate(today) &&
+        !state.needsVerificationReload &&
+        state.status != LoadStatus.initial;
+    if (alreadyLoadedForDate) return;
+    final currentTargetDate = state.selectedDate.isNotEmpty ? state.selectedDate : today;
     _generation++;
     _cancellation?.cancel();
     emit(
@@ -86,7 +94,7 @@ class TeacherPickupBloc extends Bloc<TeacherPickupEvent, TeacherPickupState> {
         failure: () => null,
         pendingAbsentRequest: () => null,
         absentConflictMessage: () => null,
-        needsVerificationReload: false,
+        needsVerificationReload: nextDate == currentTargetDate ? state.needsVerificationReload : false,
         conflictReloaded: false,
       ),
     );
@@ -120,15 +128,26 @@ class TeacherPickupBloc extends Bloc<TeacherPickupEvent, TeacherPickupState> {
           failure: () => failure,
         ),
       ),
-      (roster) => emit(
-        state.copyWith(
-          status: roster.roster.isEmpty ? LoadStatus.empty : LoadStatus.success,
-          classRoster: () => roster,
-          failure: () => null,
-          lastUpdated: _now(),
-          needsVerificationReload: false,
-        ),
-      ),
+      (roster) {
+        if (roster.classroomId != classroomId || roster.pickupDate != targetDate) {
+          emit(
+            state.copyWith(
+              status: state.status.hasContent ? LoadStatus.success : LoadStatus.failure,
+              failure: () => const MalformedResponseFailure(message: 'Pickup roster scope mismatch'),
+            ),
+          );
+          return;
+        }
+        emit(
+          state.copyWith(
+            status: roster.roster.isEmpty ? LoadStatus.empty : LoadStatus.success,
+            classRoster: () => roster,
+            failure: () => null,
+            lastUpdated: _now(),
+            needsVerificationReload: false,
+          ),
+        );
+      },
     );
   }
 
@@ -148,7 +167,7 @@ class TeacherPickupBloc extends Bloc<TeacherPickupEvent, TeacherPickupState> {
   }
 
   Future<void> _onHandoverSubmitted(TeacherPickupHandoverSubmitted event, Emitter<TeacherPickupState> emit) async {
-    if (state.actionStatus == SubmitStatus.submitting || state.isReadOnlyDate(_today())) return;
+    if (!state.canMutate(_today())) return;
     final req = event.request;
     // SECURITY: chặn ở cả tầng BLoC nếu chưa tích xác nhận đã đối chiếu danh tính.
     if (!req.identityVerified) {
@@ -156,7 +175,6 @@ class TeacherPickupBloc extends Bloc<TeacherPickupEvent, TeacherPickupState> {
         state.copyWith(
           actionStatus: SubmitStatus.failure,
           actionFailure: () => const ValidationFailure(code: 'PICKUP_IDENTITY_REQUIRED'),
-          needsVerificationReload: false,
           conflictReloaded: false,
         ),
       );
@@ -174,7 +192,6 @@ class TeacherPickupBloc extends Bloc<TeacherPickupEvent, TeacherPickupState> {
         actionMessage: () => null,
         pendingAbsentRequest: () => null,
         absentConflictMessage: () => null,
-        needsVerificationReload: false,
         conflictReloaded: false,
       ),
     );
@@ -221,12 +238,13 @@ class TeacherPickupBloc extends Bloc<TeacherPickupEvent, TeacherPickupState> {
           return;
         }
         final isConflict = failure is ConflictFailure;
-        final unknownOutcome = failure is NetworkFailure || failure is TimeoutFailure;
+        final unknownOutcome =
+            failure is NetworkFailure || failure is TimeoutFailure || failure is MalformedResponseFailure;
         emit(
           state.copyWith(
             actionStatus: SubmitStatus.failure,
             actionFailure: () => failure,
-            needsVerificationReload: unknownOutcome,
+            needsVerificationReload: state.needsVerificationReload || unknownOutcome,
             conflictReloaded: isConflict,
           ),
         );
@@ -260,7 +278,7 @@ class TeacherPickupBloc extends Bloc<TeacherPickupEvent, TeacherPickupState> {
   }
 
   Future<void> _onUndoRequested(TeacherPickupUndoRequested event, Emitter<TeacherPickupState> emit) async {
-    if (state.actionStatus == SubmitStatus.submitting || state.isReadOnlyDate(_today())) return;
+    if (!state.canMutate(_today())) return;
     final classroomId = state.classroomId;
     final scopeGen = _generation;
 
@@ -269,7 +287,6 @@ class TeacherPickupBloc extends Bloc<TeacherPickupEvent, TeacherPickupState> {
         actionStatus: SubmitStatus.submitting,
         actionFailure: () => null,
         actionMessage: () => null,
-        needsVerificationReload: false,
         conflictReloaded: false,
       ),
     );
@@ -280,12 +297,13 @@ class TeacherPickupBloc extends Bloc<TeacherPickupEvent, TeacherPickupState> {
     result.fold(
       (failure) {
         final isConflict = failure is ConflictFailure;
-        final unknownOutcome = failure is NetworkFailure || failure is TimeoutFailure;
+        final unknownOutcome =
+            failure is NetworkFailure || failure is TimeoutFailure || failure is MalformedResponseFailure;
         emit(
           state.copyWith(
             actionStatus: SubmitStatus.failure,
             actionFailure: () => failure,
-            needsVerificationReload: unknownOutcome,
+            needsVerificationReload: state.needsVerificationReload || unknownOutcome,
             conflictReloaded: isConflict,
           ),
         );

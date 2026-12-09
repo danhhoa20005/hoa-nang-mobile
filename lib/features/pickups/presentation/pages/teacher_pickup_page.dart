@@ -44,18 +44,27 @@ class TeacherPickupPage extends StatelessWidget {
 
 /// Nội dung màn trả trẻ của giáo viên (tách riêng để kiểm thử bằng MockBloc).
 class TeacherPickupView extends StatefulWidget {
-  const TeacherPickupView({super.key});
+  const TeacherPickupView({super.key, this.clock});
+
+  final DateTime Function()? clock;
 
   @override
   State<TeacherPickupView> createState() => _TeacherPickupViewState();
 }
 
-class _TeacherPickupViewState extends State<TeacherPickupView> {
+class _TeacherPickupViewState extends State<TeacherPickupView> with WidgetsBindingObserver {
   final _searchController = TextEditingController();
+  String _observedTodayKey = '';
+
+  DateTime _nowInstant() => (widget.clock ?? DateTime.now)();
+
+  String _todayKey() => SchoolTime.todayKey(_nowInstant());
 
   @override
   void initState() {
     super.initState();
+    _observedTodayKey = _todayKey();
+    WidgetsBinding.instance.addObserver(this);
     WidgetsBinding.instance.addPostFrameCallback((_) {
       final id = mounted ? readSelectedClassroomId(context) : null;
       if (id != null) context.read<TeacherPickupBloc>().add(TeacherPickupClassChanged(id));
@@ -63,13 +72,24 @@ class _TeacherPickupViewState extends State<TeacherPickupView> {
   }
 
   @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed && mounted) {
+      final nextToday = _todayKey();
+      if (nextToday != _observedTodayKey) {
+        setState(() => _observedTodayKey = nextToday);
+      }
+    }
+  }
+
+  @override
   void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
     _searchController.dispose();
     super.dispose();
   }
 
-  void _snack(BuildContext ctx, String msg, {bool error = false, SnackBarAction? action}) =>
-      ScaffoldMessenger.of(ctx).showSnackBar(
+  void _snack(BuildContext ctx, String msg, {bool error = false, SnackBarAction? action}) => ScaffoldMessenger.of(ctx)
+      .showSnackBar(
         SnackBar(content: Text(msg), backgroundColor: error ? Theme.of(ctx).colorScheme.error : null, action: action),
       );
 
@@ -79,6 +99,7 @@ class _TeacherPickupViewState extends State<TeacherPickupView> {
   }
 
   Future<void> _startHandover(PickupRosterItem item) async {
+    if (!context.read<TeacherPickupBloc>().state.canMutate(_todayKey())) return;
     var switchToOtp = false;
     final req = await showHandoverVerificationSheet(context, item: item, onVerifyOtp: () => switchToOtp = true);
     if (!mounted) return;
@@ -90,6 +111,7 @@ class _TeacherPickupViewState extends State<TeacherPickupView> {
   }
 
   Future<void> _openOtpForStudent(PickupRosterItem item) async {
+    if (!context.read<TeacherPickupBloc>().state.canMutate(_todayKey())) return;
     final verified = await showTeacherPickupOtpSheet(
       context,
       preselected: item,
@@ -123,6 +145,7 @@ class _TeacherPickupViewState extends State<TeacherPickupView> {
   }
 
   Future<void> _startUndo(PickupRosterItem item) async {
+    if (!context.read<TeacherPickupBloc>().state.canMutate(_todayKey())) return;
     final id = item.confirmedPickupId;
     if (id == null || id.isEmpty) return;
     final l10n = context.l10n;
@@ -140,6 +163,7 @@ class _TeacherPickupViewState extends State<TeacherPickupView> {
   }
 
   Future<void> _openOtpVerification() async {
+    if (!context.read<TeacherPickupBloc>().state.canMutate(_todayKey())) return;
     final verified = await showTeacherPickupOtpSheet(
       context,
       onReconcile: () {
@@ -208,10 +232,10 @@ class _TeacherPickupViewState extends State<TeacherPickupView> {
               buildWhen: (a, b) =>
                   a.selectedDate != b.selectedDate || a.classRoster?.pickupDate != b.classRoster?.pickupDate,
               builder: (ctx, s) {
-                final todayKey = SchoolTime.todayKey();
+                final todayKey = _todayKey();
                 final activeDateKey = s.effectiveDateKey(todayKey);
-                final activeDate = SchoolTime.parseDateKey(activeDateKey) ?? SchoolTime.now();
-                final todayDate = SchoolTime.parseDateKey(todayKey) ?? SchoolTime.now();
+                final activeDate = SchoolTime.parseDateKey(activeDateKey) ?? SchoolTime.now(_nowInstant());
+                final todayDate = SchoolTime.parseDateKey(todayKey) ?? SchoolTime.now(_nowInstant());
                 return IconButton(
                   tooltip: Formatters.dateKeyDisplay(activeDateKey),
                   icon: const Icon(Icons.calendar_month_outlined),
@@ -248,11 +272,12 @@ class _TeacherPickupViewState extends State<TeacherPickupView> {
               builder: (context, state) {
                 final synced = state.classroomId == null || state.classroomId == room.id;
                 final effectiveStatus = synced ? state.status : LoadStatus.loading;
-                final todayKey = SchoolTime.todayKey();
+                final todayKey = _todayKey();
                 final activeDateKey = state.effectiveDateKey(todayKey);
                 final isToday = !state.isReadOnlyDate(todayKey);
-                final activeDate = SchoolTime.parseDateKey(activeDateKey) ?? SchoolTime.now();
-                final todayDate = SchoolTime.parseDateKey(todayKey) ?? SchoolTime.now();
+                final canMutate = synced && state.canMutate(todayKey);
+                final activeDate = SchoolTime.parseDateKey(activeDateKey) ?? SchoolTime.now(_nowInstant());
+                final todayDate = SchoolTime.parseDateKey(todayKey) ?? SchoolTime.now(_nowInstant());
                 final busy = state.actionStatus == SubmitStatus.submitting;
                 final phase = busy
                     ? LucianActionButtonPhase.busy
@@ -296,7 +321,7 @@ class _TeacherPickupViewState extends State<TeacherPickupView> {
                         emptyTitle: l10n.pickupsRosterEmpty,
                         emptyIcon: Icons.directions_walk_outlined,
                         lastUpdated: state.lastUpdated,
-                        builder: (_) => _buildRosterBody(context, room, multi, state, busy),
+                        builder: (_) => _buildRosterBody(context, room: room, multi: multi, state: state, busy: busy),
                       ),
                     ),
                     if (state.status.hasContent && isToday)
@@ -308,7 +333,7 @@ class _TeacherPickupViewState extends State<TeacherPickupView> {
                             label: l10n.pickupsOtpTitle,
                             icon: Icons.pin_outlined,
                             phase: phase,
-                            onPressed: busy ? null : _openOtpVerification,
+                            onPressed: canMutate ? _openOtpVerification : null,
                           ),
                         ),
                       ),
@@ -322,16 +347,24 @@ class _TeacherPickupViewState extends State<TeacherPickupView> {
     );
   }
 
-  Widget _buildRosterBody(BuildContext ctx, Classroom room, bool multi, TeacherPickupState state, bool busy) {
+  Widget _buildRosterBody(
+    BuildContext ctx, {
+    required Classroom room,
+    required bool multi,
+    required TeacherPickupState state,
+    required bool busy,
+  }) {
     final l10n = ctx.l10n;
     final sem = ctx.semantic;
     final gutter = AppSpacing.screenGutter(MediaQuery.sizeOf(ctx).width);
     final items = state.visibleRoster;
-    final todayKey = SchoolTime.todayKey();
+    final todayKey = _todayKey();
     final activeDateKey = state.effectiveDateKey(todayKey);
     final isToday = !state.isReadOnlyDate(todayKey);
-    final activeDate = SchoolTime.parseDateKey(activeDateKey) ?? SchoolTime.now();
-    final todayDate = SchoolTime.parseDateKey(todayKey) ?? SchoolTime.now();
+    final isStaleDefaultToday = state.selectedDate.isEmpty && state.isStaleRosterDate(todayKey);
+    final canMutate = (state.classroomId == null || state.classroomId == room.id) && state.canMutate(todayKey);
+    final activeDate = SchoolTime.parseDateKey(activeDateKey) ?? SchoolTime.now(_nowInstant());
+    final todayDate = SchoolTime.parseDateKey(todayKey) ?? SchoolTime.now(_nowInstant());
     final scheduledCount = state.roster.where((i) => !i.departed && i.hasActiveSchedule).length;
     Widget chip(PickupRosterFilter f, String label, int count) => Padding(
       padding: const EdgeInsets.only(right: AppSpacing.xs),
@@ -374,8 +407,17 @@ class _TeacherPickupViewState extends State<TeacherPickupView> {
         ),
         const SizedBox(height: AppSpacing.xs),
         if (!isToday) ...[
-          AppNoticeBanner(message: l10n.rdPickupPastDateReadOnly, tone: StatusTone.info, icon: Icons.history_rounded),
+          AppNoticeBanner(
+            message: l10n.rdPickupPastDateReadOnly,
+            tone: isStaleDefaultToday ? StatusTone.warning : StatusTone.info,
+            icon: Icons.history_rounded,
+            actionLabel: isStaleDefaultToday ? l10n.pickupsReloadCheck : null,
+            onAction: isStaleDefaultToday
+                ? () => ctx.read<TeacherPickupBloc>().add(const TeacherPickupRefreshed())
+                : null,
+          ),
           const SizedBox(height: AppSpacing.xs),
+          if (state.needsVerificationReload) ...[_buildSafetyAlert(ctx, state), const SizedBox(height: AppSpacing.xs)],
         ] else ...[
           _buildSafetyAlert(ctx, state),
           const SizedBox(height: AppSpacing.xs),
@@ -416,6 +458,7 @@ class _TeacherPickupViewState extends State<TeacherPickupView> {
             TeacherRosterTile(
               item: item,
               busy: busy,
+              locked: !canMutate,
               readOnly: !isToday,
               allowUndo: isToday && item.canUndo,
               onHandover: () => _startHandover(item),

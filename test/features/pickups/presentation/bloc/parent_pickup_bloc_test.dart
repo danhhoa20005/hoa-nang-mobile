@@ -66,9 +66,8 @@ void main() {
     blocTest<ParentPickupBloc, ParentPickupState>(
       'tải danh sách người đón + chia lịch thành Sắp tới và Lịch sử',
       setUp: () {
-        when(
-          () => studentRepo.getStudentDetail('s1', cancellation: any(named: 'cancellation')),
-        ).thenAnswer((_) async => const Result.success(_detail));
+        when(() => studentRepo.getStudentDetail('s1', cancellation: any(named: 'cancellation')))
+            .thenAnswer((_) async => const Result.success(_detail));
         when(
           () => pickupRepo.getPickups(
             studentId: 's1',
@@ -90,9 +89,8 @@ void main() {
     blocTest<ParentPickupBloc, ParentPickupState>(
       'hủy lịch thất bại KHÔNG đổi trạng thái scheduled (no optimistic update)',
       setUp: () {
-        when(
-          () => pickupRepo.cancelPickup(pickupId: 'p1', reason: 'Bận'),
-        ).thenAnswer((_) async => const Result.failure(ServerFailure(statusCode: 500)));
+        when(() => pickupRepo.cancelPickup(pickupId: 'p1', reason: 'Bận'))
+            .thenAnswer((_) async => const Result.failure(ServerFailure(statusCode: 500)));
       },
       build: build,
       seed: () =>
@@ -111,9 +109,8 @@ void main() {
           await Future<void>.delayed(const Duration(milliseconds: 25));
           return const Result.success('Đã hủy');
         });
-        when(
-          () => studentRepo.getStudentDetail('s1', cancellation: any(named: 'cancellation')),
-        ).thenAnswer((_) async => const Result.success(_detail));
+        when(() => studentRepo.getStudentDetail('s1', cancellation: any(named: 'cancellation')))
+            .thenAnswer((_) async => const Result.success(_detail));
         when(
           () => pickupRepo.getPickups(
             studentId: 's1',
@@ -199,9 +196,8 @@ void main() {
           picker: PickerInfo(pickerId: 'pk1', fullName: 'Chị Ngọc', relationship: 'Mẹ'),
           status: 'scheduled',
         );
-        when(
-          () => studentRepo.getStudentDetail('s1', cancellation: any(named: 'cancellation')),
-        ).thenAnswer((_) async => const Result.success(_detail));
+        when(() => studentRepo.getStudentDetail('s1', cancellation: any(named: 'cancellation')))
+            .thenAnswer((_) async => const Result.success(_detail));
         when(
           () => pickupRepo.getPickups(
             studentId: 's1',
@@ -252,9 +248,8 @@ void main() {
     test('P1-08: đóng ParentPickupBloc giữa lúc hủy lịch không ném StateError', () async {
       final cancelCompleter = Completer<Result<String?>>();
       when(() => pickupRepo.cancelPickup(pickupId: 'p1', reason: 'Bận')).thenAnswer((_) => cancelCompleter.future);
-      when(
-        () => studentRepo.getStudentDetail('s1', cancellation: any(named: 'cancellation')),
-      ).thenAnswer((_) async => const Result.success(_detail));
+      when(() => studentRepo.getStudentDetail('s1', cancellation: any(named: 'cancellation')))
+          .thenAnswer((_) async => const Result.success(_detail));
       when(
         () => pickupRepo.getPickups(
           studentId: 's1',

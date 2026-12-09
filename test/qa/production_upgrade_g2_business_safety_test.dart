@@ -237,189 +237,172 @@ void main() {
       verifyZeroInteractions(client);
     });
 
-    test(
-      'BIZ-01-T02: PickupMapper.confirmBody gửi identityVerified, Guard/Teacher khóa OTP hết hạn/single-use & 409 reload',
-      () async {
-        final confirmJson = PickupMapper.confirmBody(
-          const ConfirmPickupParams(
-            pickupId: 'pk-1',
-            photoCompared: true,
-            vehicleCompared: false,
-            confirmationNote: 'OK',
-          ),
-        );
-        expect(confirmJson['identityVerified'], isTrue);
+    test('BIZ-01-T02: PickupMapper.confirmBody gửi identityVerified, Guard/Teacher khóa OTP hết hạn/single-use & 409 reload', () async {
+      final confirmJson = PickupMapper.confirmBody(
+        const ConfirmPickupParams(
+          pickupId: 'pk-1',
+          photoCompared: true,
+          vehicleCompared: false,
+          confirmationNote: 'OK',
+        ),
+      );
+      expect(confirmJson['identityVerified'], isTrue);
 
-        // GuardGatePickupBloc: 409 Conflict phải tự tải lại roster & khóa ghi mới khi unknownOutcome == true
-        registerFallbackValue(
-          const ConfirmGuardPickupParams(
-            pickupId: 'pk-1',
-            identityVerified: true,
-            photoCompared: false,
-            vehicleCompared: false,
+      // GuardGatePickupBloc: 409 Conflict phải tự tải lại roster & khóa ghi mới khi unknownOutcome == true
+      registerFallbackValue(
+        const ConfirmGuardPickupParams(
+          pickupId: 'pk-1',
+          identityVerified: true,
+          photoCompared: false,
+          vehicleCompared: false,
+        ),
+      );
+      registerFallbackValue(
+        const GuardRequestOtpParams(studentId: 'stu-1', fullName: 'Chú Hùng', relationship: 'Chú', phone: '0901234567'),
+      );
+      final guardRepo = _MockGuardRepo();
+      when(
+        () => guardRepo.getScheduledPickups(
+          pickupDate: any(named: 'pickupDate'),
+          classroomId: any(named: 'classroomId'),
+          cancellation: any(named: 'cancellation'),
+        ),
+      ).thenAnswer((_) async => const Result.success(<GuardPickupRecord>[]));
+      var confirmCalls = 0;
+      when(() => guardRepo.confirmPickup(any())).thenAnswer((_) async {
+        confirmCalls++;
+        if (confirmCalls == 1) return const Result.failure(ConflictFailure(message: 'Đã bàn giao'));
+        return const Result.failure(TimeoutFailure(isMutation: true));
+      });
+
+      final now = DateTime.utc(2026, 12, 8, 9, 0);
+      final guardBloc = GuardGatePickupBloc(guardRepo, clock: () => now);
+      addTearDown(guardBloc.close);
+
+      // 1) 409 Conflict tự động tải lại danh sách đón
+      guardBloc.add(
+        const GuardGatePickupConfirmed(
+          pickupId: 'pk-1',
+          identityVerified: true,
+          requiresPhoto: false,
+          requiresVehicle: false,
+        ),
+      );
+      await Future<void>.delayed(const Duration(milliseconds: 30));
+      verify(
+        () => guardRepo.getScheduledPickups(
+          pickupDate: any(named: 'pickupDate'),
+          classroomId: any(named: 'classroomId'),
+          cancellation: any(named: 'cancellation'),
+        ),
+      ).called(1);
+
+      // 2) Timeout bật unknownOutcome -> chặn cứng lệnh ghi tiếp theo cho tới khi đối soát
+      guardBloc.add(
+        const GuardGatePickupConfirmed(
+          pickupId: 'pk-2',
+          identityVerified: true,
+          requiresPhoto: false,
+          requiresVehicle: false,
+        ),
+      );
+      await Future<void>.delayed(const Duration(milliseconds: 30));
+      expect(guardBloc.state.unknownOutcome, isTrue);
+
+      guardBloc.add(
+        const GuardGatePickupConfirmed(
+          pickupId: 'pk-3',
+          identityVerified: true,
+          requiresPhoto: false,
+          requiresVehicle: false,
+        ),
+      );
+      await Future<void>.delayed(const Duration(milliseconds: 30));
+      expect(confirmCalls, 2, reason: 'Khi unknownOutcome=true không được gọi confirmPickup lần 3');
+
+      // 3) Guard OTP hết hạn ở client bị chặn không gọi verifyPickupOtp
+      final guardBloc2 = GuardGatePickupBloc(guardRepo, clock: () => now);
+      addTearDown(guardBloc2.close);
+      when(() => guardRepo.requestPickupOtp(any())).thenAnswer(
+        (_) async => Result.success(
+          GuardPickupOtpChallenge(
+            challengeId: 'ch-expired',
+            expiresAt: now.subtract(const Duration(seconds: 1)),
+            phoneLast4: '4567',
           ),
-        );
-        registerFallbackValue(
-          const GuardRequestOtpParams(
+        ),
+      );
+      guardBloc2.add(
+        const GuardGateOtpRequested(
+          GuardRequestOtpParams(studentId: 'stu-1', fullName: 'Chú Hùng', relationship: 'Chú', phone: '0901234567'),
+        ),
+      );
+      await Future<void>.delayed(const Duration(milliseconds: 20));
+      guardBloc2.add(const GuardGateOtpVerified(challengeId: 'ch-expired', otp: '123456'));
+      await Future<void>.delayed(const Duration(milliseconds: 20));
+      verifyNever(
+        () => guardRepo.verifyPickupOtp(
+          challengeId: any(named: 'challengeId'),
+          otp: any(named: 'otp'),
+        ),
+      );
+
+      // 4) TeacherPickupOtpBloc: OTP single-use (không gọi verify lần 2 sau khi đã SubmitStatus.success)
+      final pickupRepo = _MockPickupRepo();
+      registerFallbackValue(
+        const RequestPickupOtpParams(studentId: 'stu-1', fullName: 'Bác Lan', relationship: 'Bác', phone: '0909998888'),
+      );
+      when(() => pickupRepo.requestPickupOtp(any())).thenAnswer(
+        (_) async => Result.success(
+          PickupOtpChallenge(challengeId: 'ch-ok', expiresAt: now.add(const Duration(minutes: 5)), phoneLast4: '8888'),
+        ),
+      );
+      var teacherVerifyCalls = 0;
+      when(
+        () => pickupRepo.verifyPickupOtp(
+          challengeId: any(named: 'challengeId'),
+          otp: any(named: 'otp'),
+        ),
+      ).thenAnswer((_) async {
+        teacherVerifyCalls++;
+        return const Result.success(
+          PickupRecord(
+            id: 'pk-otp',
             studentId: 'stu-1',
-            fullName: 'Chú Hùng',
-            relationship: 'Chú',
-            phone: '0901234567',
+            studentName: 'Bé An',
+            className: 'Mầm 1',
+            pickupDate: '2026-12-08',
+            expectedPickupTime: '',
+            picker: PickerInfo(fullName: 'Bác Lan'),
+            status: 'scheduled',
+            note: '',
+            confirmationNote: '',
+            confirmedByName: '',
+            cancellationReason: '',
           ),
         );
-        final guardRepo = _MockGuardRepo();
-        when(
-          () => guardRepo.getScheduledPickups(
-            pickupDate: any(named: 'pickupDate'),
-            classroomId: any(named: 'classroomId'),
-            cancellation: any(named: 'cancellation'),
-          ),
-        ).thenAnswer((_) async => const Result.success(<GuardPickupRecord>[]));
-        var confirmCalls = 0;
-        when(() => guardRepo.confirmPickup(any())).thenAnswer((_) async {
-          confirmCalls++;
-          if (confirmCalls == 1) return const Result.failure(ConflictFailure(message: 'Đã bàn giao'));
-          return const Result.failure(TimeoutFailure(isMutation: true));
-        });
+      });
 
-        final now = DateTime.utc(2026, 12, 8, 9, 0);
-        final guardBloc = GuardGatePickupBloc(guardRepo, clock: () => now);
-        addTearDown(guardBloc.close);
-
-        // 1) 409 Conflict tự động tải lại danh sách đón
-        guardBloc.add(
-          const GuardGatePickupConfirmed(
-            pickupId: 'pk-1',
-            identityVerified: true,
-            requiresPhoto: false,
-            requiresVehicle: false,
-          ),
-        );
-        await Future<void>.delayed(const Duration(milliseconds: 30));
-        verify(
-          () => guardRepo.getScheduledPickups(
-            pickupDate: any(named: 'pickupDate'),
-            classroomId: any(named: 'classroomId'),
-            cancellation: any(named: 'cancellation'),
-          ),
-        ).called(1);
-
-        // 2) Timeout bật unknownOutcome -> chặn cứng lệnh ghi tiếp theo cho tới khi đối soát
-        guardBloc.add(
-          const GuardGatePickupConfirmed(
-            pickupId: 'pk-2',
-            identityVerified: true,
-            requiresPhoto: false,
-            requiresVehicle: false,
-          ),
-        );
-        await Future<void>.delayed(const Duration(milliseconds: 30));
-        expect(guardBloc.state.unknownOutcome, isTrue);
-
-        guardBloc.add(
-          const GuardGatePickupConfirmed(
-            pickupId: 'pk-3',
-            identityVerified: true,
-            requiresPhoto: false,
-            requiresVehicle: false,
-          ),
-        );
-        await Future<void>.delayed(const Duration(milliseconds: 30));
-        expect(confirmCalls, 2, reason: 'Khi unknownOutcome=true không được gọi confirmPickup lần 3');
-
-        // 3) Guard OTP hết hạn ở client bị chặn không gọi verifyPickupOtp
-        final guardBloc2 = GuardGatePickupBloc(guardRepo, clock: () => now);
-        addTearDown(guardBloc2.close);
-        when(() => guardRepo.requestPickupOtp(any())).thenAnswer(
-          (_) async => Result.success(
-            GuardPickupOtpChallenge(
-              challengeId: 'ch-expired',
-              expiresAt: now.subtract(const Duration(seconds: 1)),
-              phoneLast4: '4567',
-            ),
-          ),
-        );
-        guardBloc2.add(
-          const GuardGateOtpRequested(
-            GuardRequestOtpParams(studentId: 'stu-1', fullName: 'Chú Hùng', relationship: 'Chú', phone: '0901234567'),
-          ),
-        );
-        await Future<void>.delayed(const Duration(milliseconds: 20));
-        guardBloc2.add(const GuardGateOtpVerified(challengeId: 'ch-expired', otp: '123456'));
-        await Future<void>.delayed(const Duration(milliseconds: 20));
-        verifyNever(
-          () => guardRepo.verifyPickupOtp(
-            challengeId: any(named: 'challengeId'),
-            otp: any(named: 'otp'),
-          ),
-        );
-
-        // 4) TeacherPickupOtpBloc: OTP single-use (không gọi verify lần 2 sau khi đã SubmitStatus.success)
-        final pickupRepo = _MockPickupRepo();
-        registerFallbackValue(
-          const RequestPickupOtpParams(
-            studentId: 'stu-1',
-            fullName: 'Bác Lan',
-            relationship: 'Bác',
-            phone: '0909998888',
-          ),
-        );
-        when(() => pickupRepo.requestPickupOtp(any())).thenAnswer(
-          (_) async => Result.success(
-            PickupOtpChallenge(
-              challengeId: 'ch-ok',
-              expiresAt: now.add(const Duration(minutes: 5)),
-              phoneLast4: '8888',
-            ),
-          ),
-        );
-        var teacherVerifyCalls = 0;
-        when(
-          () => pickupRepo.verifyPickupOtp(
-            challengeId: any(named: 'challengeId'),
-            otp: any(named: 'otp'),
-          ),
-        ).thenAnswer((_) async {
-          teacherVerifyCalls++;
-          return const Result.success(
-            PickupRecord(
-              id: 'pk-otp',
-              studentId: 'stu-1',
-              studentName: 'Bé An',
-              className: 'Mầm 1',
-              pickupDate: '2026-12-08',
-              expectedPickupTime: '',
-              picker: PickerInfo(fullName: 'Bác Lan'),
-              status: 'scheduled',
-              note: '',
-              confirmationNote: '',
-              confirmedByName: '',
-              cancellationReason: '',
-            ),
-          );
-        });
-
-        final teacherOtpBloc = TeacherPickupOtpBloc(
-          searchStudents: SearchPickupStudents(pickupRepo),
-          requestOtp: RequestPickupOtp(pickupRepo),
-          verifyOtp: VerifyPickupOtp(pickupRepo),
-          now: () => now,
-        );
-        addTearDown(teacherOtpBloc.close);
-        teacherOtpBloc.add(
-          const TeacherPickupOtpRequested(
-            RequestPickupOtpParams(studentId: 'stu-1', fullName: 'Bác Lan', relationship: 'Bác', phone: '0909998888'),
-          ),
-        );
-        await Future<void>.delayed(const Duration(milliseconds: 20));
-        teacherOtpBloc.add(const TeacherPickupOtpVerified('654321'));
-        await Future<void>.delayed(const Duration(milliseconds: 20));
-        expect(teacherOtpBloc.state.verifyStatus, SubmitStatus.success);
-        teacherOtpBloc.add(const TeacherPickupOtpVerified('654321'));
-        await Future<void>.delayed(const Duration(milliseconds: 20));
-        expect(teacherVerifyCalls, 1, reason: 'OTP đã xác minh thành công phải single-use');
-      },
-    );
+      final teacherOtpBloc = TeacherPickupOtpBloc(
+        searchStudents: SearchPickupStudents(pickupRepo),
+        requestOtp: RequestPickupOtp(pickupRepo),
+        verifyOtp: VerifyPickupOtp(pickupRepo),
+        now: () => now,
+      );
+      addTearDown(teacherOtpBloc.close);
+      teacherOtpBloc.add(
+        const TeacherPickupOtpRequested(
+          RequestPickupOtpParams(studentId: 'stu-1', fullName: 'Bác Lan', relationship: 'Bác', phone: '0909998888'),
+        ),
+      );
+      await Future<void>.delayed(const Duration(milliseconds: 20));
+      teacherOtpBloc.add(const TeacherPickupOtpVerified('654321'));
+      await Future<void>.delayed(const Duration(milliseconds: 20));
+      expect(teacherOtpBloc.state.verifyStatus, SubmitStatus.success);
+      teacherOtpBloc.add(const TeacherPickupOtpVerified('654321'));
+      await Future<void>.delayed(const Duration(milliseconds: 20));
+      expect(teacherVerifyCalls, 1, reason: 'OTP đã xác minh thành công phải single-use');
+    });
 
     test('BIZ-03-T01: isPeriodClosed fail-closed khi periodInfo==null và các mapper tài chính/lương chặn số lẻ/âm', () {
       expect(AccountantOverviewState().isPeriodClosed, isTrue);

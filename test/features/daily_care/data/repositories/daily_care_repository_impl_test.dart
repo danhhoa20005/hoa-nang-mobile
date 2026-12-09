@@ -41,9 +41,8 @@ void main() {
     });
 
     test('saveClassCareReport trả ServerFailure khi server 500 (không giả thành công)', () async {
-      when(
-        () => client.put(ApiEndpoints.careReports, body: any(named: 'body')),
-      ).thenThrow(const AppException(ServerFailure(statusCode: 500, message: 'Lỗi máy chủ')));
+      when(() => client.put(ApiEndpoints.careReports, body: any(named: 'body')))
+          .thenThrow(const AppException(ServerFailure(statusCode: 500, message: 'Lỗi máy chủ')));
 
       const draft = CareReportDraft(
         classroomId: 'c1',
@@ -56,18 +55,16 @@ void main() {
     });
 
     test('getStudentDailyReports map AppException thành Failure', () async {
-      when(
-        () => client.get(ApiEndpoints.studentDailyReports('s1'), cancellation: any(named: 'cancellation')),
-      ).thenThrow(const AppException(ForbiddenFailure(message: 'Không có quyền')));
+      when(() => client.get(ApiEndpoints.studentDailyReports('s1'), cancellation: any(named: 'cancellation')))
+          .thenThrow(const AppException(ForbiddenFailure(message: 'Không có quyền')));
 
       final result = await repo.getStudentDailyReports('s1');
       expect(result.failureOrNull, isA<ForbiddenFailure>());
     });
 
     test('saveStudentDailyReport gọi đúng endpoint và trả message', () async {
-      when(
-        () => client.put(ApiEndpoints.studentDailyReports('s1'), body: any(named: 'body')),
-      ).thenAnswer((_) async => {'success': true, 'message': 'Đã lưu nhật ký'});
+      when(() => client.put(ApiEndpoints.studentDailyReports('s1'), body: any(named: 'body')))
+          .thenAnswer((_) async => {'success': true, 'message': 'Đã lưu nhật ký'});
 
       final result = await repo.saveStudentDailyReport(
         studentId: 's1',

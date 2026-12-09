@@ -133,7 +133,7 @@ class _DeviceMappingsSheetState extends State<_DeviceMappingsSheet> {
                     child: AppReadableText(
                       '${c.fullName} (${c.personCode})',
                       preferSingleLine: true,
-                      minSingleLineScale: 0.76,
+                      minSingleLineScale: 0.88,
                     ),
                   ),
               ],

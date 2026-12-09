@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:dio/dio.dart';
 
+import '../diagnostics/redacted_error_reporter.dart';
 import '../errors/app_exception.dart';
 import '../errors/failure.dart';
 import '../result/cancellation.dart';
@@ -171,6 +172,7 @@ class ApiClient {
       final isDeadlineCancel =
           deadlineExceeded || (e.type == DioExceptionType.cancel && e.error == _deadlineCancelReason);
       final failure = isDeadlineCancel ? TimeoutFailure(isMutation: isMutation) : mapDioException(e);
+      RedactedErrorReporter.instance.recordFailure(failure, rawRoute: path);
       if (!skipAuth && failure.isSessionInvalidated) {
         _onUnauthorized?.call(failure);
       } else if (!skipAuth && failure is ForbiddenFailure && failure.isModuleDisabled) {

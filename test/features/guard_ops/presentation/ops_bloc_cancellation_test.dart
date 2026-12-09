@@ -72,27 +72,24 @@ void main() {
 
     setUp(() {
       repo = _MockGuardRepo();
-      when(
-        () => repo.getEmergencyMode(cancellation: any(named: 'cancellation')),
-      ).thenAnswer((_) async => const Result.success(null));
+      when(() => repo.getEmergencyMode(cancellation: any(named: 'cancellation')))
+          .thenAnswer((_) async => const Result.success(null));
       when(
         () => repo.getVisitors(
           dateKey: any(named: 'dateKey'),
           cancellation: any(named: 'cancellation'),
         ),
       ).thenAnswer((_) async => const Result.success(<GuardVisitor>[]));
-      when(
-        () => repo.getIncidents(cancellation: any(named: 'cancellation')),
-      ).thenAnswer((_) async => const Result.success(<GuardIncident>[]));
+      when(() => repo.getIncidents(cancellation: any(named: 'cancellation')))
+          .thenAnswer((_) async => const Result.success(<GuardIncident>[]));
       when(
         () => repo.getDeliveries(
           dateKey: any(named: 'dateKey'),
           cancellation: any(named: 'cancellation'),
         ),
       ).thenAnswer((_) async => const Result.success(<GuardSupplierDelivery>[]));
-      when(
-        () => repo.getExpectedOrders(cancellation: any(named: 'cancellation')),
-      ).thenAnswer((_) async => const Result.success(<GuardExpectedOrder>[]));
+      when(() => repo.getExpectedOrders(cancellation: any(named: 'cancellation')))
+          .thenAnswer((_) async => const Result.success(<GuardExpectedOrder>[]));
       when(
         () => repo.getLiveScanEvents(
           limit: any(named: 'limit'),
@@ -112,9 +109,8 @@ void main() {
           cancellation: any(named: 'cancellation'),
         ),
       ).thenAnswer((_) async => const Result.success(<GuardShiftHandover>[]));
-      when(
-        () => repo.getReceivers(cancellation: any(named: 'cancellation')),
-      ).thenAnswer((_) async => const Result.success([]));
+      when(() => repo.getReceivers(cancellation: any(named: 'cancellation')))
+          .thenAnswer((_) async => const Result.success([]));
       when(
         () => repo.getGateEvents(
           dateKey: any(named: 'dateKey'),
@@ -247,21 +243,16 @@ void main() {
     setUp(() {
       ops = _MockAccountingRepo();
       detail = _MockAccountingDetailRepo();
-      when(
-        () => ops.getAccountingPeriod(any(), cancellation: any(named: 'cancellation')),
-      ).thenAnswer((_) => Completer<Result<AccountingPeriodInfo>>().future);
-      when(
-        () => ops.getFinanceReport(any(), cancellation: any(named: 'cancellation')),
-      ).thenAnswer((_) => Completer<Result<FinanceReportSummary>>().future);
-      when(
-        () => ops.getProcurementOverview(any(), cancellation: any(named: 'cancellation')),
-      ).thenAnswer((_) => Completer<Result<ProcurementOverview>>().future);
-      when(
-        () => ops.getAccountingSummary(any(), cancellation: any(named: 'cancellation')),
-      ).thenAnswer((_) => Completer<Result<AccountingSummaryReport>>().future);
-      when(
-        () => ops.getFinanceClassrooms(cancellation: any(named: 'cancellation')),
-      ).thenAnswer((_) => Completer<Result<List<FinanceClassroom>>>().future);
+      when(() => ops.getAccountingPeriod(any(), cancellation: any(named: 'cancellation')))
+          .thenAnswer((_) => Completer<Result<AccountingPeriodInfo>>().future);
+      when(() => ops.getFinanceReport(any(), cancellation: any(named: 'cancellation')))
+          .thenAnswer((_) => Completer<Result<FinanceReportSummary>>().future);
+      when(() => ops.getProcurementOverview(any(), cancellation: any(named: 'cancellation')))
+          .thenAnswer((_) => Completer<Result<ProcurementOverview>>().future);
+      when(() => ops.getAccountingSummary(any(), cancellation: any(named: 'cancellation')))
+          .thenAnswer((_) => Completer<Result<AccountingSummaryReport>>().future);
+      when(() => ops.getFinanceClassrooms(cancellation: any(named: 'cancellation')))
+          .thenAnswer((_) => Completer<Result<List<FinanceClassroom>>>().future);
       when(
         () => ops.getInvoices(
           periodKey: any(named: 'periodKey'),
@@ -282,9 +273,8 @@ void main() {
           cancellation: any(named: 'cancellation'),
         ),
       ).thenAnswer((_) => Completer<Result<DebtReportData>>().future);
-      when(
-        () => ops.getFeeSchedules(any(), cancellation: any(named: 'cancellation')),
-      ).thenAnswer((_) => Completer<Result<List<FeeScheduleEntry>>>().future);
+      when(() => ops.getFeeSchedules(any(), cancellation: any(named: 'cancellation')))
+          .thenAnswer((_) => Completer<Result<List<FeeScheduleEntry>>>().future);
       when(
         () => ops.getRefundRequests(
           invoiceId: any(named: 'invoiceId'),
@@ -298,9 +288,8 @@ void main() {
           cancellation: any(named: 'cancellation'),
         ),
       ).thenAnswer((_) => Completer<Result<PayrollMonthSummary>>().future);
-      when(
-        () => ops.getExpenseOrders(cancellation: any(named: 'cancellation')),
-      ).thenAnswer((_) => Completer<Result<List<ExpenseOrderItem>>>().future);
+      when(() => ops.getExpenseOrders(cancellation: any(named: 'cancellation')))
+          .thenAnswer((_) => Completer<Result<List<ExpenseOrderItem>>>().future);
       when(
         () => ops.getPurchaseExpenses(
           any(),
@@ -336,24 +325,20 @@ void main() {
           cancellation: any(named: 'cancellation'),
         ),
       ).thenAnswer((_) => Completer<Result<PayrollAuditPageData>>().future);
-      when(
-        () => ops.getInvoicePayments(any(), cancellation: any(named: 'cancellation')),
-      ).thenAnswer((_) => Completer<Result<List<InvoicePaymentRecord>>>().future);
-      when(
-        () => detail.getInvoiceAdjustments(any(), cancellation: any(named: 'cancellation')),
-      ).thenAnswer((_) => Completer<Result<List<InvoiceAdjustmentRecord>>>().future);
-      when(
-        () => detail.getStudentTuition(any(), cancellation: any(named: 'cancellation')),
-      ).thenAnswer((_) => Completer<Result<List<AccountantInvoice>>>().future);
+      when(() => ops.getInvoicePayments(any(), cancellation: any(named: 'cancellation')))
+          .thenAnswer((_) => Completer<Result<List<InvoicePaymentRecord>>>().future);
+      when(() => detail.getInvoiceAdjustments(any(), cancellation: any(named: 'cancellation')))
+          .thenAnswer((_) => Completer<Result<List<InvoiceAdjustmentRecord>>>().future);
+      when(() => detail.getStudentTuition(any(), cancellation: any(named: 'cancellation')))
+          .thenAnswer((_) => Completer<Result<List<AccountantInvoice>>>().future);
       when(
         () => detail.getSavedReports(
           limit: any(named: 'limit'),
           cancellation: any(named: 'cancellation'),
         ),
       ).thenAnswer((_) => Completer<Result<List<SavedPeriodicReport>>>().future);
-      when(
-        () => detail.getSavedReportDetail(any(), cancellation: any(named: 'cancellation')),
-      ).thenAnswer((_) => Completer<Result<SavedPeriodicReport>>().future);
+      when(() => detail.getSavedReportDetail(any(), cancellation: any(named: 'cancellation')))
+          .thenAnswer((_) => Completer<Result<SavedPeriodicReport>>().future);
     });
 
     test('tất cả 7 BLoC accounting_ops hủy Cancellation cũ khi restartable và khi close()', () async {
@@ -505,33 +490,24 @@ void main() {
           cancellation: any(named: 'cancellation'),
         ),
       ).thenAnswer((_) => Completer<Result<List<KitchenDish>>>().future);
-      when(
-        () => kRepo.getFoodSamples(cancellation: any(named: 'cancellation')),
-      ).thenAnswer((_) => Completer<Result<List<KitchenFoodSample>>>().future);
-      when(
-        () => kRepo.getInventoryAlerts(cancellation: any(named: 'cancellation')),
-      ).thenAnswer((_) => Completer<Result<KitchenInventoryAlerts>>().future);
-      when(
-        () => kRepo.getInventory(cancellation: any(named: 'cancellation')),
-      ).thenAnswer((_) => Completer<Result<List<KitchenInventoryLot>>>().future);
-      when(
-        () => kRepo.getIngredients(cancellation: any(named: 'cancellation')),
-      ).thenAnswer((_) => Completer<Result<List<KitchenIngredient>>>().future);
-      when(
-        () => kRepo.getKitchenRequests(cancellation: any(named: 'cancellation')),
-      ).thenAnswer((_) => Completer<Result<List<KitchenRequest>>>().future);
-      when(
-        () => kRepo.getProcurementItems(cancellation: any(named: 'cancellation')),
-      ).thenAnswer((_) => Completer<Result<List<ProcurementCatalogItem>>>().future);
-      when(
-        () => kRepo.getProcurementRequests(cancellation: any(named: 'cancellation')),
-      ).thenAnswer((_) => Completer<Result<List<KitchenProcurementRequest>>>().future);
-      when(
-        () => kRepo.getSuppliers(cancellation: any(named: 'cancellation')),
-      ).thenAnswer((_) => Completer<Result<List<KitchenSupplier>>>().future);
-      when(
-        () => kRepo.getEquipments(cancellation: any(named: 'cancellation')),
-      ).thenAnswer((_) => Completer<Result<List<KitchenEquipment>>>().future);
+      when(() => kRepo.getFoodSamples(cancellation: any(named: 'cancellation')))
+          .thenAnswer((_) => Completer<Result<List<KitchenFoodSample>>>().future);
+      when(() => kRepo.getInventoryAlerts(cancellation: any(named: 'cancellation')))
+          .thenAnswer((_) => Completer<Result<KitchenInventoryAlerts>>().future);
+      when(() => kRepo.getInventory(cancellation: any(named: 'cancellation')))
+          .thenAnswer((_) => Completer<Result<List<KitchenInventoryLot>>>().future);
+      when(() => kRepo.getIngredients(cancellation: any(named: 'cancellation')))
+          .thenAnswer((_) => Completer<Result<List<KitchenIngredient>>>().future);
+      when(() => kRepo.getKitchenRequests(cancellation: any(named: 'cancellation')))
+          .thenAnswer((_) => Completer<Result<List<KitchenRequest>>>().future);
+      when(() => kRepo.getProcurementItems(cancellation: any(named: 'cancellation')))
+          .thenAnswer((_) => Completer<Result<List<ProcurementCatalogItem>>>().future);
+      when(() => kRepo.getProcurementRequests(cancellation: any(named: 'cancellation')))
+          .thenAnswer((_) => Completer<Result<List<KitchenProcurementRequest>>>().future);
+      when(() => kRepo.getSuppliers(cancellation: any(named: 'cancellation')))
+          .thenAnswer((_) => Completer<Result<List<KitchenSupplier>>>().future);
+      when(() => kRepo.getEquipments(cancellation: any(named: 'cancellation')))
+          .thenAnswer((_) => Completer<Result<List<KitchenEquipment>>>().future);
 
       final dailyTokens = <Cancellation>[];
       when(

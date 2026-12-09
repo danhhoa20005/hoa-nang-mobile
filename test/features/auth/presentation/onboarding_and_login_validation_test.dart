@@ -46,9 +46,8 @@ void main() {
 
   testWidgets('C03: LoginForm hiện lỗi nội tuyến từng ô khi bỏ trống và tự xóa lỗi khi nhập', (tester) async {
     final authBloc = _MockAuthBloc();
-    when(
-      () => authBloc.state,
-    ).thenReturn(const AuthState(status: AuthStatus.unauthenticated, requiresSchoolCode: true));
+    when(() => authBloc.state)
+        .thenReturn(const AuthState(status: AuthStatus.unauthenticated, requiresSchoolCode: true));
 
     await tester.pumpWidget(
       _app(

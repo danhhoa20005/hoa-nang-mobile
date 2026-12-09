@@ -4,7 +4,6 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../../../app/shell/tenant_module_gate.dart';
 import '../../../../app/theme/app_tokens.dart';
 import '../../../../core/bloc/load_status.dart';
-import '../../../../core/errors/failure.dart';
 import '../../../../core/formatting/formatters.dart';
 import '../../../../core/localization/l10n.dart';
 import '../../../../core/session/tenant_modules.dart';
@@ -188,9 +187,8 @@ class _StudentVaccinationSheetState extends State<_StudentVaccinationSheet> {
       },
       builder: (context, state) {
         final submitting = state.mutationStatus == SubmitStatus.submitting;
-        final hasUnknownWrite =
-            state.mutationStatus == SubmitStatus.failure &&
-            (state.mutationFailure is TimeoutFailure || state.mutationFailure is NetworkFailure);
+        final hasUnknownWrite = state.hasUnknownMutation;
+        final formLocked = submitting || hasUnknownWrite;
         final serverError =
             !hasUnknownWrite && state.mutationStatus == SubmitStatus.failure && state.mutationFailure != null
             ? failureMessage(l10n, state.mutationFailure!)
@@ -253,14 +251,12 @@ class _StudentVaccinationSheetState extends State<_StudentVaccinationSheet> {
                               title: l10n.acctUnknownWriteTitle,
                               message: l10n.acctUnknownWriteFallback,
                               reconcileLabel: l10n.attendanceReloadStatus,
-                              onReconcile: () => context.read<StudentDetailBloc>()
-                                ..add(const StudentDetailMutationCleared())
-                                ..add(
-                                  StudentDetailRefreshed(
-                                    attendanceEnabled: readTenantModuleEnabled(context, TenantModules.attendance),
-                                    nutritionEnabled: readTenantModuleEnabled(context, TenantModules.nutrition),
-                                  ),
+                              onReconcile: () => context.read<StudentDetailBloc>().add(
+                                StudentDetailRefreshed(
+                                  attendanceEnabled: readTenantModuleEnabled(context, TenantModules.attendance),
+                                  nutritionEnabled: readTenantModuleEnabled(context, TenantModules.nutrition),
                                 ),
+                              ),
                             ),
                             const SizedBox(height: AppSpacing.sm),
                           ],
@@ -271,7 +267,7 @@ class _StudentVaccinationSheetState extends State<_StudentVaccinationSheet> {
                           if (_previewing && _validatedDraft != null)
                             _buildPreviewCard(context, _validatedDraft!)
                           else
-                            _buildFormFields(context, submitting),
+                            _buildFormFields(context, formLocked),
                         ],
                       ),
                     ),
@@ -286,7 +282,7 @@ class _StudentVaccinationSheetState extends State<_StudentVaccinationSheet> {
                                   label: l10n.commonSave,
                                   icon: Icons.check_rounded,
                                   loading: submitting,
-                                  onPressed: submitting || hasUnknownWrite || _validatedDraft == null
+                                  onPressed: formLocked || _validatedDraft == null
                                       ? null
                                       : () => context.read<StudentDetailBloc>().add(
                                           StudentVaccinationAddSubmitted(_validatedDraft!),
@@ -297,14 +293,14 @@ class _StudentVaccinationSheetState extends State<_StudentVaccinationSheet> {
                                   label: l10n.commonBack,
                                   icon: Icons.arrow_back_rounded,
                                   variant: AppButtonVariant.outlined,
-                                  onPressed: submitting ? null : () => setState(() => _previewing = false),
+                                  onPressed: formLocked ? null : () => setState(() => _previewing = false),
                                 ),
                               ],
                             )
                           : AppButton(
                               label: l10n.dailyCarePreview,
                               icon: Icons.visibility_outlined,
-                              onPressed: submitting || hasUnknownWrite ? null : () => _goToPreview(context),
+                              onPressed: formLocked ? null : () => _goToPreview(context),
                             ),
                     ),
                   ],

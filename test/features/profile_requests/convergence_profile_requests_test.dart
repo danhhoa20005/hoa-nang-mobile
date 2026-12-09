@@ -33,12 +33,10 @@ void main() {
       final studentRepo = _MockStudentRepo();
       final profileRepo = _MockProfileRepo();
 
-      when(
-        () => studentRepo.getMyChildren(cancellation: any(named: 'cancellation')),
-      ).thenAnswer((_) async => const Result.success([_child]));
-      when(
-        () => studentRepo.getStudentDetail('s1', cancellation: any(named: 'cancellation')),
-      ).thenAnswer((_) async => const Result.success(_detail));
+      when(() => studentRepo.getMyChildren(cancellation: any(named: 'cancellation')))
+          .thenAnswer((_) async => const Result.success([_child]));
+      when(() => studentRepo.getStudentDetail('s1', cancellation: any(named: 'cancellation')))
+          .thenAnswer((_) async => const Result.success(_detail));
       when(
         () => profileRepo.createRequest(
           studentId: 's1',

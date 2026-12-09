@@ -148,6 +148,42 @@ extension _ChatThreadPollingHandlers on ChatThreadBloc {
     emit(state.copyWith(markReadTick: state.markReadTick + 1));
   }
 
+  Future<void> _onConversationModeration(ChatConversationModerationEvent event, Emitter<ChatThreadState> emit) async {
+    switch (event) {
+      case ChatConversationArchived():
+        await _onArchived(event, emit);
+      case ChatUserBlockToggled():
+        await _onBlockToggled(event, emit);
+    }
+  }
+
+  Future<void> _onBlockToggled(ChatUserBlockToggled event, Emitter<ChatThreadState> emit) async {
+    final targetUserId = event.blockedUserId.trim();
+    if (state.conversationId.isEmpty || targetUserId.isEmpty) return;
+    if (_chatRepository case final ChatSafetyModerationRepository safetyRepo) {
+      final convId = state.conversationId;
+      final scopeGen = _scopeGeneration;
+      emit(state.copyWith(actionStatus: SubmitStatus.submitting, clearActionFailure: true));
+      final res = await safetyRepo.setUserBlocked(
+        blockedUserId: targetUserId,
+        conversationId: convId,
+        blocked: event.blocked,
+        reason: event.reason,
+      );
+      if (scopeGen != _scopeGeneration || convId != state.conversationId || emit.isDone) return;
+      res.fold(
+        (failure) => emit(state.copyWith(actionStatus: SubmitStatus.failure, actionFailure: failure)),
+        (isNowBlocked) => emit(
+          state.copyWith(
+            actionStatus: SubmitStatus.success,
+            isConversationBlocked: isNowBlocked,
+            blockUpdatedTick: state.blockUpdatedTick + 1,
+          ),
+        ),
+      );
+    }
+  }
+
   Future<void> _onArchived(ChatConversationArchived event, Emitter<ChatThreadState> emit) async {
     final repo = _chatRepository;
     if (repo == null || state.conversationId.isEmpty || state.archiving) return;

@@ -96,17 +96,15 @@ void main() {
         }
         return const Result.success([StudentSummary(id: 's3', fullName: 'Trần Bảo An', className: 'MGB3C')]);
       });
-      when(
-        () => classroomRepo.getMyClassrooms(cancellation: any(named: 'cancellation')),
-      ).thenAnswer((_) async => const Result.success([Classroom(id: 'cls-3c', name: 'MGB3C', studentCount: 3)]));
+      when(() => classroomRepo.getMyClassrooms(cancellation: any(named: 'cancellation')))
+          .thenAnswer((_) async => const Result.success([Classroom(id: 'cls-3c', name: 'MGB3C', studentCount: 3)]));
       when(() => notifRepo.getNotifications(page: 1, limit: 1, cancellation: any(named: 'cancellation'))).thenAnswer(
         (_) async => Result.success(
           NotificationPage(items: const [], unreadCount: currentUserId == 'u-p1' ? 5 : 0, page: 1, hasMore: false),
         ),
       );
-      when(
-        () => chatRepo.getUnreadCount(cancellation: any(named: 'cancellation')),
-      ).thenAnswer((_) async => Result.success(currentUserId == 'u-p1' ? 3 : 0));
+      when(() => chatRepo.getUnreadCount(cancellation: any(named: 'cancellation')))
+          .thenAnswer((_) async => Result.success(currentUserId == 'u-p1' ? 3 : 0));
 
       sl
         ..registerFactory<ChildSelectorBloc>(() => ChildSelectorBloc(GetMyChildren(studentRepo)))
@@ -301,18 +299,15 @@ void main() {
       final classroomRepo = _MockClassroomRepo();
       final notifRepo = _MockNotifRepo();
       final chatRepo = _MockChatRepo();
-      when(
-        () => studentRepo.getMyChildren(cancellation: any(named: 'cancellation')),
-      ).thenAnswer((_) async => const Result.success([]));
-      when(
-        () => classroomRepo.getMyClassrooms(cancellation: any(named: 'cancellation')),
-      ).thenAnswer((_) async => const Result.success([]));
+      when(() => studentRepo.getMyChildren(cancellation: any(named: 'cancellation')))
+          .thenAnswer((_) async => const Result.success([]));
+      when(() => classroomRepo.getMyClassrooms(cancellation: any(named: 'cancellation')))
+          .thenAnswer((_) async => const Result.success([]));
       when(() => notifRepo.getNotifications(page: 1, limit: 1, cancellation: any(named: 'cancellation'))).thenAnswer(
         (_) async => const Result.success(NotificationPage(items: [], unreadCount: 0, page: 1, hasMore: false)),
       );
-      when(
-        () => chatRepo.getUnreadCount(cancellation: any(named: 'cancellation')),
-      ).thenAnswer((_) async => const Result.success(0));
+      when(() => chatRepo.getUnreadCount(cancellation: any(named: 'cancellation')))
+          .thenAnswer((_) async => const Result.success(0));
 
       sl
         ..registerSingleton<AuthBloc>(authBloc)

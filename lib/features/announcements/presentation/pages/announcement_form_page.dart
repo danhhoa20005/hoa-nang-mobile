@@ -162,9 +162,8 @@ class _AnnouncementFormViewState extends State<AnnouncementFormView> {
                             children: [
                               Text(
                                 l10n.announcementsTargetClass,
-                                style: Theme.of(context).textTheme.labelMedium?.copyWith(
-                                  color: Theme.of(context).colorScheme.onSurfaceVariant,
-                                ),
+                                style: Theme.of(context).textTheme.labelMedium
+                                    ?.copyWith(color: Theme.of(context).colorScheme.onSurfaceVariant),
                               ),
                               const SizedBox(height: AppSpacing.xxs),
                               if (hasClass) ...[
@@ -192,9 +191,8 @@ class _AnnouncementFormViewState extends State<AnnouncementFormView> {
                               ] else
                                 Text(
                                   l10n.classroomsNoClasses,
-                                  style: Theme.of(
-                                    context,
-                                  ).textTheme.bodyMedium?.copyWith(color: Theme.of(context).colorScheme.error),
+                                  style: Theme.of(context).textTheme.bodyMedium
+                                      ?.copyWith(color: Theme.of(context).colorScheme.error),
                                 ),
                             ],
                           ),

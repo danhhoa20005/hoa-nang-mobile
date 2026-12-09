@@ -201,7 +201,7 @@ class BrandKitAssetGrid extends StatelessWidget {
                       entry.label,
                       style: theme.textTheme.labelSmall?.copyWith(fontWeight: FontWeight.w800),
                       textAlign: TextAlign.center,
-                      minSingleLineScale: 0.74,
+                      minSingleLineScale: 0.88,
                     ),
                   ),
                 ],

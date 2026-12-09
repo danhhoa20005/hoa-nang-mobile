@@ -17,6 +17,41 @@ import UserNotifications
     let messenger = engineBridge.applicationRegistrar.messenger()
     NativePrivacyShieldManager.shared.register(messenger: messenger)
     NativeSystemNotificationManager.shared.register(messenger: messenger)
+    NativeExternalLinkManager.shared.register(messenger: messenger)
+  }
+}
+
+/// Kênh mở liên kết HTTPS công khai ra trình duyệt Safari ngoài ứng dụng (`HN9-014`).
+final class NativeExternalLinkManager: NSObject {
+  static let shared = NativeExternalLinkManager()
+  private var channel: FlutterMethodChannel?
+
+  func register(messenger: FlutterBinaryMessenger) {
+    let methodChannel = FlutterMethodChannel(
+      name: "vn.kindexa.app/external_links",
+      binaryMessenger: messenger
+    )
+    channel = methodChannel
+    methodChannel.setMethodCallHandler { call, result in
+      guard call.method == "openExternalUrl" else {
+        result(FlutterMethodNotImplemented)
+        return
+      }
+      let args = call.arguments as? [String: Any] ?? [:]
+      let rawUrl = (args["url"] as? String)?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+      guard let url = URL(string: rawUrl),
+            url.scheme?.lowercased() == "https",
+            let host = url.host,
+            !host.isEmpty else {
+        result(false)
+        return
+      }
+      DispatchQueue.main.async {
+        UIApplication.shared.open(url, options: [:]) { success in
+          result(success)
+        }
+      }
+    }
   }
 }
 

@@ -62,12 +62,14 @@ class HrPayrollTab extends StatelessWidget {
               ),
             ),
             const SizedBox(width: AppSpacing.xs),
-            PrivacyRevealButton(
-              revealed: revealed,
-              onToggle: () => bloc.add(const HrPayrollSalaryRevealToggled()),
-              onAutoHide: () => bloc.add(const HrPayrollSalaryRevealHidden()),
-              showLabel: l10n.hrOpsPayShowSalary,
-              hideLabel: l10n.hrOpsPayHideSalary,
+            Flexible(
+              child: PrivacyRevealButton(
+                revealed: revealed,
+                onToggle: () => bloc.add(const HrPayrollSalaryRevealToggled()),
+                onAutoHide: () => bloc.add(const HrPayrollSalaryRevealHidden()),
+                showLabel: l10n.hrOpsPayShowSalary,
+                hideLabel: l10n.hrOpsPayHideSalary,
+              ),
             ),
           ],
         ),

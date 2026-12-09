@@ -19,25 +19,24 @@ void main() {
 
   group('ChatRepositoryImpl', () {
     test('getConversations trả về ConversationPage kèm hasMore', () async {
-      when(
-        () => client.get(ApiEndpoints.conversations, query: {'page': 1, 'limit': 20}, cancellation: null),
-      ).thenAnswer(
-        (_) async => {
-          'data': [
-            {
-              '_id': 'c1',
-              'otherUser': {
-                '_id': 't1',
-                'username': 'teacher',
-                'profile': {'fullName': 'Cô Mai'},
-              },
-              'student': {'_id': 's1', 'fullName': 'Bé Hân', 'className': 'Mầm 1'},
-              'unreadCount': 1,
+      when(() => client.get(ApiEndpoints.conversations, query: {'page': 1, 'limit': 20}, cancellation: null))
+          .thenAnswer(
+            (_) async => {
+              'data': [
+                {
+                  '_id': 'c1',
+                  'otherUser': {
+                    '_id': 't1',
+                    'username': 'teacher',
+                    'profile': {'fullName': 'Cô Mai'},
+                  },
+                  'student': {'_id': 's1', 'fullName': 'Bé Hân', 'className': 'Mầm 1'},
+                  'unreadCount': 1,
+                },
+              ],
+              'pagination': {'page': 1, 'limit': 20, 'total': 25, 'totalPages': 2},
             },
-          ],
-          'pagination': {'page': 1, 'limit': 20, 'total': 25, 'totalPages': 2},
-        },
-      );
+          );
 
       final res = await repo.getConversations();
       expect(res.isSuccess, isTrue);
@@ -46,9 +45,8 @@ void main() {
     });
 
     test('getConversations chuyển AppException thành Failure', () async {
-      when(
-        () => client.get(ApiEndpoints.conversations, query: {'page': 1, 'limit': 20}, cancellation: null),
-      ).thenThrow(const AppException(NetworkFailure()));
+      when(() => client.get(ApiEndpoints.conversations, query: {'page': 1, 'limit': 20}, cancellation: null))
+          .thenThrow(const AppException(NetworkFailure()));
 
       final res = await repo.getConversations();
       expect(res.failureOrNull, const NetworkFailure());
@@ -64,9 +62,8 @@ void main() {
       final ok = await repo.openConversation(userId: 't1', studentId: 's1');
       expect(ok.valueOrNull, 'c99');
 
-      when(
-        () => client.post(ApiEndpoints.conversations, body: {'userId': 't1', 'studentId': 's2'}),
-      ).thenAnswer((_) async => {'data': <String, Object?>{}});
+      when(() => client.post(ApiEndpoints.conversations, body: {'userId': 't1', 'studentId': 's2'}))
+          .thenAnswer((_) async => {'data': <String, Object?>{}});
 
       final bad = await repo.openConversation(userId: 't1', studentId: 's2');
       expect(bad.failureOrNull, isA<MalformedResponseFailure>());
@@ -109,9 +106,8 @@ void main() {
           'data': {'_id': 'm1', 'senderId': 'u1', 'body': '', 'deleted': true},
         },
       );
-      when(
-        () => client.patch(ApiEndpoints.conversationRead('c1'), body: {'upTo': 'm1'}),
-      ).thenAnswer((_) async => {'success': true, 'unreadCount': 0});
+      when(() => client.patch(ApiEndpoints.conversationRead('c1'), body: {'upTo': 'm1'}))
+          .thenAnswer((_) async => {'success': true, 'unreadCount': 0});
 
       expect((await repo.sendMessage('c1', 'Xin chào')).valueOrNull!.id, 'm1');
       expect((await repo.editMessage('c1', 'm1', 'Xin chào cô')).valueOrNull!.edited, isTrue);

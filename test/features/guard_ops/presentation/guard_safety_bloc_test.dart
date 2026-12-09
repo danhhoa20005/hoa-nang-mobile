@@ -28,21 +28,18 @@ void main() {
 
   setUp(() {
     repo = _MockGuardOpsRepository();
-    when(
-      () => repo.getEmergencyMode(cancellation: any(named: 'cancellation')),
-    ).thenAnswer((_) async => const Result.success(null));
-    when(
-      () => repo.getIncidents(cancellation: any(named: 'cancellation')),
-    ).thenAnswer((_) async => const Result.success([]));
+    when(() => repo.getEmergencyMode(cancellation: any(named: 'cancellation')))
+        .thenAnswer((_) async => const Result.success(null));
+    when(() => repo.getIncidents(cancellation: any(named: 'cancellation')))
+        .thenAnswer((_) async => const Result.success([]));
     when(
       () => repo.getHandovers(
         dateKey: any(named: 'dateKey'),
         cancellation: any(named: 'cancellation'),
       ),
     ).thenAnswer((_) async => const Result.success([]));
-    when(
-      () => repo.getReceivers(cancellation: any(named: 'cancellation')),
-    ).thenAnswer((_) async => const Result.success([]));
+    when(() => repo.getReceivers(cancellation: any(named: 'cancellation')))
+        .thenAnswer((_) async => const Result.success([]));
   });
 
   blocTest<GuardSafetyBloc, GuardSafetyState>(
@@ -150,9 +147,8 @@ void main() {
         status: 'active',
       );
       when(() => repo.activateEmergencyMode(any())).thenAnswer((_) async => const Result.success(activated));
-      when(
-        () => repo.getEmergencyMode(cancellation: any(named: 'cancellation')),
-      ).thenAnswer((_) async => const Result.success(activated));
+      when(() => repo.getEmergencyMode(cancellation: any(named: 'cancellation')))
+          .thenAnswer((_) async => const Result.success(activated));
     },
     seed: () => const GuardSafetyState(status: LoadStatus.success, dateKey: '2026-12-03'),
     build: () => GuardSafetyBloc(repo, clock: () => DateTime.utc(2026, 12, 3, 3, 0)),
@@ -175,12 +171,10 @@ void main() {
   blocTest<GuardSafetyBloc, GuardSafetyState>(
     'F-27 P0-2 & P1-5: giữ nguyên activeEmergency khi getEmergencyMode lỗi tạm thời và xóa handovers cũ khi đổi ngày lỗi',
     setUp: () {
-      when(
-        () => repo.getEmergencyMode(cancellation: any(named: 'cancellation')),
-      ).thenAnswer((_) async => const Result.failure(NetworkFailure(message: 'Mất mạng tạm thời')));
-      when(
-        () => repo.getIncidents(cancellation: any(named: 'cancellation')),
-      ).thenAnswer((_) async => const Result.success([]));
+      when(() => repo.getEmergencyMode(cancellation: any(named: 'cancellation')))
+          .thenAnswer((_) async => const Result.failure(NetworkFailure(message: 'Mất mạng tạm thời')));
+      when(() => repo.getIncidents(cancellation: any(named: 'cancellation')))
+          .thenAnswer((_) async => const Result.success([]));
       when(
         () => repo.getHandovers(
           dateKey: '2026-12-04',
@@ -223,9 +217,8 @@ void main() {
   blocTest<GuardSafetyBloc, GuardSafetyState>(
     'F-27 P0-2: GuardSafetyBloc bật unknownOutcome=true khi kích hoạt khẩn cấp gặp TimeoutFailure và xóa khi tải lại',
     setUp: () {
-      when(
-        () => repo.activateEmergencyMode(any()),
-      ).thenAnswer((_) async => const Result.failure(TimeoutFailure(isMutation: true)));
+      when(() => repo.activateEmergencyMode(any()))
+          .thenAnswer((_) async => const Result.failure(TimeoutFailure(isMutation: true)));
     },
     seed: () => const GuardSafetyState(status: LoadStatus.success, dateKey: '2026-12-03'),
     build: () => GuardSafetyBloc(repo, clock: () => DateTime.utc(2026, 12, 3, 3, 0)),

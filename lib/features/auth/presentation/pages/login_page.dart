@@ -74,7 +74,7 @@ class LoginPage extends StatelessWidget {
                             children: [
                               AnimatedSize(
                                 duration: MediaQuery.disableAnimationsOf(context)
-                                    ? AppDurations.reducedMotion
+                                    ? const Duration(milliseconds: 1)
                                     : AppDurations.standard,
                                 curve: Curves.easeOutCubic,
                                 child: keyboardOpen
@@ -245,9 +245,8 @@ class _SignedOutBanner extends StatelessWidget {
                   Expanded(
                     child: Text(
                       text,
-                      style: Theme.of(
-                        context,
-                      ).textTheme.bodyMedium?.copyWith(color: fgColor, fontWeight: FontWeight.w600),
+                      style: Theme.of(context).textTheme.bodyMedium
+                          ?.copyWith(color: fgColor, fontWeight: FontWeight.w600),
                     ),
                   ),
                 ],

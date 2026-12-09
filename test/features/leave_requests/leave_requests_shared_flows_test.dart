@@ -121,20 +121,19 @@ void main() {
       expect(cancelRes.isSuccess, isTrue);
       verify(() => client.patch(ApiEndpoints.leaveRequestCancel('lr-1'))).called(1);
 
-      when(
-        () => client.get(ApiEndpoints.attendanceByClass('cls-1'), query: {'date': '2026-12-05'}, cancellation: null),
-      ).thenAnswer(
-        (_) async => {
-          'data': [
-            {'_id': 'att-1', 'studentId': 'stu-1', 'status': 'absent_permission'},
-            {
-              '_id': 'att-2',
-              'studentId': {'_id': 'stu-2'},
-              'status': 'present',
+      when(() => client.get(ApiEndpoints.attendanceByClass('cls-1'), query: {'date': '2026-12-05'}, cancellation: null))
+          .thenAnswer(
+            (_) async => {
+              'data': [
+                {'_id': 'att-1', 'studentId': 'stu-1', 'status': 'absent_permission'},
+                {
+                  '_id': 'att-2',
+                  'studentId': {'_id': 'stu-2'},
+                  'status': 'present',
+                },
+              ],
             },
-          ],
-        },
-      );
+          );
 
       final attRes = await repo.getClassAttendanceStatuses(classroomId: 'cls-1', dateKey: '2026-12-05');
       expect(attRes.valueOrNull, {'stu-1': 'absent_permission', 'stu-2': 'present'});
@@ -272,9 +271,8 @@ void main() {
       classBloc = _MockClassBloc();
       authBloc = _MockAuthBloc();
       sl.registerFactory<LeaveRequestListBloc>(() => listBloc);
-      when(
-        () => childBloc.state,
-      ).thenReturn(const ChildSelectorState(status: LoadStatus.success, children: [_child], selectedId: 'stu-1'));
+      when(() => childBloc.state)
+          .thenReturn(const ChildSelectorState(status: LoadStatus.success, children: [_child], selectedId: 'stu-1'));
       when(
         () => classBloc.state,
       ).thenReturn(const ClassSelectorState(status: LoadStatus.success, classrooms: [_classroom], selectedId: 'cls-1'));

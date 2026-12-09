@@ -12,18 +12,24 @@ import '../../../students/domain/usecases/student_usecases.dart';
 part 'teacher_student_form_event.dart';
 part 'teacher_student_form_state.dart';
 
-/// BLoC biểu mẫu Thêm / Sửa hồ sơ học sinh dành cho Giáo viên (có bước Xem trước bắt buộc).
+/// BLoC biểu mẫu Thêm / Sửa hồ sơ học sinh dành cho Giáo viên (có bước Xem trước bắt buộc và đối soát `GET` thật).
 ///
 /// SECURITY:
 /// - Thêm mới chỉ gửi đúng `TEACHER_CREATE_FIELDS` + `classroomId`.
 /// - Sửa chỉ gửi đúng `TEACHER_MUTABLE` (`healthInsuranceCode`, `bloodType`, `notes`).
+/// - Khi gặp lỗi mạng/timeout/phản hồi hỏng (`hasUnknownWrite`), khóa toàn bộ thao tác gửi lại/quay lại/sửa nháp
+///   cho đến khi truy vấn `GET` máy chủ đối soát xong (`HN9-003`).
 class TeacherStudentFormBloc extends Bloc<TeacherStudentFormEvent, TeacherStudentFormState> {
   TeacherStudentFormBloc({
     required CreateStudent createStudent,
     required UpdateStudentByTeacher updateStudent,
+    GetStudentDetail? getStudentDetail,
+    GetClassStudents? getClassStudents,
     DateTime Function()? clock,
   }) : _createStudent = createStudent,
        _updateStudent = updateStudent,
+       _getStudentDetail = getStudentDetail,
+       _getClassStudents = getClassStudents,
        _clock = clock ?? DateTime.now,
        super(const TeacherStudentFormState()) {
     on<TeacherStudentFormCreateStarted>(_onCreateStarted);
@@ -33,6 +39,9 @@ class TeacherStudentFormBloc extends Bloc<TeacherStudentFormEvent, TeacherStuden
     on<TeacherStudentFormBackToEditRequested>(_onBackToEdit);
     on<TeacherStudentFormUnknownWriteCleared>(_onUnknownWriteCleared);
     on<TeacherStudentFormSubmitted>(_onSubmitted, transformer: droppable());
+    on<TeacherStudentFormReconcileRequested>(_onReconcileRequested, transformer: droppable());
+    on<TeacherStudentFormReconcileCandidateConfirmed>(_onCandidateConfirmed, transformer: droppable());
+    on<TeacherStudentFormReconcileDistinctConfirmed>(_onDistinctConfirmed);
   }
 
   static final RegExp _phoneRe = RegExp(r'^(0|\+84)\d{9,10}$');
@@ -45,7 +54,12 @@ class TeacherStudentFormBloc extends Bloc<TeacherStudentFormEvent, TeacherStuden
 
   final CreateStudent _createStudent;
   final UpdateStudentByTeacher _updateStudent;
+  final GetStudentDetail? _getStudentDetail;
+  final GetClassStudents? _getClassStudents;
   final DateTime Function() _clock;
+  int _draftKeySeq = 0;
+
+  String _mintDraftIdempotencyKey() => 'stu-create-${_clock().millisecondsSinceEpoch}-${++_draftKeySeq}';
 
   void _onCreateStarted(TeacherStudentFormCreateStarted event, Emitter<TeacherStudentFormState> emit) {
     emit(
@@ -53,6 +67,7 @@ class TeacherStudentFormBloc extends Bloc<TeacherStudentFormEvent, TeacherStuden
         mode: TeacherStudentFormMode.create,
         classroomId: event.classroomId.trim(),
         classroomName: event.classroomName.trim(),
+        draftIdempotencyKey: _mintDraftIdempotencyKey(),
       ),
     );
   }
@@ -70,15 +85,21 @@ class TeacherStudentFormBloc extends Bloc<TeacherStudentFormEvent, TeacherStuden
   }
 
   void _onCreatePreview(TeacherStudentFormCreatePreviewRequested event, Emitter<TeacherStudentFormState> emit) {
-    if (state.isSubmitting) return;
+    if (state.isWriteLocked) return;
     final err = _validateCreate(event.input, event.hasParentPhoneWithoutName);
     if (err != null) {
       emit(state.copyWith(validationError: err, clearSubmitFailure: true));
       return;
     }
+    final previousPayload = state.createDraft?.toJson().toString();
+    final nextPayload = event.input.toJson().toString();
+    final nextKey = (state.draftIdempotencyKey.isEmpty || (previousPayload != null && previousPayload != nextPayload))
+        ? _mintDraftIdempotencyKey()
+        : state.draftIdempotencyKey;
     emit(
       state.copyWith(
         createDraft: event.input,
+        draftIdempotencyKey: nextKey,
         step: TeacherStudentFormStep.preview,
         clearValidation: true,
         clearSubmitFailure: true,
@@ -88,7 +109,7 @@ class TeacherStudentFormBloc extends Bloc<TeacherStudentFormEvent, TeacherStuden
   }
 
   void _onEditPreview(TeacherStudentFormEditPreviewRequested event, Emitter<TeacherStudentFormState> emit) {
-    if (state.isSubmitting) return;
+    if (state.isWriteLocked) return;
     final err = _validateEdit(event.input);
     if (err != null) {
       emit(state.copyWith(validationError: err, clearSubmitFailure: true));
@@ -106,23 +127,33 @@ class TeacherStudentFormBloc extends Bloc<TeacherStudentFormEvent, TeacherStuden
   }
 
   void _onBackToEdit(TeacherStudentFormBackToEditRequested event, Emitter<TeacherStudentFormState> emit) {
-    if (state.isSubmitting) return;
+    if (state.isWriteLocked) return;
     emit(state.copyWith(step: TeacherStudentFormStep.editing, clearValidation: true, clearSubmitFailure: true));
   }
 
   void _onUnknownWriteCleared(TeacherStudentFormUnknownWriteCleared event, Emitter<TeacherStudentFormState> emit) {
-    if (state.isSubmitting) return;
+    // SAFETY (`HN9-003`): Không cho phép gỡ khóa unknown-write khi chưa qua đối soát GET máy chủ.
+    if (state.isWriteLocked) return;
     emit(state.copyWith(submitStatus: SubmitStatus.idle, clearSubmitFailure: true));
   }
 
   Future<void> _onSubmitted(TeacherStudentFormSubmitted event, Emitter<TeacherStudentFormState> emit) async {
-    if (state.isSubmitting || state.step != TeacherStudentFormStep.preview) return;
+    if (state.isWriteLocked || state.step != TeacherStudentFormStep.preview) return;
     if (state.mode == TeacherStudentFormMode.create && state.createDraft == null) return;
     if (state.mode == TeacherStudentFormMode.edit && (state.editDraft == null || state.studentId.isEmpty)) return;
 
-    emit(state.copyWith(submitStatus: SubmitStatus.submitting, clearSubmitFailure: true));
+    final effectiveKey = state.mode == TeacherStudentFormMode.create
+        ? (state.draftIdempotencyKey.isNotEmpty ? state.draftIdempotencyKey : _mintDraftIdempotencyKey())
+        : state.draftIdempotencyKey;
+    emit(
+      state.copyWith(
+        submitStatus: SubmitStatus.submitting,
+        draftIdempotencyKey: effectiveKey,
+        clearSubmitFailure: true,
+      ),
+    );
     final result = state.mode == TeacherStudentFormMode.create
-        ? await _createStudent(state.createDraft!)
+        ? await _createStudent(state.createDraft!.withIdempotencyKey(effectiveKey))
         : await _updateStudent(state.studentId, state.editDraft!);
     if (emit.isDone || isClosed) return;
 
@@ -134,8 +165,185 @@ class TeacherStudentFormBloc extends Bloc<TeacherStudentFormEvent, TeacherStuden
           forbidden: failure is ForbiddenFailure ? true : state.forbidden,
         ),
       ),
-      (detail) =>
-          emit(state.copyWith(submitStatus: SubmitStatus.success, savedDetail: detail, clearSubmitFailure: true)),
+      (detail) {
+        final invalidIdentity =
+            detail.summary.id.trim().isEmpty ||
+            (state.mode == TeacherStudentFormMode.edit && detail.summary.id != state.studentId);
+        if (invalidIdentity) {
+          emit(
+            state.copyWith(
+              submitStatus: SubmitStatus.failure,
+              submitFailure: const MalformedResponseFailure(message: 'Post-submit studentId mismatch'),
+            ),
+          );
+          return;
+        }
+        emit(state.copyWith(submitStatus: SubmitStatus.success, savedDetail: detail, clearSubmitFailure: true));
+      },
+    );
+  }
+
+  Future<void> _onReconcileRequested(
+    TeacherStudentFormReconcileRequested event,
+    Emitter<TeacherStudentFormState> emit,
+  ) async {
+    if (!state.hasUnknownWrite || state.isSubmitting || state.isReconciling) return;
+    emit(state.copyWith(isReconciling: true));
+    if (state.mode == TeacherStudentFormMode.edit) {
+      await _reconcileEdit(emit);
+      return;
+    }
+    await _reconcileCreate(emit);
+  }
+
+  Future<void> _reconcileEdit(Emitter<TeacherStudentFormState> emit) async {
+    final getDetail = _getStudentDetail;
+    final draft = state.editDraft;
+    if (getDetail == null || state.studentId.isEmpty || draft == null) {
+      emit(state.copyWith(isReconciling: false));
+      return;
+    }
+    final result = await getDetail(state.studentId);
+    if (emit.isDone || isClosed) return;
+
+    result.fold((_) => emit(state.copyWith(isReconciling: false)), (detail) {
+      if (detail.summary.id != state.studentId) {
+        emit(
+          state.copyWith(
+            isReconciling: false,
+            submitStatus: SubmitStatus.failure,
+            submitFailure: const MalformedResponseFailure(message: 'Reconcile studentId mismatch'),
+          ),
+        );
+        return;
+      }
+      if (_matchesEditDraft(detail, draft)) {
+        emit(
+          state.copyWith(
+            isReconciling: false,
+            submitStatus: SubmitStatus.success,
+            savedDetail: detail,
+            clearSubmitFailure: true,
+            reconcileCandidates: const [],
+          ),
+        );
+        return;
+      }
+      emit(
+        state.copyWith(
+          isReconciling: false,
+          submitStatus: SubmitStatus.idle,
+          clearSubmitFailure: true,
+          reconcileCandidates: const [],
+        ),
+      );
+    });
+  }
+
+  Future<void> _reconcileCreate(Emitter<TeacherStudentFormState> emit) async {
+    final getStudents = _getClassStudents;
+    final draft = state.createDraft;
+    final classId = state.classroomId.isNotEmpty ? state.classroomId : (draft?.classroomId.trim() ?? '');
+    if (getStudents == null || draft == null || classId.isEmpty) {
+      emit(state.copyWith(isReconciling: false));
+      return;
+    }
+
+    final manualCode = draft.studentCode.trim();
+    final searchQuery = manualCode.isNotEmpty ? manualCode : draft.fullName.trim();
+    final pageResult = await getStudents(classroomId: classId, search: searchQuery, limit: 100);
+    if (emit.isDone || isClosed) return;
+    final page = pageResult.valueOrNull;
+    if (page == null) {
+      emit(state.copyWith(isReconciling: false));
+      return;
+    }
+
+    final items = page.items;
+    if (manualCode.isNotEmpty) {
+      final exactMatch = _findExactCodeMatch(items, manualCode: manualCode, classroomId: classId);
+      if (exactMatch != null) {
+        await _completeFromExistingStudentId(exactMatch.id, emit);
+        return;
+      }
+    }
+
+    final candidates = [
+      for (final item in items)
+        if (_matchesCreateCandidate(item, draft: draft, classroomId: classId)) item,
+    ];
+    if (candidates.isEmpty) {
+      emit(
+        state.copyWith(
+          isReconciling: false,
+          submitStatus: SubmitStatus.idle,
+          clearSubmitFailure: true,
+          reconcileCandidates: const [],
+        ),
+      );
+      return;
+    }
+    emit(state.copyWith(isReconciling: false, reconcileCandidates: candidates));
+  }
+
+  Future<void> _onCandidateConfirmed(
+    TeacherStudentFormReconcileCandidateConfirmed event,
+    Emitter<TeacherStudentFormState> emit,
+  ) async {
+    if (state.reconcileCandidates.isEmpty || state.isSubmitting || state.isReconciling) return;
+    final target = event.candidate ?? state.reconcileCandidates.first;
+    if (!state.reconcileCandidates.any((c) => c.id == target.id)) return;
+    if (_getStudentDetail == null) {
+      emit(
+        state.copyWith(
+          isReconciling: false,
+          submitStatus: SubmitStatus.success,
+          savedDetail: StudentDetail(summary: target),
+          clearSubmitFailure: true,
+          reconcileCandidates: const [],
+        ),
+      );
+      return;
+    }
+    emit(state.copyWith(isReconciling: true));
+    await _completeFromExistingStudentId(target.id, emit);
+  }
+
+  Future<void> _completeFromExistingStudentId(String targetId, Emitter<TeacherStudentFormState> emit) async {
+    final getDetail = _getStudentDetail;
+    if (getDetail == null || targetId.trim().isEmpty) {
+      emit(state.copyWith(isReconciling: false));
+      return;
+    }
+    final detailResult = await getDetail(targetId);
+    if (emit.isDone || isClosed) return;
+
+    detailResult.fold((_) => emit(state.copyWith(isReconciling: false)), (detail) {
+      if (detail.summary.id != targetId) {
+        emit(state.copyWith(isReconciling: false));
+        return;
+      }
+      emit(
+        state.copyWith(
+          isReconciling: false,
+          submitStatus: SubmitStatus.success,
+          savedDetail: detail,
+          clearSubmitFailure: true,
+          reconcileCandidates: const [],
+        ),
+      );
+    });
+  }
+
+  void _onDistinctConfirmed(TeacherStudentFormReconcileDistinctConfirmed event, Emitter<TeacherStudentFormState> emit) {
+    if (state.reconcileCandidates.isEmpty || state.isSubmitting || state.isReconciling) return;
+    emit(
+      state.copyWith(
+        isReconciling: false,
+        submitStatus: SubmitStatus.idle,
+        clearSubmitFailure: true,
+        reconcileCandidates: const [],
+      ),
     );
   }
 
@@ -180,22 +388,67 @@ class TeacherStudentFormBloc extends Bloc<TeacherStudentFormEvent, TeacherStuden
     final ageDays = today.difference(bd).inDays;
     return ageDays <= (12 * 366);
   }
-
-  bool _exceedsCreateLimits(CreateStudentInput input) {
-    return input.fullName.trim().length > 120 ||
-        input.healthInsuranceCode.trim().length > 30 ||
-        input.address.trim().length > 500 ||
-        input.nationality.trim().length > 80 ||
-        input.ethnicity.trim().length > 80 ||
-        input.birthPlace.trim().length > 120 ||
-        input.notes.trim().length > 2000;
-  }
-
-  bool _areParentsValid(List<StudentParentContact> parents) {
-    for (final p in parents) {
-      if (p.fullName.trim().isEmpty) return false;
-      if (!isValidVietnamPhone(p.phone)) return false;
-    }
-    return true;
-  }
 }
+
+bool _exceedsCreateLimits(CreateStudentInput input) {
+  return input.fullName.trim().length > 120 ||
+      input.healthInsuranceCode.trim().length > 30 ||
+      input.address.trim().length > 500 ||
+      input.nationality.trim().length > 80 ||
+      input.ethnicity.trim().length > 80 ||
+      input.birthPlace.trim().length > 120 ||
+      input.notes.trim().length > 2000;
+}
+
+bool _areParentsValid(List<StudentParentContact> parents) {
+  for (final p in parents) {
+    if (p.fullName.trim().isEmpty) return false;
+    if (!TeacherStudentFormBloc.isValidVietnamPhone(p.phone)) return false;
+  }
+  return true;
+}
+
+bool _matchesEditDraft(StudentDetail detail, UpdateStudentTeacherInput draft) {
+  if (draft.healthInsuranceCode != null && detail.healthInsuranceCode.trim() != draft.healthInsuranceCode!.trim()) {
+    return false;
+  }
+  if (draft.bloodType != null && detail.bloodType.trim().toUpperCase() != draft.bloodType!.trim().toUpperCase()) {
+    return false;
+  }
+  if (draft.notes != null && detail.notes.trim() != draft.notes!.trim()) {
+    return false;
+  }
+  return true;
+}
+
+StudentSummary? _findExactCodeMatch(
+  List<StudentSummary> items, {
+  required String manualCode,
+  required String classroomId,
+}) {
+  final expectedCode = manualCode.trim().toLowerCase();
+  for (final item in items) {
+    final inScope = item.classroomId == null || item.classroomId!.isEmpty || item.classroomId == classroomId;
+    if (inScope && item.studentCode.trim().toLowerCase() == expectedCode) {
+      return item;
+    }
+  }
+  return null;
+}
+
+bool _matchesCreateCandidate(StudentSummary item, {required CreateStudentInput draft, required String classroomId}) {
+  final inScope = item.classroomId == null || item.classroomId!.isEmpty || item.classroomId == classroomId;
+  if (!inScope || item.birthDate == null) return false;
+  final sameName = _normalizeComparableName(item.fullName) == _normalizeComparableName(draft.fullName);
+  final sameBirthDate = SchoolTime.dateKey(item.birthDate!) == draft.birthDateIso.trim();
+  final sameGender = _normalizeComparableGender(item.gender) == _normalizeComparableGender(draft.gender);
+  return sameName && sameBirthDate && sameGender;
+}
+
+String _normalizeComparableName(String raw) => raw.trim().replaceAll(RegExp(r'\s+'), ' ').toLowerCase();
+
+String _normalizeComparableGender(String raw) => switch (raw.trim().toLowerCase()) {
+  'male' || 'm' || 'nam' => 'male',
+  'female' || 'f' || 'n\u1eef' || 'nu' => 'female',
+  _ => raw.trim().toLowerCase(),
+};

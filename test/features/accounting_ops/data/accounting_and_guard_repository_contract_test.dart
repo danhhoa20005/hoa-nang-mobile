@@ -134,9 +134,8 @@ void main() {
       );
       expect((await ds.previewBulkTuition(bulkInput)).totalAmount, 54000000);
 
-      when(
-        () => api.post('/finance/tuition/bulk', body: any(named: 'body')),
-      ).thenAnswer((_) async => {'message': 'Đã tạo 20 hóa đơn'});
+      when(() => api.post('/finance/tuition/bulk', body: any(named: 'body')))
+          .thenAnswer((_) async => {'message': 'Đã tạo 20 hóa đơn'});
       expect((await ds.createBulkTuition(bulkInput)).isNotEmpty, isTrue);
 
       when(

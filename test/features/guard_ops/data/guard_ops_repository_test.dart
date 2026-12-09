@@ -150,9 +150,8 @@ void main() {
     );
     expect(resHandedOver.isSuccess, isTrue);
 
-    final bodies = verify(
-      () => api.patch(ApiEndpoints.guardIncident('inc1'), body: captureAny(named: 'body')),
-    ).captured.cast<Map<String, Object?>>();
+    final bodies = verify(() => api.patch(ApiEndpoints.guardIncident('inc1'), body: captureAny(named: 'body'))).captured
+        .cast<Map<String, Object?>>();
     expect(bodies[0]['status'], 'in_progress');
     expect(bodies[1]['status'], 'handed_over');
     expect(bodies.every((b) => b['status'] != 'closed'), isTrue);
@@ -237,9 +236,8 @@ void main() {
   );
 
   test('activateEmergencyMode gửi POST /guard/emergency-mode và getEmergencyMode xử lý data:null an toàn', () async {
-    when(
-      () => api.get(ApiEndpoints.guardEmergencyMode, cancellation: any(named: 'cancellation')),
-    ).thenAnswer((_) async => {'success': true, 'data': null});
+    when(() => api.get(ApiEndpoints.guardEmergencyMode, cancellation: any(named: 'cancellation')))
+        .thenAnswer((_) async => {'success': true, 'data': null});
     when(() => api.post(ApiEndpoints.guardEmergencyMode, body: any(named: 'body'))).thenAnswer(
       (_) async => {
         'success': true,
@@ -269,9 +267,8 @@ void main() {
   });
 
   test('F-27 P0-2: readList trả MalformedResponseFailure khi API trả data sai kiểu thay vì danh sách rỗng', () async {
-    when(
-      () => api.get(ApiEndpoints.pickupClassrooms, cancellation: any(named: 'cancellation')),
-    ).thenAnswer((_) async => {'success': true, 'data': null});
+    when(() => api.get(ApiEndpoints.pickupClassrooms, cancellation: any(named: 'cancellation')))
+        .thenAnswer((_) async => {'success': true, 'data': null});
     when(
       () => api.get(
         ApiEndpoints.guardVisitors,

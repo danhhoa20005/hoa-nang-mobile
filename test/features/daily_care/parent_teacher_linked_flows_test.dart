@@ -1608,228 +1608,219 @@ void main() {
   });
 
   group('PT-05 (T030): Kiểm thử liên kết hai vai trò Phụ huynh <-> Giáo viên (E2E-01 .. E2E-12)', () {
-    test(
-      'E2E-01: Giáo viên ghi điểm danh đúng bé -> Phụ huynh làm mới thấy đúng trạng thái, dateKey và checkInTime theo máy chủ',
-      () async {
-        final server = _InMemorySchoolServer(clock: () => _kSchoolMorningUtc);
-        final teacherPortal = server.portalFor(_teacher3CActor);
-        final parentPortal = server.portalFor(_parentAActor);
+    test('E2E-01: Giáo viên ghi điểm danh đúng bé -> Phụ huynh làm mới thấy đúng trạng thái, dateKey và checkInTime theo máy chủ', () async {
+      final server = _InMemorySchoolServer(clock: () => _kSchoolMorningUtc);
+      final teacherPortal = server.portalFor(_teacher3CActor);
+      final parentPortal = server.portalFor(_parentAActor);
 
-        final parentHomeBloc = ParentHomeBloc(repository: parentPortal, clock: () => _kSchoolMorningUtc)
-          ..add(const ParentHomeStarted(studentId: 'child-a', classroomId: 'cls-3c'));
-        final parentAttBloc = ParentAttendanceBloc(GetStudentAttendance(parentPortal), clock: () => _kSchoolMorningUtc)
-          ..add(const ParentAttendanceStarted('child-a'));
-        await pumpEventQueue();
+      final parentHomeBloc = ParentHomeBloc(repository: parentPortal, clock: () => _kSchoolMorningUtc)
+        ..add(const ParentHomeStarted(studentId: 'child-a', classroomId: 'cls-3c'));
+      final parentAttBloc = ParentAttendanceBloc(GetStudentAttendance(parentPortal), clock: () => _kSchoolMorningUtc)
+        ..add(const ParentAttendanceStarted('child-a'));
+      await pumpEventQueue();
 
-        // Trước khi giáo viên điểm danh: không hiện trạng thái có mặt giả.
-        expect(parentHomeBloc.state.attendance.status, LoadStatus.empty);
-        expect(parentHomeBloc.state.attendance.data, isNull);
-        expect(parentAttBloc.state.status, LoadStatus.empty);
-        expect(parentAttBloc.state.records, isEmpty);
+      // Trước khi giáo viên điểm danh: không hiện trạng thái có mặt giả.
+      expect(parentHomeBloc.state.attendance.status, LoadStatus.empty);
+      expect(parentHomeBloc.state.attendance.data, isNull);
+      expect(parentAttBloc.state.status, LoadStatus.empty);
+      expect(parentAttBloc.state.records, isEmpty);
 
-        // Giáo viên mở danh sách điểm danh lớp MGB3C, ghi nhận child-a có mặt lúc 07:45 ICT và lưu.
-        final teacherAttBloc = TeacherAttendanceBloc(
-          getClassStudents: GetClassStudents(teacherPortal),
-          getClassAttendance: GetClassAttendance(teacherPortal),
-          saveClassAttendance: SaveClassAttendance(teacherPortal),
-          clock: () => _kSchoolMorningUtc,
-        )..add(const TeacherAttendanceScopeChanged(classroomId: 'cls-3c', dateKey: _kDateKey));
-        await pumpEventQueue();
+      // Giáo viên mở danh sách điểm danh lớp MGB3C, ghi nhận child-a có mặt lúc 07:45 ICT và lưu.
+      final teacherAttBloc = TeacherAttendanceBloc(
+        getClassStudents: GetClassStudents(teacherPortal),
+        getClassAttendance: GetClassAttendance(teacherPortal),
+        saveClassAttendance: SaveClassAttendance(teacherPortal),
+        clock: () => _kSchoolMorningUtc,
+      )..add(const TeacherAttendanceScopeChanged(classroomId: 'cls-3c', dateKey: _kDateKey));
+      await pumpEventQueue();
 
-        teacherAttBloc
-          ..add(const TeacherAttendanceStatusChanged('child-a', AttendanceStatus.present))
-          ..add(const TeacherAttendanceNoteChanged('child-a', 'Bé vào lớp tươi tỉnh'))
-          ..add(const TeacherAttendanceSubmitted());
-        await pumpEventQueue();
+      teacherAttBloc
+        ..add(const TeacherAttendanceStatusChanged('child-a', AttendanceStatus.present))
+        ..add(const TeacherAttendanceNoteChanged('child-a', 'Bé vào lớp tươi tỉnh'))
+        ..add(const TeacherAttendanceSubmitted());
+      await pumpEventQueue();
 
-        expect(teacherAttBloc.state.submitStatus, SubmitStatus.success);
-        expect(teacherAttBloc.state.lastOutcome?.allSucceeded, isTrue);
+      expect(teacherAttBloc.state.submitStatus, SubmitStatus.success);
+      expect(teacherAttBloc.state.lastOutcome?.allSucceeded, isTrue);
 
-        // Phụ huynh làm mới Home & Lịch điểm danh tháng -> khớp 1:1 dữ liệu từ máy chủ.
-        parentHomeBloc.add(const ParentHomeRefreshed());
-        parentAttBloc.add(const ParentAttendanceRefreshed());
-        await pumpEventQueue();
+      // Phụ huynh làm mới Home & Lịch điểm danh tháng -> khớp 1:1 dữ liệu từ máy chủ.
+      parentHomeBloc.add(const ParentHomeRefreshed());
+      parentAttBloc.add(const ParentAttendanceRefreshed());
+      await pumpEventQueue();
 
-        expect(parentHomeBloc.state.attendance.status, LoadStatus.success);
-        expect(parentHomeBloc.state.attendance.data?.status, 'present');
-        expect(parentHomeBloc.state.attendance.data?.checkInTime, _kSchoolMorningUtc);
-        expect(parentHomeBloc.state.attendance.data?.recordedByName, 'Cô Phạm Thu Hà');
+      expect(parentHomeBloc.state.attendance.status, LoadStatus.success);
+      expect(parentHomeBloc.state.attendance.data?.status, 'present');
+      expect(parentHomeBloc.state.attendance.data?.checkInTime, _kSchoolMorningUtc);
+      expect(parentHomeBloc.state.attendance.data?.recordedByName, 'Cô Phạm Thu Hà');
 
-        final dayRecord = parentAttBloc.state.byDateKey[_kDateKey];
-        expect(dayRecord, isNotNull);
-        expect(dayRecord?.dateKey, _kDateKey);
-        expect(dayRecord?.rawStatus, 'present');
-        expect(dayRecord?.checkInTime, _kSchoolMorningUtc);
-        expect(dayRecord?.note, 'Bé vào lớp tươi tỉnh');
+      final dayRecord = parentAttBloc.state.byDateKey[_kDateKey];
+      expect(dayRecord, isNotNull);
+      expect(dayRecord?.dateKey, _kDateKey);
+      expect(dayRecord?.rawStatus, 'present');
+      expect(dayRecord?.checkInTime, _kSchoolMorningUtc);
+      expect(dayRecord?.note, 'Bé vào lớp tươi tỉnh');
 
-        await teacherAttBloc.close();
-        await parentHomeBloc.close();
-        await parentAttBloc.close();
-      },
-    );
+      await teacherAttBloc.close();
+      await parentHomeBloc.close();
+      await parentAttBloc.close();
+    });
 
-    test(
-      'E2E-02: Giáo viên gửi báo cáo chung lớp -> TeacherHome đánh dấu hoàn tất todayCare & Phụ huynh thấy classCare có nhãn, personalCare giữ rỗng trung thực',
-      () async {
-        final server = _InMemorySchoolServer(clock: () => _kSchoolMorningUtc);
-        final teacherPortal = server.portalFor(_teacher3CActor);
-        final parentPortal = server.portalFor(_parentAActor);
+    test('E2E-02: Giáo viên gửi báo cáo chung lớp -> TeacherHome đánh dấu hoàn tất todayCare & Phụ huynh thấy classCare có nhãn, personalCare giữ rỗng trung thực', () async {
+      final server = _InMemorySchoolServer(clock: () => _kSchoolMorningUtc);
+      final teacherPortal = server.portalFor(_teacher3CActor);
+      final parentPortal = server.portalFor(_parentAActor);
 
-        final teacherHomeBloc = TeacherHomeBloc(repository: teacherPortal, clock: () => _kSchoolMorningUtc)
-          ..add(const TeacherHomeStarted('cls-3c'));
-        final parentHomeBloc = ParentHomeBloc(repository: parentPortal, clock: () => _kSchoolMorningUtc)
-          ..add(const ParentHomeStarted(studentId: 'child-a', classroomId: 'cls-3c'));
-        final parentCareBloc = ParentCareBloc(
-          getClassReports: GetClassCareReports(parentPortal),
-          getDailyReports: GetStudentDailyReports(parentPortal),
-          now: () => _kSchoolMorningUtc,
-        )..add(const ParentCareStudentChanged(studentId: 'child-a', classroomId: 'cls-3c'));
-        await pumpEventQueue();
+      final teacherHomeBloc = TeacherHomeBloc(repository: teacherPortal, clock: () => _kSchoolMorningUtc)
+        ..add(const TeacherHomeStarted('cls-3c'));
+      final parentHomeBloc = ParentHomeBloc(repository: parentPortal, clock: () => _kSchoolMorningUtc)
+        ..add(const ParentHomeStarted(studentId: 'child-a', classroomId: 'cls-3c'));
+      final parentCareBloc = ParentCareBloc(
+        getClassReports: GetClassCareReports(parentPortal),
+        getDailyReports: GetStudentDailyReports(parentPortal),
+        now: () => _kSchoolMorningUtc,
+      )..add(const ParentCareStudentChanged(studentId: 'child-a', classroomId: 'cls-3c'));
+      await pumpEventQueue();
 
-        expect(teacherHomeBloc.state.todayCare.data?.hasSentClassReport, isFalse);
-        expect(parentHomeBloc.state.classCare.status, LoadStatus.empty);
-        expect(parentHomeBloc.state.personalCare.status, LoadStatus.empty);
+      expect(teacherHomeBloc.state.todayCare.data?.hasSentClassReport, isFalse);
+      expect(parentHomeBloc.state.classCare.status, LoadStatus.empty);
+      expect(parentHomeBloc.state.personalCare.status, LoadStatus.empty);
 
-        // Giáo viên gửi báo cáo chăm sóc chung của lớp (không tạo nhật ký cá nhân riêng của bé).
-        final teacherCareBloc = TeacherCareBloc(
-          getReports: GetClassCareReports(teacherPortal),
-          saveReport: SaveClassCareReport(teacherPortal, today: () => _kDateKey),
-          getStudents: GetClassStudents(teacherPortal),
-          today: () => _kDateKey,
-          now: () => _kSchoolMorningUtc,
-        )..add(const TeacherCareClassChanged('cls-3c', loadDietaryAlerts: false));
-        await pumpEventQueue();
+      // Giáo viên gửi báo cáo chăm sóc chung của lớp (không tạo nhật ký cá nhân riêng của bé).
+      final teacherCareBloc = TeacherCareBloc(
+        getReports: GetClassCareReports(teacherPortal),
+        saveReport: SaveClassCareReport(teacherPortal, today: () => _kDateKey),
+        getStudents: GetClassStudents(teacherPortal),
+        today: () => _kDateKey,
+        now: () => _kSchoolMorningUtc,
+      )..add(const TeacherCareClassChanged('cls-3c', loadDietaryAlerts: false));
+      await pumpEventQueue();
 
-        teacherCareBloc
-          ..add(const TeacherCareFieldChanged(CareField.activities, 'Hoạt động góc nghệ thuật & xếp gỗ'))
-          ..add(const TeacherCareFieldChanged(CareField.meals, 'Lớp ăn hết khẩu phần trưa'))
-          ..add(const TeacherCareFieldChanged(CareField.sleep, 'Cả lớp ngủ trưa 115 phút'))
-          ..add(const TeacherCareFieldChanged(CareField.health, 'Sinh hoạt bình thường'))
-          ..add(const TeacherCareSubmitted());
-        await pumpEventQueue();
+      teacherCareBloc
+        ..add(const TeacherCareFieldChanged(CareField.activities, 'Hoạt động góc nghệ thuật & xếp gỗ'))
+        ..add(const TeacherCareFieldChanged(CareField.meals, 'Lớp ăn hết khẩu phần trưa'))
+        ..add(const TeacherCareFieldChanged(CareField.sleep, 'Cả lớp ngủ trưa 115 phút'))
+        ..add(const TeacherCareFieldChanged(CareField.health, 'Sinh hoạt bình thường'))
+        ..add(const TeacherCareSubmitted());
+      await pumpEventQueue();
 
-        expect(teacherCareBloc.state.submitStatus, SubmitStatus.success);
+      expect(teacherCareBloc.state.submitStatus, SubmitStatus.success);
 
-        // TeacherHome làm mới -> todayCare chuyển sang đã gửi báo cáo lớp.
-        teacherHomeBloc.add(const TeacherHomeRefreshed());
-        parentHomeBloc.add(const ParentHomeRefreshed());
-        parentCareBloc.add(const ParentCareRefreshed());
-        await pumpEventQueue();
+      // TeacherHome làm mới -> todayCare chuyển sang đã gửi báo cáo lớp.
+      teacherHomeBloc.add(const TeacherHomeRefreshed());
+      parentHomeBloc.add(const ParentHomeRefreshed());
+      parentCareBloc.add(const ParentCareRefreshed());
+      await pumpEventQueue();
 
-        expect(teacherHomeBloc.state.todayCare.status, LoadStatus.success);
-        expect(teacherHomeBloc.state.todayCare.data?.hasSentClassReport, isTrue);
-        expect(teacherHomeBloc.state.todayCare.data?.filledCommonCount, 4);
+      expect(teacherHomeBloc.state.todayCare.status, LoadStatus.success);
+      expect(teacherHomeBloc.state.todayCare.data?.hasSentClassReport, isTrue);
+      expect(teacherHomeBloc.state.todayCare.data?.filledCommonCount, 4);
 
-        // Phụ huynh thấy báo cáo lớp có nhãn lớp MGB3C, tuyệt đối KHÔNG bịa dữ liệu cá nhân.
-        expect(parentHomeBloc.state.classCare.status, LoadStatus.success);
-        expect(parentHomeBloc.state.classCare.data?.className, 'MGB3C');
-        expect(parentHomeBloc.state.classCare.data?.meals, 'Lớp ăn hết khẩu phần trưa');
-        expect(parentHomeBloc.state.classCare.data?.privateNote, isEmpty);
-        expect(parentHomeBloc.state.personalCare.status, LoadStatus.empty);
-        expect(parentHomeBloc.state.personalCare.data, isNull);
+      // Phụ huynh thấy báo cáo lớp có nhãn lớp MGB3C, tuyệt đối KHÔNG bịa dữ liệu cá nhân.
+      expect(parentHomeBloc.state.classCare.status, LoadStatus.success);
+      expect(parentHomeBloc.state.classCare.data?.className, 'MGB3C');
+      expect(parentHomeBloc.state.classCare.data?.meals, 'Lớp ăn hết khẩu phần trưa');
+      expect(parentHomeBloc.state.classCare.data?.privateNote, isEmpty);
+      expect(parentHomeBloc.state.personalCare.status, LoadStatus.empty);
+      expect(parentHomeBloc.state.personalCare.data, isNull);
 
-        final careDay = parentCareBloc.state.visibleDays.single;
-        expect(careDay.dateKey, _kDateKey);
-        expect(careDay.classReport?.className, 'MGB3C');
-        expect(careDay.classReport?.content.activities, 'Hoạt động góc nghệ thuật & xếp gỗ');
-        expect(careDay.personal, isNull);
-        expect(careDay.privateNote, isNull);
+      final careDay = parentCareBloc.state.visibleDays.single;
+      expect(careDay.dateKey, _kDateKey);
+      expect(careDay.classReport?.className, 'MGB3C');
+      expect(careDay.classReport?.content.activities, 'Hoạt động góc nghệ thuật & xếp gỗ');
+      expect(careDay.personal, isNull);
+      expect(careDay.privateNote, isNull);
 
-        await teacherCareBloc.close();
-        await teacherHomeBloc.close();
-        await parentHomeBloc.close();
-        await parentCareBloc.close();
-      },
-    );
+      await teacherCareBloc.close();
+      await teacherHomeBloc.close();
+      await parentHomeBloc.close();
+      await parentCareBloc.close();
+    });
 
-    test(
-      'E2E-03: Giáo viên ghi lưu ý riêng & nhật ký cá nhân cho Child A -> Phụ huynh Child A thấy đủ, Phụ huynh Child B cùng lớp không thấy và bị chặn ForbiddenFailure',
-      () async {
-        final server = _InMemorySchoolServer(clock: () => _kSchoolMorningUtc);
-        final teacherPortal = server.portalFor(_teacher3CActor);
-        final parentAPortal = server.portalFor(_parentAActor);
-        final parentBPortal = server.portalFor(_parentBActor);
+    test('E2E-03: Giáo viên ghi lưu ý riêng & nhật ký cá nhân cho Child A -> Phụ huynh Child A thấy đủ, Phụ huynh Child B cùng lớp không thấy và bị chặn ForbiddenFailure', () async {
+      final server = _InMemorySchoolServer(clock: () => _kSchoolMorningUtc);
+      final teacherPortal = server.portalFor(_teacher3CActor);
+      final parentAPortal = server.portalFor(_parentAActor);
+      final parentBPortal = server.portalFor(_parentBActor);
 
-        // 1. Giáo viên lưu sổ lớp kèm lưu ý riêng cho child-a.
-        final teacherCareBloc = TeacherCareBloc(
-          getReports: GetClassCareReports(teacherPortal),
-          saveReport: SaveClassCareReport(teacherPortal, today: () => _kDateKey),
-          getStudents: GetClassStudents(teacherPortal),
-          today: () => _kDateKey,
-          now: () => _kSchoolMorningUtc,
-        )..add(const TeacherCareClassChanged('cls-3c', loadDietaryAlerts: false));
-        await pumpEventQueue();
+      // 1. Giáo viên lưu sổ lớp kèm lưu ý riêng cho child-a.
+      final teacherCareBloc = TeacherCareBloc(
+        getReports: GetClassCareReports(teacherPortal),
+        saveReport: SaveClassCareReport(teacherPortal, today: () => _kDateKey),
+        getStudents: GetClassStudents(teacherPortal),
+        today: () => _kDateKey,
+        now: () => _kSchoolMorningUtc,
+      )..add(const TeacherCareClassChanged('cls-3c', loadDietaryAlerts: false));
+      await pumpEventQueue();
 
-        teacherCareBloc
-          ..add(const TeacherCareFieldChanged(CareField.activities, 'Đọc truyện tranh cùng cô'))
-          ..add(const TeacherCareNoteChanged('child-a', 'Bé dị ứng tôm nên ăn cháo thịt bằm riêng'))
-          ..add(const TeacherCareSubmitted());
-        await pumpEventQueue();
-        expect(teacherCareBloc.state.submitStatus, SubmitStatus.success);
+      teacherCareBloc
+        ..add(const TeacherCareFieldChanged(CareField.activities, 'Đọc truyện tranh cùng cô'))
+        ..add(const TeacherCareNoteChanged('child-a', 'Bé dị ứng tôm nên ăn cháo thịt bằm riêng'))
+        ..add(const TeacherCareSubmitted());
+      await pumpEventQueue();
+      expect(teacherCareBloc.state.submitStatus, SubmitStatus.success);
 
-        // 2. Giáo viên ghi nhật ký cá nhân riêng cho child-a qua StudentDailyReportBloc.
-        final dailyReportBloc = StudentDailyReportBloc(
-          getReports: GetStudentDailyReports(teacherPortal),
-          saveReport: SaveStudentDailyReport(teacherPortal),
-        )..add(const StudentDailyReportStarted(studentId: 'child-a', dateKey: _kDateKey));
-        await pumpEventQueue();
+      // 2. Giáo viên ghi nhật ký cá nhân riêng cho child-a qua StudentDailyReportBloc.
+      final dailyReportBloc = StudentDailyReportBloc(
+        getReports: GetStudentDailyReports(teacherPortal),
+        saveReport: SaveStudentDailyReport(teacherPortal),
+      )..add(const StudentDailyReportStarted(studentId: 'child-a', dateKey: _kDateKey));
+      await pumpEventQueue();
 
-        dailyReportBloc.add(
-          const StudentDailyReportSubmitted(
-            CareContent(
-              meals: 'Ăn hết 1 bát cháo thịt bằm riêng',
-              sleep: 'Ngủ sâu 120 phút',
-              health: 'Không nổi mẩn sau bữa trưa',
-            ),
+      dailyReportBloc.add(
+        const StudentDailyReportSubmitted(
+          CareContent(
+            meals: 'Ăn hết 1 bát cháo thịt bằm riêng',
+            sleep: 'Ngủ sâu 120 phút',
+            health: 'Không nổi mẩn sau bữa trưa',
           ),
-        );
-        await pumpEventQueue();
-        expect(dailyReportBloc.state.submitStatus, SubmitStatus.success);
+        ),
+      );
+      await pumpEventQueue();
+      expect(dailyReportBloc.state.submitStatus, SubmitStatus.success);
 
-        // 3. Phụ huynh của Child A thấy cả personalCare lẫn privateNote.
-        final parentHomeA = ParentHomeBloc(repository: parentAPortal, clock: () => _kSchoolMorningUtc)
-          ..add(const ParentHomeStarted(studentId: 'child-a', classroomId: 'cls-3c'));
-        final parentCareA = ParentCareBloc(
-          getClassReports: GetClassCareReports(parentAPortal),
-          getDailyReports: GetStudentDailyReports(parentAPortal),
-          now: () => _kSchoolMorningUtc,
-        )..add(const ParentCareStudentChanged(studentId: 'child-a', classroomId: 'cls-3c'));
+      // 3. Phụ huynh của Child A thấy cả personalCare lẫn privateNote.
+      final parentHomeA = ParentHomeBloc(repository: parentAPortal, clock: () => _kSchoolMorningUtc)
+        ..add(const ParentHomeStarted(studentId: 'child-a', classroomId: 'cls-3c'));
+      final parentCareA = ParentCareBloc(
+        getClassReports: GetClassCareReports(parentAPortal),
+        getDailyReports: GetStudentDailyReports(parentAPortal),
+        now: () => _kSchoolMorningUtc,
+      )..add(const ParentCareStudentChanged(studentId: 'child-a', classroomId: 'cls-3c'));
 
-        // 4. Phụ huynh của Child B (cùng lớp MGB3C) chỉ thấy nội dung chung của lớp, KHÔNG thấy dữ liệu riêng của Child A.
-        final parentHomeB = ParentHomeBloc(repository: parentBPortal, clock: () => _kSchoolMorningUtc)
-          ..add(const ParentHomeStarted(studentId: 'child-b', classroomId: 'cls-3c'));
-        final parentCareB = ParentCareBloc(
-          getClassReports: GetClassCareReports(parentBPortal),
-          getDailyReports: GetStudentDailyReports(parentBPortal),
-          now: () => _kSchoolMorningUtc,
-        )..add(const ParentCareStudentChanged(studentId: 'child-b', classroomId: 'cls-3c'));
-        await pumpEventQueue();
+      // 4. Phụ huynh của Child B (cùng lớp MGB3C) chỉ thấy nội dung chung của lớp, KHÔNG thấy dữ liệu riêng của Child A.
+      final parentHomeB = ParentHomeBloc(repository: parentBPortal, clock: () => _kSchoolMorningUtc)
+        ..add(const ParentHomeStarted(studentId: 'child-b', classroomId: 'cls-3c'));
+      final parentCareB = ParentCareBloc(
+        getClassReports: GetClassCareReports(parentBPortal),
+        getDailyReports: GetStudentDailyReports(parentBPortal),
+        now: () => _kSchoolMorningUtc,
+      )..add(const ParentCareStudentChanged(studentId: 'child-b', classroomId: 'cls-3c'));
+      await pumpEventQueue();
 
-        expect(parentHomeA.state.personalCare.status, LoadStatus.success);
-        expect(parentHomeA.state.personalCare.data?.meals, 'Ăn hết 1 bát cháo thịt bằm riêng');
-        expect(parentHomeA.state.classCare.data?.privateNote, 'Bé dị ứng tôm nên ăn cháo thịt bằm riêng');
-        expect(parentCareA.state.visibleDays.single.personal?.content.meals, 'Ăn hết 1 bát cháo thịt bằm riêng');
-        expect(parentCareA.state.visibleDays.single.privateNote?.note, 'Bé dị ứng tôm nên ăn cháo thịt bằm riêng');
+      expect(parentHomeA.state.personalCare.status, LoadStatus.success);
+      expect(parentHomeA.state.personalCare.data?.meals, 'Ăn hết 1 bát cháo thịt bằm riêng');
+      expect(parentHomeA.state.classCare.data?.privateNote, 'Bé dị ứng tôm nên ăn cháo thịt bằm riêng');
+      expect(parentCareA.state.visibleDays.single.personal?.content.meals, 'Ăn hết 1 bát cháo thịt bằm riêng');
+      expect(parentCareA.state.visibleDays.single.privateNote?.note, 'Bé dị ứng tôm nên ăn cháo thịt bằm riêng');
 
-        expect(parentHomeB.state.personalCare.status, LoadStatus.empty);
-        expect(parentHomeB.state.personalCare.data, isNull);
-        expect(parentHomeB.state.classCare.data?.activities, 'Đọc truyện tranh cùng cô');
-        expect(parentHomeB.state.classCare.data?.privateNote, isEmpty);
-        expect(parentCareB.state.visibleDays.single.personal, isNull);
-        expect(parentCareB.state.visibleDays.single.privateNote, isNull);
+      expect(parentHomeB.state.personalCare.status, LoadStatus.empty);
+      expect(parentHomeB.state.personalCare.data, isNull);
+      expect(parentHomeB.state.classCare.data?.activities, 'Đọc truyện tranh cùng cô');
+      expect(parentHomeB.state.classCare.data?.privateNote, isEmpty);
+      expect(parentCareB.state.visibleDays.single.personal, isNull);
+      expect(parentCareB.state.visibleDays.single.privateNote, isNull);
 
-        // Kiểm thử BOLA/IDOR âm tính: Phụ huynh B gọi trực tiếp getStudentDailyReports('child-a') nhận ForbiddenFailure.
-        final unauthorizedRes = await parentBPortal.getStudentDailyReports('child-a');
-        expect(unauthorizedRes.failureOrNull, isA<ForbiddenFailure>());
+      // Kiểm thử BOLA/IDOR âm tính: Phụ huynh B gọi trực tiếp getStudentDailyReports('child-a') nhận ForbiddenFailure.
+      final unauthorizedRes = await parentBPortal.getStudentDailyReports('child-a');
+      expect(unauthorizedRes.failureOrNull, isA<ForbiddenFailure>());
 
-        await teacherCareBloc.close();
-        await dailyReportBloc.close();
-        await parentHomeA.close();
-        await parentCareA.close();
-        await parentHomeB.close();
-        await parentCareB.close();
-      },
-    );
+      await teacherCareBloc.close();
+      await dailyReportBloc.close();
+      await parentHomeA.close();
+      await parentCareA.close();
+      await parentHomeB.close();
+      await parentCareB.close();
+    });
 
     testWidgets(
       'E2E-04: Phụ huynh gửi đơn xin nghỉ -> Giáo viên đúng lớp thấy pending (0 nút duyệt, ẩn hủy khi canCancelPendingLeave=false) -> BGH duyệt sang approved kèm đối chiếu điểm danh',
@@ -1974,272 +1965,263 @@ void main() {
       },
     );
 
-    test(
-      'E2E-05: Phụ huynh đăng ký đón hộ với người đón đã xác minh (CreatePickupBloc) -> Giáo viên làm mới thấy đúng lịch và thông tin người đón',
-      () async {
-        final server = _InMemorySchoolServer(clock: () => _kSchoolMorningUtc);
-        server.upsertAttendanceDirect(
-          tenantId: 'tn-a',
-          studentId: 'child-a',
-          dateKey: _kDateKey,
-          status: AttendanceStatus.present,
-          recordedByName: 'Cô Phạm Thu Hà',
-        );
-        final parentPortal = server.portalFor(_parentAActor);
-        final teacherPortal = server.portalFor(_teacher3CActor);
+    test('E2E-05: Phụ huynh đăng ký đón hộ với người đón đã xác minh (CreatePickupBloc) -> Giáo viên làm mới thấy đúng lịch và thông tin người đón', () async {
+      final server = _InMemorySchoolServer(clock: () => _kSchoolMorningUtc);
+      server.upsertAttendanceDirect(
+        tenantId: 'tn-a',
+        studentId: 'child-a',
+        dateKey: _kDateKey,
+        status: AttendanceStatus.present,
+        recordedByName: 'Cô Phạm Thu Hà',
+      );
+      final parentPortal = server.portalFor(_parentAActor);
+      final teacherPortal = server.portalFor(_teacher3CActor);
 
-        final teacherPickupBloc = TeacherPickupBloc(
-          getRoster: GetPickupClassRoster(teacherPortal),
-          confirmPickup: ConfirmPickup(teacherPortal),
-          directHandover: DirectHandover(teacherPortal),
-          undoHandover: UndoHandover(teacherPortal),
-          today: () => _kDateKey,
-          now: () => _kSchoolMorningUtc,
-        )..add(const TeacherPickupClassChanged('cls-3c'));
-        await pumpEventQueue();
-        expect(teacherPickupBloc.state.findStudent('child-a')?.scheduledPickup, isNull);
+      final teacherPickupBloc = TeacherPickupBloc(
+        getRoster: GetPickupClassRoster(teacherPortal),
+        confirmPickup: ConfirmPickup(teacherPortal),
+        directHandover: DirectHandover(teacherPortal),
+        undoHandover: UndoHandover(teacherPortal),
+        today: () => _kDateKey,
+        now: () => _kSchoolMorningUtc,
+      )..add(const TeacherPickupClassChanged('cls-3c'));
+      await pumpEventQueue();
+      expect(teacherPickupBloc.state.findStudent('child-a')?.scheduledPickup, isNull);
 
-        final createPickupBloc = CreatePickupBloc(
-          getStudentDetail: GetStudentDetail(parentPortal),
-          createPickup: CreatePickup(parentPortal, today: () => _kDateKey),
-          today: () => _kDateKey,
-        )..add(const CreatePickupStarted(studentId: 'child-a', initialDate: _kDateKey));
-        await pumpEventQueue();
+      final createPickupBloc = CreatePickupBloc(
+        getStudentDetail: GetStudentDetail(parentPortal),
+        createPickup: CreatePickup(parentPortal, today: () => _kDateKey),
+        today: () => _kDateKey,
+      )..add(const CreatePickupStarted(studentId: 'child-a', initialDate: _kDateKey));
+      await pumpEventQueue();
 
-        expect(createPickupBloc.state.loadStatus, LoadStatus.success);
-        expect(createPickupBloc.state.selectedPickerId, 'pk-a1');
+      expect(createPickupBloc.state.loadStatus, LoadStatus.success);
+      expect(createPickupBloc.state.selectedPickerId, 'pk-a1');
 
-        createPickupBloc
-          ..add(const CreatePickupTimeChanged('16:30'))
-          ..add(const CreatePickupNoteChanged('Ông ngoại đón bé sớm 15 phút'))
-          ..add(const CreatePickupSubmitted());
-        await pumpEventQueue();
+      createPickupBloc
+        ..add(const CreatePickupTimeChanged('16:30'))
+        ..add(const CreatePickupNoteChanged('Ông ngoại đón bé sớm 15 phút'))
+        ..add(const CreatePickupSubmitted());
+      await pumpEventQueue();
 
-        expect(createPickupBloc.state.submitStatus, SubmitStatus.success);
-        expect(createPickupBloc.state.createdRecord?.status, 'scheduled');
+      expect(createPickupBloc.state.submitStatus, SubmitStatus.success);
+      expect(createPickupBloc.state.createdRecord?.status, 'scheduled');
 
-        teacherPickupBloc.add(const TeacherPickupRefreshed());
-        await pumpEventQueue();
+      teacherPickupBloc.add(const TeacherPickupRefreshed());
+      await pumpEventQueue();
 
-        final childARoster = teacherPickupBloc.state.findStudent('child-a');
-        expect(childARoster?.hasActiveSchedule, isTrue);
-        expect(childARoster?.scheduledPickup?.picker.pickerId, 'pk-a1');
-        expect(childARoster?.scheduledPickup?.picker.fullName, 'Ông Ngoại Trần Văn Bình');
-        expect(childARoster?.scheduledPickup?.picker.relationship, 'Ông ngoại');
-        expect(childARoster?.scheduledPickup?.picker.vehiclePlate, '29A1-12345');
-        expect(childARoster?.scheduledPickup?.expectedPickupTime, '16:30');
-        expect(teacherPickupBloc.state.findStudent('child-b')?.scheduledPickup, isNull);
+      final childARoster = teacherPickupBloc.state.findStudent('child-a');
+      expect(childARoster?.hasActiveSchedule, isTrue);
+      expect(childARoster?.scheduledPickup?.picker.pickerId, 'pk-a1');
+      expect(childARoster?.scheduledPickup?.picker.fullName, 'Ông Ngoại Trần Văn Bình');
+      expect(childARoster?.scheduledPickup?.picker.relationship, 'Ông ngoại');
+      expect(childARoster?.scheduledPickup?.picker.vehiclePlate, '29A1-12345');
+      expect(childARoster?.scheduledPickup?.expectedPickupTime, '16:30');
+      expect(teacherPickupBloc.state.findStudent('child-b')?.scheduledPickup, isNull);
 
-        await createPickupBloc.close();
-        await teacherPickupBloc.close();
-      },
-    );
+      await createPickupBloc.close();
+      await teacherPickupBloc.close();
+    });
 
-    test(
-      'E2E-06: Giáo viên phát hành & xác minh OTP 6 số rồi bàn giao qua cổng Completer -> KHÔNG bên nào hiện đã về trước khi server xác nhận, CẢ HAI hiện confirmed sau khi xác nhận',
-      () async {
-        final server = _InMemorySchoolServer(clock: () => _kSchoolMorningUtc);
-        server.upsertAttendanceDirect(
-          tenantId: 'tn-a',
-          studentId: 'child-a',
-          dateKey: _kDateKey,
-          status: AttendanceStatus.present,
-          recordedByName: 'Cô Phạm Thu Hà',
-        );
-        final teacherPortal = server.portalFor(_teacher3CActor);
-        final parentPortal = server.portalFor(_parentAActor);
+    test('E2E-06: Giáo viên phát hành & xác minh OTP 6 số rồi bàn giao qua cổng Completer -> KHÔNG bên nào hiện đã về trước khi server xác nhận, CẢ HAI hiện confirmed sau khi xác nhận', () async {
+      final server = _InMemorySchoolServer(clock: () => _kSchoolMorningUtc);
+      server.upsertAttendanceDirect(
+        tenantId: 'tn-a',
+        studentId: 'child-a',
+        dateKey: _kDateKey,
+        status: AttendanceStatus.present,
+        recordedByName: 'Cô Phạm Thu Hà',
+      );
+      final teacherPortal = server.portalFor(_teacher3CActor);
+      final parentPortal = server.portalFor(_parentAActor);
 
-        // 1. Giáo viên tìm học sinh, gửi OTP 6 số và xác minh OTP qua TeacherPickupOtpBloc.
-        final otpBloc = TeacherPickupOtpBloc(
-          searchStudents: SearchPickupStudents(teacherPortal),
-          requestOtp: RequestPickupOtp(teacherPortal),
-          verifyOtp: VerifyPickupOtp(teacherPortal),
-          now: () => _kSchoolMorningUtc,
-          debounceDuration: Duration.zero,
-        )..add(const TeacherPickupOtpSearchChanged('Minh Anh'));
-        await pumpEventQueue();
+      // 1. Giáo viên tìm học sinh, gửi OTP 6 số và xác minh OTP qua TeacherPickupOtpBloc.
+      final otpBloc = TeacherPickupOtpBloc(
+        searchStudents: SearchPickupStudents(teacherPortal),
+        requestOtp: RequestPickupOtp(teacherPortal),
+        verifyOtp: VerifyPickupOtp(teacherPortal),
+        now: () => _kSchoolMorningUtc,
+        debounceDuration: Duration.zero,
+      )..add(const TeacherPickupOtpSearchChanged('Minh Anh'));
+      await pumpEventQueue();
 
-        final matchedStudent = otpBloc.state.searchResults.single;
-        otpBloc
-          ..add(TeacherPickupOtpStudentSelected(matchedStudent))
-          ..add(
-            const TeacherPickupOtpRequested(
-              RequestPickupOtpParams(
-                studentId: 'child-a',
-                fullName: 'Chú ruột Trần Quốc Tuấn',
-                phone: '0918222333',
-                relationship: 'Chú ruột',
-                identityCardLast4: '6789',
-              ),
-            ),
-          );
-        await pumpEventQueue();
-
-        expect(otpBloc.state.requestStatus, SubmitStatus.success);
-        expect(otpBloc.state.challenge?.phoneLast4, '2333');
-
-        otpBloc.add(const TeacherPickupOtpVerified('482910'));
-        await pumpEventQueue();
-
-        expect(otpBloc.state.verifyStatus, SubmitStatus.success);
-        final scheduledRecord = otpBloc.state.verifiedRecord!;
-        expect(scheduledRecord.status, 'scheduled');
-        expect(scheduledRecord.authorizationMethod, 'otp');
-
-        // 2. Mở màn bàn giao của Giáo viên và màn Đón trẻ / Trang chủ của Phụ huynh.
-        final teacherPickupBloc = TeacherPickupBloc(
-          getRoster: GetPickupClassRoster(teacherPortal),
-          confirmPickup: ConfirmPickup(teacherPortal),
-          directHandover: DirectHandover(teacherPortal),
-          undoHandover: UndoHandover(teacherPortal),
-          today: () => _kDateKey,
-          now: () => _kSchoolMorningUtc,
-        )..add(const TeacherPickupClassChanged('cls-3c'));
-        final parentPickupBloc = ParentPickupBloc(
-          getPickups: GetStudentPickups(parentPortal),
-          getStudentDetail: GetStudentDetail(parentPortal),
-          cancelPickup: CancelPickup(parentPortal),
-          today: () => _kDateKey,
-          now: () => _kSchoolMorningUtc,
-        )..add(const ParentPickupStudentChanged(studentId: 'child-a', pickupDate: _kDateKey));
-        final parentHomeBloc = ParentHomeBloc(repository: parentPortal, clock: () => _kSchoolMorningUtc)
-          ..add(const ParentHomeStarted(studentId: 'child-a', classroomId: 'cls-3c'));
-        await pumpEventQueue();
-
-        // Chặn request bàn giao vật lý bằng Completer để kiểm chứng trạng thái in-flight.
-        final handoverGate = Completer<void>();
-        final requestArrived = Completer<void>();
-        server.beforeConfirmPickup = (_, _) async {
-          if (!requestArrived.isCompleted) requestArrived.complete();
-          await handoverGate.future;
-        };
-
-        teacherPickupBloc.add(
-          TeacherPickupHandoverSubmitted(
-            TeacherHandoverRequest(
+      final matchedStudent = otpBloc.state.searchResults.single;
+      otpBloc
+        ..add(TeacherPickupOtpStudentSelected(matchedStudent))
+        ..add(
+          const TeacherPickupOtpRequested(
+            RequestPickupOtpParams(
               studentId: 'child-a',
-              studentName: 'Nguyễn Minh Anh',
-              identityVerified: true,
-              scheduledPickupId: scheduledRecord.id,
-              confirmationNote: 'Đã đối chiếu CCCD đuôi 6789 và OTP hợp lệ',
+              fullName: 'Chú ruột Trần Quốc Tuấn',
+              phone: '0918222333',
+              relationship: 'Chú ruột',
+              identityCardLast4: '6789',
             ),
           ),
         );
-        await requestArrived.future;
-        await pumpEventQueue();
+      await pumpEventQueue();
 
-        // TRƯỚC khi server hoàn tất Completer: KHÔNG bên nào được phép hiện departed / confirmed!
-        expect(teacherPickupBloc.state.actionStatus, SubmitStatus.submitting);
-        expect(teacherPickupBloc.state.findStudent('child-a')?.departed, isFalse);
-        expect(teacherPickupBloc.state.departedCount, 0);
+      expect(otpBloc.state.requestStatus, SubmitStatus.success);
+      expect(otpBloc.state.challenge?.phoneLast4, '2333');
 
-        parentPickupBloc.add(const ParentPickupRefreshed());
-        parentHomeBloc.add(const ParentHomeRefreshed());
-        await pumpEventQueue();
+      otpBloc.add(const TeacherPickupOtpVerified('482910'));
+      await pumpEventQueue();
 
-        expect(parentPickupBloc.state.records.single.status, 'scheduled');
-        expect(parentPickupBloc.state.records.single.isConfirmed, isFalse);
-        expect(parentHomeBloc.state.todayPickup.data?.status, 'scheduled');
-        expect(parentHomeBloc.state.todayPickup.data?.isConfirmed, isFalse);
+      expect(otpBloc.state.verifyStatus, SubmitStatus.success);
+      final scheduledRecord = otpBloc.state.verifiedRecord!;
+      expect(scheduledRecord.status, 'scheduled');
+      expect(scheduledRecord.authorizationMethod, 'otp');
 
-        // Mở cổng Completer cho máy chủ xác nhận bàn giao.
-        handoverGate.complete();
-        await pumpEventQueue();
+      // 2. Mở màn bàn giao của Giáo viên và màn Đón trẻ / Trang chủ của Phụ huynh.
+      final teacherPickupBloc = TeacherPickupBloc(
+        getRoster: GetPickupClassRoster(teacherPortal),
+        confirmPickup: ConfirmPickup(teacherPortal),
+        directHandover: DirectHandover(teacherPortal),
+        undoHandover: UndoHandover(teacherPortal),
+        today: () => _kDateKey,
+        now: () => _kSchoolMorningUtc,
+      )..add(const TeacherPickupClassChanged('cls-3c'));
+      final parentPickupBloc = ParentPickupBloc(
+        getPickups: GetStudentPickups(parentPortal),
+        getStudentDetail: GetStudentDetail(parentPortal),
+        cancelPickup: CancelPickup(parentPortal),
+        today: () => _kDateKey,
+        now: () => _kSchoolMorningUtc,
+      )..add(const ParentPickupStudentChanged(studentId: 'child-a', pickupDate: _kDateKey));
+      final parentHomeBloc = ParentHomeBloc(repository: parentPortal, clock: () => _kSchoolMorningUtc)
+        ..add(const ParentHomeStarted(studentId: 'child-a', classroomId: 'cls-3c'));
+      await pumpEventQueue();
 
-        expect(teacherPickupBloc.state.actionStatus, SubmitStatus.success);
-        expect(teacherPickupBloc.state.findStudent('child-a')?.departed, isTrue);
-        expect(teacherPickupBloc.state.departedCount, 1);
+      // Chặn request bàn giao vật lý bằng Completer để kiểm chứng trạng thái in-flight.
+      final handoverGate = Completer<void>();
+      final requestArrived = Completer<void>();
+      server.beforeConfirmPickup = (_, _) async {
+        if (!requestArrived.isCompleted) requestArrived.complete();
+        await handoverGate.future;
+      };
 
-        parentPickupBloc.add(const ParentPickupRefreshed());
-        parentHomeBloc.add(const ParentHomeRefreshed());
-        await pumpEventQueue();
+      teacherPickupBloc.add(
+        TeacherPickupHandoverSubmitted(
+          TeacherHandoverRequest(
+            studentId: 'child-a',
+            studentName: 'Nguyễn Minh Anh',
+            identityVerified: true,
+            scheduledPickupId: scheduledRecord.id,
+            confirmationNote: 'Đã đối chiếu CCCD đuôi 6789 và OTP hợp lệ',
+          ),
+        ),
+      );
+      await requestArrived.future;
+      await pumpEventQueue();
 
-        expect(parentPickupBloc.state.records.single.status, 'confirmed');
-        expect(parentPickupBloc.state.records.single.isConfirmed, isTrue);
-        expect(parentHomeBloc.state.todayPickup.data?.status, 'confirmed');
-        expect(parentHomeBloc.state.todayPickup.data?.isConfirmed, isTrue);
-        expect(parentHomeBloc.state.todayPickup.data?.confirmedByName, 'Cô Phạm Thu Hà');
+      // TRƯỚC khi server hoàn tất Completer: KHÔNG bên nào được phép hiện departed / confirmed!
+      expect(teacherPickupBloc.state.actionStatus, SubmitStatus.submitting);
+      expect(teacherPickupBloc.state.findStudent('child-a')?.departed, isFalse);
+      expect(teacherPickupBloc.state.departedCount, 0);
 
-        await otpBloc.close();
-        await teacherPickupBloc.close();
-        await parentPickupBloc.close();
-        await parentHomeBloc.close();
-      },
-    );
+      parentPickupBloc.add(const ParentPickupRefreshed());
+      parentHomeBloc.add(const ParentHomeRefreshed());
+      await pumpEventQueue();
 
-    test(
-      'E2E-07: Giáo viên hoàn tác bàn giao kèm lý do bắt buộc -> học sinh quay về chờ đón (departed == false) & Phụ huynh thấy trạng thái đã hủy kèm lý do',
-      () async {
-        final server = _InMemorySchoolServer(clock: () => _kSchoolMorningUtc);
-        server.upsertAttendanceDirect(
-          tenantId: 'tn-a',
-          studentId: 'child-a',
-          dateKey: _kDateKey,
-          status: AttendanceStatus.present,
-          recordedByName: 'Cô Phạm Thu Hà',
-        );
-        final parentPortal = server.portalFor(_parentAActor);
-        final teacherPortal = server.portalFor(_teacher3CActor);
+      expect(parentPickupBloc.state.records.single.status, 'scheduled');
+      expect(parentPickupBloc.state.records.single.isConfirmed, isFalse);
+      expect(parentHomeBloc.state.todayPickup.data?.status, 'scheduled');
+      expect(parentHomeBloc.state.todayPickup.data?.isConfirmed, isFalse);
 
-        final createdRes = await parentPortal.createPickup(
-          const CreatePickupParams(studentId: 'child-a', pickerId: 'pk-a1', pickupDate: _kDateKey),
-        );
-        final pickupId = createdRes.valueOrNull!.id;
-        await teacherPortal.confirmPickup(ConfirmPickupParams(pickupId: pickupId));
+      // Mở cổng Completer cho máy chủ xác nhận bàn giao.
+      handoverGate.complete();
+      await pumpEventQueue();
 
-        final teacherPickupBloc = TeacherPickupBloc(
-          getRoster: GetPickupClassRoster(teacherPortal),
-          confirmPickup: ConfirmPickup(teacherPortal),
-          directHandover: DirectHandover(teacherPortal),
-          undoHandover: UndoHandover(teacherPortal),
-          today: () => _kDateKey,
-          now: () => _kSchoolMorningUtc,
-        )..add(const TeacherPickupClassChanged('cls-3c'));
-        final parentPickupBloc = ParentPickupBloc(
-          getPickups: GetStudentPickups(parentPortal),
-          getStudentDetail: GetStudentDetail(parentPortal),
-          cancelPickup: CancelPickup(parentPortal),
-          today: () => _kDateKey,
-          now: () => _kSchoolMorningUtc,
-        )..add(const ParentPickupStudentChanged(studentId: 'child-a', pickupDate: _kDateKey));
-        final parentHomeBloc = ParentHomeBloc(repository: parentPortal, clock: () => _kSchoolMorningUtc)
-          ..add(const ParentHomeStarted(studentId: 'child-a', classroomId: 'cls-3c'));
-        await pumpEventQueue();
+      expect(teacherPickupBloc.state.actionStatus, SubmitStatus.success);
+      expect(teacherPickupBloc.state.findStudent('child-a')?.departed, isTrue);
+      expect(teacherPickupBloc.state.departedCount, 1);
 
-        expect(teacherPickupBloc.state.findStudent('child-a')?.departed, isTrue);
-        expect(parentHomeBloc.state.todayPickup.data?.status, 'confirmed');
+      parentPickupBloc.add(const ParentPickupRefreshed());
+      parentHomeBloc.add(const ParentHomeRefreshed());
+      await pumpEventQueue();
 
-        // Bỏ trống lý do hoàn tác phải bị từ chối ở tầng nghiệp vụ, không đổi trạng thái departed.
-        teacherPickupBloc.add(TeacherPickupUndoRequested(pickupId: pickupId, reason: '   '));
-        await pumpEventQueue();
-        expect(teacherPickupBloc.state.actionStatus, SubmitStatus.failure);
-        expect(teacherPickupBloc.state.actionFailure?.code, 'PICKUP_UNDO_REASON_REQUIRED');
-        expect(teacherPickupBloc.state.findStudent('child-a')?.departed, isTrue);
+      expect(parentPickupBloc.state.records.single.status, 'confirmed');
+      expect(parentPickupBloc.state.records.single.isConfirmed, isTrue);
+      expect(parentHomeBloc.state.todayPickup.data?.status, 'confirmed');
+      expect(parentHomeBloc.state.todayPickup.data?.isConfirmed, isTrue);
+      expect(parentHomeBloc.state.todayPickup.data?.confirmedByName, 'Cô Phạm Thu Hà');
 
-        // Gửi hoàn tác với lý do hợp lệ -> cả Giáo viên và Phụ huynh đồng bộ trạng thái hoàn tác.
-        const undoReason = 'Xác nhận nhầm bé trùng tên trong danh sách lớp';
-        teacherPickupBloc.add(TeacherPickupUndoRequested(pickupId: pickupId, reason: undoReason));
-        await pumpEventQueue();
+      await otpBloc.close();
+      await teacherPickupBloc.close();
+      await parentPickupBloc.close();
+      await parentHomeBloc.close();
+    });
 
-        expect(teacherPickupBloc.state.actionStatus, SubmitStatus.success);
-        expect(teacherPickupBloc.state.findStudent('child-a')?.departed, isFalse);
-        expect(teacherPickupBloc.state.waitingCount, 1);
-        expect(teacherPickupBloc.state.departedCount, 0);
+    test('E2E-07: Giáo viên hoàn tác bàn giao kèm lý do bắt buộc -> học sinh quay về chờ đón (departed == false) & Phụ huynh thấy trạng thái đã hủy kèm lý do', () async {
+      final server = _InMemorySchoolServer(clock: () => _kSchoolMorningUtc);
+      server.upsertAttendanceDirect(
+        tenantId: 'tn-a',
+        studentId: 'child-a',
+        dateKey: _kDateKey,
+        status: AttendanceStatus.present,
+        recordedByName: 'Cô Phạm Thu Hà',
+      );
+      final parentPortal = server.portalFor(_parentAActor);
+      final teacherPortal = server.portalFor(_teacher3CActor);
 
-        parentPickupBloc.add(const ParentPickupRefreshed());
-        parentHomeBloc.add(const ParentHomeRefreshed());
-        await pumpEventQueue();
+      final createdRes = await parentPortal.createPickup(
+        const CreatePickupParams(studentId: 'child-a', pickerId: 'pk-a1', pickupDate: _kDateKey),
+      );
+      final pickupId = createdRes.valueOrNull!.id;
+      await teacherPortal.confirmPickup(ConfirmPickupParams(pickupId: pickupId));
 
-        expect(parentPickupBloc.state.records.single.status, 'cancelled');
-        expect(parentPickupBloc.state.records.single.cancellationReason, undoReason);
-        expect(parentHomeBloc.state.todayPickup.data?.status, 'cancelled');
-        expect(parentHomeBloc.state.todayPickup.data?.isConfirmed, isFalse);
+      final teacherPickupBloc = TeacherPickupBloc(
+        getRoster: GetPickupClassRoster(teacherPortal),
+        confirmPickup: ConfirmPickup(teacherPortal),
+        directHandover: DirectHandover(teacherPortal),
+        undoHandover: UndoHandover(teacherPortal),
+        today: () => _kDateKey,
+        now: () => _kSchoolMorningUtc,
+      )..add(const TeacherPickupClassChanged('cls-3c'));
+      final parentPickupBloc = ParentPickupBloc(
+        getPickups: GetStudentPickups(parentPortal),
+        getStudentDetail: GetStudentDetail(parentPortal),
+        cancelPickup: CancelPickup(parentPortal),
+        today: () => _kDateKey,
+        now: () => _kSchoolMorningUtc,
+      )..add(const ParentPickupStudentChanged(studentId: 'child-a', pickupDate: _kDateKey));
+      final parentHomeBloc = ParentHomeBloc(repository: parentPortal, clock: () => _kSchoolMorningUtc)
+        ..add(const ParentHomeStarted(studentId: 'child-a', classroomId: 'cls-3c'));
+      await pumpEventQueue();
 
-        await teacherPickupBloc.close();
-        await parentPickupBloc.close();
-        await parentHomeBloc.close();
-      },
-    );
+      expect(teacherPickupBloc.state.findStudent('child-a')?.departed, isTrue);
+      expect(parentHomeBloc.state.todayPickup.data?.status, 'confirmed');
+
+      // Bỏ trống lý do hoàn tác phải bị từ chối ở tầng nghiệp vụ, không đổi trạng thái departed.
+      teacherPickupBloc.add(TeacherPickupUndoRequested(pickupId: pickupId, reason: '   '));
+      await pumpEventQueue();
+      expect(teacherPickupBloc.state.actionStatus, SubmitStatus.failure);
+      expect(teacherPickupBloc.state.actionFailure?.code, 'PICKUP_UNDO_REASON_REQUIRED');
+      expect(teacherPickupBloc.state.findStudent('child-a')?.departed, isTrue);
+
+      // Gửi hoàn tác với lý do hợp lệ -> cả Giáo viên và Phụ huynh đồng bộ trạng thái hoàn tác.
+      const undoReason = 'Xác nhận nhầm bé trùng tên trong danh sách lớp';
+      teacherPickupBloc.add(TeacherPickupUndoRequested(pickupId: pickupId, reason: undoReason));
+      await pumpEventQueue();
+
+      expect(teacherPickupBloc.state.actionStatus, SubmitStatus.success);
+      expect(teacherPickupBloc.state.findStudent('child-a')?.departed, isFalse);
+      expect(teacherPickupBloc.state.waitingCount, 1);
+      expect(teacherPickupBloc.state.departedCount, 0);
+
+      parentPickupBloc.add(const ParentPickupRefreshed());
+      parentHomeBloc.add(const ParentHomeRefreshed());
+      await pumpEventQueue();
+
+      expect(parentPickupBloc.state.records.single.status, 'cancelled');
+      expect(parentPickupBloc.state.records.single.cancellationReason, undoReason);
+      expect(parentHomeBloc.state.todayPickup.data?.status, 'cancelled');
+      expect(parentHomeBloc.state.todayPickup.data?.isConfirmed, isFalse);
+
+      await teacherPickupBloc.close();
+      await parentPickupBloc.close();
+      await parentHomeBloc.close();
+    });
 
     testWidgets(
       'E2E-08: Giáo viên đăng thông báo lớp (AnnouncementFormBloc) -> Phụ huynh đúng lớp tăng unread & mở Sổ bé cùng ngày ?date=, Phụ huynh lớp khác không bị khớp chéo lớp',
@@ -2400,103 +2382,100 @@ void main() {
       },
     );
 
-    test(
-      'E2E-09: Hai giáo viên (TeacherPickupBloc A & B) cùng xác nhận bàn giao 1 học sinh -> A thành công 200, B nhận 409 ConflictFailure không ghi đè âm thầm và tự đối soát về trạng thái của A',
-      () async {
-        final server = _InMemorySchoolServer(clock: () => _kSchoolMorningUtc);
-        server.upsertAttendanceDirect(
-          tenantId: 'tn-a',
-          studentId: 'child-a',
-          dateKey: _kDateKey,
-          status: AttendanceStatus.present,
-          recordedByName: 'Cô Phạm Thu Hà',
-        );
-        final parentPortal = server.portalFor(_parentAActor);
-        final teacherAPortal = server.portalFor(_teacher3CActor);
-        final teacherBPortal = server.portalFor(_coTeacher3CActor);
+    test('E2E-09: Hai giáo viên (TeacherPickupBloc A & B) cùng xác nhận bàn giao 1 học sinh -> A thành công 200, B nhận 409 ConflictFailure không ghi đè âm thầm và tự đối soát về trạng thái của A', () async {
+      final server = _InMemorySchoolServer(clock: () => _kSchoolMorningUtc);
+      server.upsertAttendanceDirect(
+        tenantId: 'tn-a',
+        studentId: 'child-a',
+        dateKey: _kDateKey,
+        status: AttendanceStatus.present,
+        recordedByName: 'Cô Phạm Thu Hà',
+      );
+      final parentPortal = server.portalFor(_parentAActor);
+      final teacherAPortal = server.portalFor(_teacher3CActor);
+      final teacherBPortal = server.portalFor(_coTeacher3CActor);
 
-        final created = await parentPortal.createPickup(
-          const CreatePickupParams(studentId: 'child-a', pickerId: 'pk-a1', pickupDate: _kDateKey),
-        );
-        final pickupId = created.valueOrNull!.id;
+      final created = await parentPortal.createPickup(
+        const CreatePickupParams(studentId: 'child-a', pickerId: 'pk-a1', pickupDate: _kDateKey),
+      );
+      final pickupId = created.valueOrNull!.id;
 
-        final teacherBlocA = TeacherPickupBloc(
-          getRoster: GetPickupClassRoster(teacherAPortal),
-          confirmPickup: ConfirmPickup(teacherAPortal),
-          directHandover: DirectHandover(teacherAPortal),
-          undoHandover: UndoHandover(teacherAPortal),
-          today: () => _kDateKey,
-          now: () => _kSchoolMorningUtc,
-        )..add(const TeacherPickupClassChanged('cls-3c'));
+      final teacherBlocA = TeacherPickupBloc(
+        getRoster: GetPickupClassRoster(teacherAPortal),
+        confirmPickup: ConfirmPickup(teacherAPortal),
+        directHandover: DirectHandover(teacherAPortal),
+        undoHandover: UndoHandover(teacherAPortal),
+        today: () => _kDateKey,
+        now: () => _kSchoolMorningUtc,
+      )..add(const TeacherPickupClassChanged('cls-3c'));
 
-        final teacherBlocB = TeacherPickupBloc(
-          getRoster: GetPickupClassRoster(teacherBPortal),
-          confirmPickup: ConfirmPickup(teacherBPortal),
-          directHandover: DirectHandover(teacherBPortal),
-          undoHandover: UndoHandover(teacherBPortal),
-          today: () => _kDateKey,
-          now: () => _kSchoolMorningUtc,
-        )..add(const TeacherPickupClassChanged('cls-3c'));
-        await pumpEventQueue();
+      final teacherBlocB = TeacherPickupBloc(
+        getRoster: GetPickupClassRoster(teacherBPortal),
+        confirmPickup: ConfirmPickup(teacherBPortal),
+        directHandover: DirectHandover(teacherBPortal),
+        undoHandover: UndoHandover(teacherBPortal),
+        today: () => _kDateKey,
+        now: () => _kSchoolMorningUtc,
+      )..add(const TeacherPickupClassChanged('cls-3c'));
+      await pumpEventQueue();
 
-        expect(teacherBlocA.state.waitingCount, 1);
-        expect(teacherBlocB.state.waitingCount, 1);
+      expect(teacherBlocA.state.waitingCount, 1);
+      expect(teacherBlocB.state.waitingCount, 1);
 
-        final gateA = Completer<void>();
-        final gateB = Completer<void>();
-        server.beforeConfirmPickup = (actor, _) => actor.userId == 'u-t1' ? gateA.future : gateB.future;
+      final gateA = Completer<void>();
+      final gateB = Completer<void>();
+      server.beforeConfirmPickup = (actor, _) => actor.userId == 'u-t1' ? gateA.future : gateB.future;
 
-        // Cả hai giáo viên cùng bấm bàn giao khi màn hình cục bộ của cả hai vẫn đang ở trạng thái chờ đón.
-        teacherBlocA.add(
-          TeacherPickupHandoverSubmitted(
-            TeacherHandoverRequest(
-              studentId: 'child-a',
-              studentName: 'Nguyễn Minh Anh',
-              identityVerified: true,
-              scheduledPickupId: pickupId,
-              confirmationNote: 'Cô Hà bàn giao trực tiếp cho Ông ngoại',
-            ),
+      // Cả hai giáo viên cùng bấm bàn giao khi màn hình cục bộ của cả hai vẫn đang ở trạng thái chờ đón.
+      teacherBlocA.add(
+        TeacherPickupHandoverSubmitted(
+          TeacherHandoverRequest(
+            studentId: 'child-a',
+            studentName: 'Nguyễn Minh Anh',
+            identityVerified: true,
+            scheduledPickupId: pickupId,
+            confirmationNote: 'Cô Hà bàn giao trực tiếp cho Ông ngoại',
           ),
-        );
-        teacherBlocB.add(
-          TeacherPickupHandoverSubmitted(
-            TeacherHandoverRequest(
-              studentId: 'child-a',
-              studentName: 'Nguyễn Minh Anh',
-              identityVerified: true,
-              scheduledPickupId: pickupId,
-              confirmationNote: 'Cô Lan bấm trùng sau Cô Hà',
-            ),
+        ),
+      );
+      teacherBlocB.add(
+        TeacherPickupHandoverSubmitted(
+          TeacherHandoverRequest(
+            studentId: 'child-a',
+            studentName: 'Nguyễn Minh Anh',
+            identityVerified: true,
+            scheduledPickupId: pickupId,
+            confirmationNote: 'Cô Lan bấm trùng sau Cô Hà',
           ),
-        );
-        await pumpEventQueue();
+        ),
+      );
+      await pumpEventQueue();
 
-        // Cho request của Cô Hà hoàn tất trước (200 OK), sau đó request của Cô Lan chạm máy chủ (409 Conflict).
-        gateA.complete();
-        await pumpEventQueue();
-        gateB.complete();
-        await pumpEventQueue();
+      // Cho request của Cô Hà hoàn tất trước (200 OK), sau đó request của Cô Lan chạm máy chủ (409 Conflict).
+      gateA.complete();
+      await pumpEventQueue();
+      gateB.complete();
+      await pumpEventQueue();
 
-        expect(teacherBlocA.state.actionStatus, SubmitStatus.success);
-        expect(teacherBlocA.state.departedCount, 1);
+      expect(teacherBlocA.state.actionStatus, SubmitStatus.success);
+      expect(teacherBlocA.state.departedCount, 1);
 
-        // Giáo viên B nhận rõ 409 ConflictFailure, bật cờ conflictReloaded, KHÔNG ghi đè ghi chú của A và tự tải lại roster chuẩn.
-        expect(teacherBlocB.state.actionStatus, SubmitStatus.failure);
-        expect(teacherBlocB.state.actionFailure, isA<ConflictFailure>());
-        expect(teacherBlocB.state.conflictReloaded, isTrue);
-        expect(teacherBlocB.state.departedCount, 1);
-        expect(teacherBlocB.state.waitingCount, 0);
-        expect(teacherBlocB.state.findStudent('child-a')?.departed, isTrue);
-        expect(teacherBlocB.state.findStudent('child-a')?.departedConfirmedBy, 'Cô Phạm Thu Hà');
+      // Giáo viên B nhận rõ 409 ConflictFailure, bật cờ conflictReloaded, KHÔNG ghi đè ghi chú của A và tự tải lại roster chuẩn.
+      expect(teacherBlocB.state.actionStatus, SubmitStatus.failure);
+      expect(teacherBlocB.state.actionFailure, isA<ConflictFailure>());
+      expect(teacherBlocB.state.conflictReloaded, isTrue);
+      expect(teacherBlocB.state.departedCount, 1);
+      expect(teacherBlocB.state.waitingCount, 0);
+      expect(teacherBlocB.state.findStudent('child-a')?.departed, isTrue);
+      expect(teacherBlocB.state.findStudent('child-a')?.departedConfirmedBy, 'Cô Phạm Thu Hà');
 
-        final serverRecord = server.bucketOf('tn-a').pickups.single;
-        expect(serverRecord.confirmedByName, 'Cô Phạm Thu Hà');
-        expect(serverRecord.confirmationNote, 'Cô Hà bàn giao trực tiếp cho Ông ngoại');
+      final serverRecord = server.bucketOf('tn-a').pickups.single;
+      expect(serverRecord.confirmedByName, 'Cô Phạm Thu Hà');
+      expect(serverRecord.confirmationNote, 'Cô Hà bàn giao trực tiếp cho Ông ngoại');
 
-        await teacherBlocA.close();
-        await teacherBlocB.close();
-      },
-    );
+      await teacherBlocA.close();
+      await teacherBlocB.close();
+    });
 
     testWidgets(
       'E2E-10: Cách ly tuyệt đối Trường A (KINDEXA-A) vs Trường B (KINDEXA-B) qua SessionScope switch & 403 TENANT_MISMATCH / 404 -> 0 giữ lại dữ liệu chéo trường',
@@ -2857,179 +2836,176 @@ void main() {
       },
     );
 
-    test(
-      'E2E-12: Mất mạng / quá hạn ghi (TimeoutFailure & NetworkFailure trên TeacherAttendanceSubmitted & TeacherCareSubmitted) -> 0 thành công giả, bảo toàn bản nháp và đối soát đúng trạng thái máy chủ',
-      () async {
-        final server = _InMemorySchoolServer(clock: () => _kSchoolMorningUtc);
-        final teacherPortal = server.portalFor(_teacher3CActor);
-        final parentPortal = server.portalFor(_parentAActor);
+    test('E2E-12: Mất mạng / quá hạn ghi (TimeoutFailure & NetworkFailure trên TeacherAttendanceSubmitted & TeacherCareSubmitted) -> 0 thành công giả, bảo toàn bản nháp và đối soát đúng trạng thái máy chủ', () async {
+      final server = _InMemorySchoolServer(clock: () => _kSchoolMorningUtc);
+      final teacherPortal = server.portalFor(_teacher3CActor);
+      final parentPortal = server.portalFor(_parentAActor);
 
-        // --- Phần A: TeacherAttendanceBloc gặp NetworkFailure rồi TimeoutFailure (unknown-write) ---
-        final teacherAttBloc = TeacherAttendanceBloc(
-          getClassStudents: GetClassStudents(teacherPortal),
-          getClassAttendance: GetClassAttendance(teacherPortal),
-          saveClassAttendance: SaveClassAttendance(teacherPortal),
-          clock: () => _kSchoolMorningUtc,
-        )..add(const TeacherAttendanceScopeChanged(classroomId: 'cls-3c', dateKey: _kDateKey));
-        final parentHomeBloc = ParentHomeBloc(repository: parentPortal, clock: () => _kSchoolMorningUtc)
-          ..add(const ParentHomeStarted(studentId: 'child-a', classroomId: 'cls-3c'));
-        final parentAttBloc = ParentAttendanceBloc(GetStudentAttendance(parentPortal), clock: () => _kSchoolMorningUtc)
-          ..add(const ParentAttendanceStarted('child-a'));
-        await pumpEventQueue();
+      // --- Phần A: TeacherAttendanceBloc gặp NetworkFailure rồi TimeoutFailure (unknown-write) ---
+      final teacherAttBloc = TeacherAttendanceBloc(
+        getClassStudents: GetClassStudents(teacherPortal),
+        getClassAttendance: GetClassAttendance(teacherPortal),
+        saveClassAttendance: SaveClassAttendance(teacherPortal),
+        clock: () => _kSchoolMorningUtc,
+      )..add(const TeacherAttendanceScopeChanged(classroomId: 'cls-3c', dateKey: _kDateKey));
+      final parentHomeBloc = ParentHomeBloc(repository: parentPortal, clock: () => _kSchoolMorningUtc)
+        ..add(const ParentHomeStarted(studentId: 'child-a', classroomId: 'cls-3c'));
+      final parentAttBloc = ParentAttendanceBloc(GetStudentAttendance(parentPortal), clock: () => _kSchoolMorningUtc)
+        ..add(const ParentAttendanceStarted('child-a'));
+      await pumpEventQueue();
 
-        // A1: Rớt mạng trước khi gói tin chạm máy chủ -> không ghi, không báo thành công giả, giữ nguyên nháp.
-        server.overrideCreateBulkAttendance = (_, _, _, _) =>
-            const Result.failure(NetworkFailure(message: 'Mất kết nối mạng khi lưu điểm danh'));
+      // A1: Rớt mạng trước khi gói tin chạm máy chủ -> không ghi, không báo thành công giả, giữ nguyên nháp.
+      server.overrideCreateBulkAttendance = (_, _, _, _) =>
+          const Result.failure(NetworkFailure(message: 'Mất kết nối mạng khi lưu điểm danh'));
 
-        teacherAttBloc
-          ..add(const TeacherAttendanceStatusChanged('child-a', AttendanceStatus.present))
-          ..add(const TeacherAttendanceNoteChanged('child-a', 'Bé đến đúng giờ'))
-          ..add(const TeacherAttendanceStatusChanged('child-b', AttendanceStatus.late))
-          ..add(const TeacherAttendanceNoteChanged('child-b', 'Kẹt xe 10 phút'))
-          ..add(const TeacherAttendanceSubmitted());
-        await pumpEventQueue();
+      teacherAttBloc
+        ..add(const TeacherAttendanceStatusChanged('child-a', AttendanceStatus.present))
+        ..add(const TeacherAttendanceNoteChanged('child-a', 'Bé đến đúng giờ'))
+        ..add(const TeacherAttendanceStatusChanged('child-b', AttendanceStatus.late))
+        ..add(const TeacherAttendanceNoteChanged('child-b', 'Kẹt xe 10 phút'))
+        ..add(const TeacherAttendanceSubmitted());
+      await pumpEventQueue();
 
-        expect(teacherAttBloc.state.submitStatus, SubmitStatus.failure);
-        expect(teacherAttBloc.state.lastOutcome?.hasUnknown, isTrue);
-        expect(teacherAttBloc.state.rowResults['child-a']?.status, RowSaveStatus.unknown);
-        expect(teacherAttBloc.state.isDirty, isTrue);
-        expect(teacherAttBloc.state.rows.firstWhere((r) => r.studentId == 'child-a').draftNote, 'Bé đến đúng giờ');
+      expect(teacherAttBloc.state.submitStatus, SubmitStatus.failure);
+      expect(teacherAttBloc.state.lastOutcome?.hasUnknown, isTrue);
+      expect(teacherAttBloc.state.rowResults['child-a']?.status, RowSaveStatus.unknown);
+      expect(teacherAttBloc.state.isDirty, isTrue);
+      expect(teacherAttBloc.state.rows.firstWhere((r) => r.studentId == 'child-a').draftNote, 'Bé đến đúng giờ');
 
-        // Phụ huynh làm mới: TUYỆT ĐỐI không thấy trạng thái có mặt giả.
-        parentHomeBloc.add(const ParentHomeRefreshed());
-        parentAttBloc.add(const ParentAttendanceRefreshed());
-        await pumpEventQueue();
-        expect(parentHomeBloc.state.attendance.status, LoadStatus.empty);
-        expect(parentHomeBloc.state.attendance.data, isNull);
-        expect(parentAttBloc.state.records, isEmpty);
+      // Phụ huynh làm mới: TUYỆT ĐỐI không thấy trạng thái có mặt giả.
+      parentHomeBloc.add(const ParentHomeRefreshed());
+      parentAttBloc.add(const ParentAttendanceRefreshed());
+      await pumpEventQueue();
+      expect(parentHomeBloc.state.attendance.status, LoadStatus.empty);
+      expect(parentHomeBloc.state.attendance.data, isNull);
+      expect(parentAttBloc.state.records, isEmpty);
 
-        // A2: Lần gửi kế tiếp bị TimeoutFailure(isMutation: true) ngay sau khi máy chủ kịp lưu child-a (chưa lưu child-b)
-        // nhưng lúc tự reload ngay sau lỗi mạng vẫn chập chờn chưa thấy, sau đó bấm làm mới đối soát thì đồng bộ chuẩn!
-        var hideCommittedOnImmediateReload = true;
-        server.overrideCreateBulkAttendance = (_, _, dateKey, _) {
-          server.upsertAttendanceDirect(
-            tenantId: 'tn-a',
-            studentId: 'child-a',
-            dateKey: dateKey,
-            status: AttendanceStatus.present,
-            note: 'Bé đến đúng giờ',
-            recordedByName: 'Cô Phạm Thu Hà',
-          );
-          return const Result.failure(TimeoutFailure(isMutation: true, message: 'Quá thời gian chờ phản hồi'));
-        };
+      // A2: Lần gửi kế tiếp bị TimeoutFailure(isMutation: true) ngay sau khi máy chủ kịp lưu child-a (chưa lưu child-b)
+      // nhưng lúc tự reload ngay sau lỗi mạng vẫn chập chờn chưa thấy, sau đó bấm làm mới đối soát thì đồng bộ chuẩn!
+      var hideCommittedOnImmediateReload = true;
+      server.overrideCreateBulkAttendance = (_, _, dateKey, _) {
+        server.upsertAttendanceDirect(
+          tenantId: 'tn-a',
+          studentId: 'child-a',
+          dateKey: dateKey,
+          status: AttendanceStatus.present,
+          note: 'Bé đến đúng giờ',
+          recordedByName: 'Cô Phạm Thu Hà',
+        );
+        return const Result.failure(TimeoutFailure(isMutation: true, message: 'Quá thời gian chờ phản hồi'));
+      };
 
-        final realRecords = server.bucketOf('tn-a').attendance;
-        final stashedRecords = <AttendanceRecord>[];
-        teacherAttBloc.add(const TeacherAttendanceSubmitted());
-        // Tạm ẩn bản ghi trong nhịp reload tức thì để mô phỏng mạng chập chờn chưa phản ánh ngay.
-        await Future<void>.microtask(() {
-          if (hideCommittedOnImmediateReload && realRecords.isNotEmpty) {
-            stashedRecords.addAll(realRecords);
-            realRecords.clear();
-          }
-        });
-        await pumpEventQueue();
+      final realRecords = server.bucketOf('tn-a').attendance;
+      final stashedRecords = <AttendanceRecord>[];
+      teacherAttBloc.add(const TeacherAttendanceSubmitted());
+      // Tạm ẩn bản ghi trong nhịp reload tức thì để mô phỏng mạng chập chờn chưa phản ánh ngay.
+      await Future<void>.microtask(() {
+        if (hideCommittedOnImmediateReload && realRecords.isNotEmpty) {
+          stashedRecords.addAll(realRecords);
+          realRecords.clear();
+        }
+      });
+      await pumpEventQueue();
 
-        expect(teacherAttBloc.state.submitStatus, SubmitStatus.failure);
-        expect(teacherAttBloc.state.lastOutcome?.hasUnknown, isTrue);
-        expect(teacherAttBloc.state.rows.firstWhere((r) => r.studentId == 'child-a').isDirty, isTrue);
-        expect(teacherAttBloc.state.rows.firstWhere((r) => r.studentId == 'child-b').isDirty, isTrue);
+      expect(teacherAttBloc.state.submitStatus, SubmitStatus.failure);
+      expect(teacherAttBloc.state.lastOutcome?.hasUnknown, isTrue);
+      expect(teacherAttBloc.state.rows.firstWhere((r) => r.studentId == 'child-a').isDirty, isTrue);
+      expect(teacherAttBloc.state.rows.firstWhere((r) => r.studentId == 'child-b').isDirty, isTrue);
 
-        // Khôi phục bản ghi đã commit trên máy chủ và thực hiện đối soát (TeacherAttendanceRefreshed).
-        hideCommittedOnImmediateReload = false;
-        realRecords.addAll(stashedRecords);
-        server.overrideCreateBulkAttendance = null;
+      // Khôi phục bản ghi đã commit trên máy chủ và thực hiện đối soát (TeacherAttendanceRefreshed).
+      hideCommittedOnImmediateReload = false;
+      realRecords.addAll(stashedRecords);
+      server.overrideCreateBulkAttendance = null;
 
-        teacherAttBloc.add(const TeacherAttendanceRefreshed());
-        parentHomeBloc.add(const ParentHomeRefreshed());
-        await pumpEventQueue();
+      teacherAttBloc.add(const TeacherAttendanceRefreshed());
+      parentHomeBloc.add(const ParentHomeRefreshed());
+      await pumpEventQueue();
 
-        // child-a đã có trên máy chủ nên tự khép về bản ghi thật (isDirty == false); child-b chưa có nên vẫn bảo toàn nháp!
-        final reconciledA = teacherAttBloc.state.rows.firstWhere((r) => r.studentId == 'child-a');
-        final preservedB = teacherAttBloc.state.rows.firstWhere((r) => r.studentId == 'child-b');
-        expect(reconciledA.isDirty, isFalse);
-        expect(reconciledA.record?.status, AttendanceStatus.present);
-        expect(preservedB.isDirty, isTrue);
-        expect(preservedB.draftStatus, AttendanceStatus.late);
-        expect(preservedB.draftNote, 'Kẹt xe 10 phút');
-        expect(parentHomeBloc.state.attendance.data?.status, 'present');
+      // child-a đã có trên máy chủ nên tự khép về bản ghi thật (isDirty == false); child-b chưa có nên vẫn bảo toàn nháp!
+      final reconciledA = teacherAttBloc.state.rows.firstWhere((r) => r.studentId == 'child-a');
+      final preservedB = teacherAttBloc.state.rows.firstWhere((r) => r.studentId == 'child-b');
+      expect(reconciledA.isDirty, isFalse);
+      expect(reconciledA.record?.status, AttendanceStatus.present);
+      expect(preservedB.isDirty, isTrue);
+      expect(preservedB.draftStatus, AttendanceStatus.late);
+      expect(preservedB.draftNote, 'Kẹt xe 10 phút');
+      expect(parentHomeBloc.state.attendance.data?.status, 'present');
 
-        // --- Phần B: TeacherCareBloc gặp NetworkFailure rồi TimeoutFailure (unknown-write) & đối soát ---
-        final teacherCareBloc = TeacherCareBloc(
-          getReports: GetClassCareReports(teacherPortal),
-          saveReport: SaveClassCareReport(teacherPortal, today: () => _kDateKey),
-          getStudents: GetClassStudents(teacherPortal),
-          today: () => _kDateKey,
-          now: () => _kSchoolMorningUtc,
-        )..add(const TeacherCareClassChanged('cls-3c', loadDietaryAlerts: false));
-        final parentCareBloc = ParentCareBloc(
-          getClassReports: GetClassCareReports(parentPortal),
-          getDailyReports: GetStudentDailyReports(parentPortal),
-          now: () => _kSchoolMorningUtc,
-        )..add(const ParentCareStudentChanged(studentId: 'child-a', classroomId: 'cls-3c'));
-        await pumpEventQueue();
+      // --- Phần B: TeacherCareBloc gặp NetworkFailure rồi TimeoutFailure (unknown-write) & đối soát ---
+      final teacherCareBloc = TeacherCareBloc(
+        getReports: GetClassCareReports(teacherPortal),
+        saveReport: SaveClassCareReport(teacherPortal, today: () => _kDateKey),
+        getStudents: GetClassStudents(teacherPortal),
+        today: () => _kDateKey,
+        now: () => _kSchoolMorningUtc,
+      )..add(const TeacherCareClassChanged('cls-3c', loadDietaryAlerts: false));
+      final parentCareBloc = ParentCareBloc(
+        getClassReports: GetClassCareReports(parentPortal),
+        getDailyReports: GetStudentDailyReports(parentPortal),
+        now: () => _kSchoolMorningUtc,
+      )..add(const ParentCareStudentChanged(studentId: 'child-a', classroomId: 'cls-3c'));
+      await pumpEventQueue();
 
-        // B1: Mất mạng khi gửi sổ lớp -> không báo thành công giả, giữ nguyên bản nháp của giáo viên.
-        server.overrideSaveClassCareReport = (_, _) => const Result.failure(NetworkFailure());
-        teacherCareBloc
-          ..add(const TeacherCareFieldChanged(CareField.activities, 'Tập thể dục nhịp điệu buổi sáng'))
-          ..add(const TeacherCareFieldChanged(CareField.meals, 'Ăn hết khẩu phần súp gà'))
-          ..add(const TeacherCareSubmitted());
-        await pumpEventQueue();
+      // B1: Mất mạng khi gửi sổ lớp -> không báo thành công giả, giữ nguyên bản nháp của giáo viên.
+      server.overrideSaveClassCareReport = (_, _) => const Result.failure(NetworkFailure());
+      teacherCareBloc
+        ..add(const TeacherCareFieldChanged(CareField.activities, 'Tập thể dục nhịp điệu buổi sáng'))
+        ..add(const TeacherCareFieldChanged(CareField.meals, 'Ăn hết khẩu phần súp gà'))
+        ..add(const TeacherCareSubmitted());
+      await pumpEventQueue();
 
-        expect(teacherCareBloc.state.submitStatus, SubmitStatus.failure);
-        expect(teacherCareBloc.state.submitFailure, isA<NetworkFailure>());
-        expect(teacherCareBloc.state.isDirty, isTrue);
-        expect(teacherCareBloc.state.draft?.content.activities, 'Tập thể dục nhịp điệu buổi sáng');
+      expect(teacherCareBloc.state.submitStatus, SubmitStatus.failure);
+      expect(teacherCareBloc.state.submitFailure, isA<NetworkFailure>());
+      expect(teacherCareBloc.state.isDirty, isTrue);
+      expect(teacherCareBloc.state.draft?.content.activities, 'Tập thể dục nhịp điệu buổi sáng');
 
-        parentHomeBloc.add(const ParentHomeRefreshed());
-        parentCareBloc.add(const ParentCareRefreshed());
-        await pumpEventQueue();
-        expect(parentHomeBloc.state.classCare.status, LoadStatus.empty);
-        expect(parentHomeBloc.state.classCare.data, isNull);
-        expect(parentCareBloc.state.visibleDays, isEmpty);
+      parentHomeBloc.add(const ParentHomeRefreshed());
+      parentCareBloc.add(const ParentCareRefreshed());
+      await pumpEventQueue();
+      expect(parentHomeBloc.state.classCare.status, LoadStatus.empty);
+      expect(parentHomeBloc.state.classCare.data, isNull);
+      expect(parentCareBloc.state.visibleDays, isEmpty);
 
-        // Tải lại đối soát khi máy chủ thực sự CHƯA lưu -> vẫn bảo toàn bản nháp chưa lưu của giáo viên.
-        teacherCareBloc.add(const TeacherCareRefreshed());
-        await pumpEventQueue();
-        expect(teacherCareBloc.state.isDirty, isTrue);
-        expect(teacherCareBloc.state.draft?.content.meals, 'Ăn hết khẩu phần súp gà');
+      // Tải lại đối soát khi máy chủ thực sự CHƯA lưu -> vẫn bảo toàn bản nháp chưa lưu của giáo viên.
+      teacherCareBloc.add(const TeacherCareRefreshed());
+      await pumpEventQueue();
+      expect(teacherCareBloc.state.isDirty, isTrue);
+      expect(teacherCareBloc.state.draft?.content.meals, 'Ăn hết khẩu phần súp gà');
 
-        // B2: Gửi lại gặp TimeoutFailure(isMutation: true) sau khi máy chủ ĐÃ ghi nhận báo cáo -> đối soát đồng bộ sạch!
-        server.overrideSaveClassCareReport = (actor, draft) {
-          server.upsertClassCareDirect(tenantId: actor.tenantId, draft: draft, author: actor.fullName);
-          return const Result.failure(TimeoutFailure(isMutation: true));
-        };
-        teacherCareBloc.add(const TeacherCareSubmitted());
-        await pumpEventQueue();
+      // B2: Gửi lại gặp TimeoutFailure(isMutation: true) sau khi máy chủ ĐÃ ghi nhận báo cáo -> đối soát đồng bộ sạch!
+      server.overrideSaveClassCareReport = (actor, draft) {
+        server.upsertClassCareDirect(tenantId: actor.tenantId, draft: draft, author: actor.fullName);
+        return const Result.failure(TimeoutFailure(isMutation: true));
+      };
+      teacherCareBloc.add(const TeacherCareSubmitted());
+      await pumpEventQueue();
 
-        // Ngay khi vừa timeout: chưa được tự báo thành công khi chưa đối soát.
-        expect(teacherCareBloc.state.submitStatus, SubmitStatus.failure);
-        expect(teacherCareBloc.state.submitFailure, isA<TimeoutFailure>());
+      // Ngay khi vừa timeout: chưa được tự báo thành công khi chưa đối soát.
+      expect(teacherCareBloc.state.submitStatus, SubmitStatus.failure);
+      expect(teacherCareBloc.state.submitFailure, isA<TimeoutFailure>());
 
-        // Giáo viên bấm làm mới đối soát -> phát hiện máy chủ đã lưu báo cáo ngày hôm nay -> xóa lỗi unknown-write & isDirty == false.
-        server.overrideSaveClassCareReport = null;
-        teacherCareBloc.add(const TeacherCareRefreshed());
-        parentHomeBloc.add(const ParentHomeRefreshed());
-        parentCareBloc.add(const ParentCareRefreshed());
-        await pumpEventQueue();
+      // Giáo viên bấm làm mới đối soát -> phát hiện máy chủ đã lưu báo cáo ngày hôm nay -> xóa lỗi unknown-write & isDirty == false.
+      server.overrideSaveClassCareReport = null;
+      teacherCareBloc.add(const TeacherCareRefreshed());
+      parentHomeBloc.add(const ParentHomeRefreshed());
+      parentCareBloc.add(const ParentCareRefreshed());
+      await pumpEventQueue();
 
-        expect(teacherCareBloc.state.submitStatus, SubmitStatus.idle);
-        expect(teacherCareBloc.state.submitFailure, isNull);
-        expect(teacherCareBloc.state.isDirty, isFalse);
-        expect(teacherCareBloc.state.existingReport?.content.activities, 'Tập thể dục nhịp điệu buổi sáng');
+      expect(teacherCareBloc.state.submitStatus, SubmitStatus.idle);
+      expect(teacherCareBloc.state.submitFailure, isNull);
+      expect(teacherCareBloc.state.isDirty, isFalse);
+      expect(teacherCareBloc.state.existingReport?.content.activities, 'Tập thể dục nhịp điệu buổi sáng');
 
-        expect(parentHomeBloc.state.classCare.status, LoadStatus.success);
-        expect(parentHomeBloc.state.classCare.data?.activities, 'Tập thể dục nhịp điệu buổi sáng');
-        expect(parentCareBloc.state.visibleDays.single.classReport?.content.meals, 'Ăn hết khẩu phần súp gà');
+      expect(parentHomeBloc.state.classCare.status, LoadStatus.success);
+      expect(parentHomeBloc.state.classCare.data?.activities, 'Tập thể dục nhịp điệu buổi sáng');
+      expect(parentCareBloc.state.visibleDays.single.classReport?.content.meals, 'Ăn hết khẩu phần súp gà');
 
-        await teacherAttBloc.close();
-        await teacherCareBloc.close();
-        await parentHomeBloc.close();
-        await parentAttBloc.close();
-        await parentCareBloc.close();
-      },
-    );
+      await teacherAttBloc.close();
+      await teacherCareBloc.close();
+      await parentHomeBloc.close();
+      await parentAttBloc.close();
+      await parentCareBloc.close();
+    });
   });
 }
 

@@ -281,12 +281,10 @@ void main() {
           cancellation: any(named: 'cancellation'),
         ),
       ).thenAnswer((_) async => const Result.success(_novCashbook));
-      when(
-        () => repo.getAccountingSummary('2026-11', cancellation: any(named: 'cancellation')),
-      ).thenAnswer((_) async => const Result.success(_novSummary));
-      when(
-        () => repo.getAccountingPeriod('2026-11', cancellation: any(named: 'cancellation')),
-      ).thenAnswer((_) async => const Result.success(_novOpenPeriod));
+      when(() => repo.getAccountingSummary('2026-11', cancellation: any(named: 'cancellation')))
+          .thenAnswer((_) async => const Result.success(_novSummary));
+      when(() => repo.getAccountingPeriod('2026-11', cancellation: any(named: 'cancellation')))
+          .thenAnswer((_) async => const Result.success(_novOpenPeriod));
       when(
         () => repo.getPayrollAuditLogs(cancellation: any(named: 'cancellation')),
       ).thenAnswer((_) async => const Result.success(PayrollAuditPageData(items: [], page: 1, pageSize: 10, total: 0)));
@@ -298,12 +296,10 @@ void main() {
           cancellation: any(named: 'cancellation'),
         ),
       ).thenAnswer((_) async => const Result.failure(NetworkFailure(message: 'Lỗi sổ quỹ T12')));
-      when(
-        () => repo.getAccountingSummary('2026-12', cancellation: any(named: 'cancellation')),
-      ).thenAnswer((_) async => const Result.failure(NetworkFailure(message: 'Lỗi tổng hợp T12')));
-      when(
-        () => repo.getAccountingPeriod('2026-12', cancellation: any(named: 'cancellation')),
-      ).thenAnswer((_) async => const Result.failure(ServerFailure(message: 'Lỗi kỳ T12')));
+      when(() => repo.getAccountingSummary('2026-12', cancellation: any(named: 'cancellation')))
+          .thenAnswer((_) async => const Result.failure(NetworkFailure(message: 'Lỗi tổng hợp T12')));
+      when(() => repo.getAccountingPeriod('2026-12', cancellation: any(named: 'cancellation')))
+          .thenAnswer((_) async => const Result.failure(ServerFailure(message: 'Lỗi kỳ T12')));
 
       final bloc = AccountantCashbookBloc(repo, initialMonth: _nov);
       bloc.add(const AccountantCashbookStarted(month: _nov));
@@ -324,12 +320,10 @@ void main() {
     });
 
     test('AccountantTuitionBloc clears Nov periodInfo, invoices, debtReport and emits partialFailure on Dec', () async {
-      when(
-        () => repo.getAccountingPeriod('2026-11', cancellation: any(named: 'cancellation')),
-      ).thenAnswer((_) async => const Result.success(_novOpenPeriod));
-      when(
-        () => repo.getFinanceClassrooms(cancellation: any(named: 'cancellation')),
-      ).thenAnswer((_) async => const Result.success([FinanceClassroom(id: 'cls-1', name: 'Mầm 1')]));
+      when(() => repo.getAccountingPeriod('2026-11', cancellation: any(named: 'cancellation')))
+          .thenAnswer((_) async => const Result.success(_novOpenPeriod));
+      when(() => repo.getFinanceClassrooms(cancellation: any(named: 'cancellation')))
+          .thenAnswer((_) async => const Result.success([FinanceClassroom(id: 'cls-1', name: 'Mầm 1')]));
       when(
         () => repo.getInvoices(
           periodKey: '11-2026',
@@ -351,16 +345,13 @@ void main() {
         (_) async =>
             const Result.success(DebtReportData(items: [], totalInvoices: 1, totalDebt: 4000000, overdueDebt: 0)),
       );
-      when(
-        () => repo.getFeeSchedules('11-2026', cancellation: any(named: 'cancellation')),
-      ).thenAnswer((_) async => const Result.success([]));
-      when(
-        () => repo.getRefundRequests(cancellation: any(named: 'cancellation')),
-      ).thenAnswer((_) async => const Result.success([]));
+      when(() => repo.getFeeSchedules('11-2026', cancellation: any(named: 'cancellation')))
+          .thenAnswer((_) async => const Result.success([]));
+      when(() => repo.getRefundRequests(cancellation: any(named: 'cancellation')))
+          .thenAnswer((_) async => const Result.success([]));
 
-      when(
-        () => repo.getAccountingPeriod('2026-12', cancellation: any(named: 'cancellation')),
-      ).thenAnswer((_) async => const Result.failure(ServerFailure(message: 'Lỗi kỳ T12')));
+      when(() => repo.getAccountingPeriod('2026-12', cancellation: any(named: 'cancellation')))
+          .thenAnswer((_) async => const Result.failure(ServerFailure(message: 'Lỗi kỳ T12')));
       when(
         () => repo.getInvoices(
           periodKey: '12-2026',
@@ -377,9 +368,8 @@ void main() {
           cancellation: any(named: 'cancellation'),
         ),
       ).thenAnswer((_) async => const Result.failure(NetworkFailure(message: 'Lỗi công nợ T12')));
-      when(
-        () => repo.getFeeSchedules('12-2026', cancellation: any(named: 'cancellation')),
-      ).thenAnswer((_) async => const Result.failure(NetworkFailure(message: 'Lỗi biểu phí T12')));
+      when(() => repo.getFeeSchedules('12-2026', cancellation: any(named: 'cancellation')))
+          .thenAnswer((_) async => const Result.failure(NetworkFailure(message: 'Lỗi biểu phí T12')));
 
       final bloc = AccountantTuitionBloc(repo, initialMonth: _nov);
       bloc.add(const AccountantTuitionStarted(month: _nov));
@@ -401,40 +391,31 @@ void main() {
     });
 
     test('AccountantExpensesBloc clears Nov month-scoped data and emits partialFailure on Dec', () async {
-      when(
-        () => repo.getAccountingPeriod('2026-11', cancellation: any(named: 'cancellation')),
-      ).thenAnswer((_) async => const Result.success(_novOpenPeriod));
-      when(
-        () => repo.getPayrollByMonth(month: 11, year: 2026, cancellation: any(named: 'cancellation')),
-      ).thenAnswer((_) async => const Result.success(_novPayrollSummary));
-      when(
-        () => repo.getExpenseOrders(cancellation: any(named: 'cancellation')),
-      ).thenAnswer((_) async => const Result.success([]));
-      when(
-        () => repo.getPurchaseExpenses('11-2026', cancellation: any(named: 'cancellation')),
-      ).thenAnswer((_) async => const Result.success(PurchaseExpensePageData(items: [], count: 1, total: 500000)));
+      when(() => repo.getAccountingPeriod('2026-11', cancellation: any(named: 'cancellation')))
+          .thenAnswer((_) async => const Result.success(_novOpenPeriod));
+      when(() => repo.getPayrollByMonth(month: 11, year: 2026, cancellation: any(named: 'cancellation')))
+          .thenAnswer((_) async => const Result.success(_novPayrollSummary));
+      when(() => repo.getExpenseOrders(cancellation: any(named: 'cancellation')))
+          .thenAnswer((_) async => const Result.success([]));
+      when(() => repo.getPurchaseExpenses('11-2026', cancellation: any(named: 'cancellation')))
+          .thenAnswer((_) async => const Result.success(PurchaseExpensePageData(items: [], count: 1, total: 500000)));
       when(
         () => repo.getOperatingExpenseRequests(
           status: 'all',
           cancellation: any(named: 'cancellation'),
         ),
       ).thenAnswer((_) async => const Result.success([]));
-      when(
-        () => repo.getOperatingExpenses('2026-11', cancellation: any(named: 'cancellation')),
-      ).thenAnswer((_) async => const Result.success(OperatingExpensePageData(items: [], count: 1, total: 300000)));
+      when(() => repo.getOperatingExpenses('2026-11', cancellation: any(named: 'cancellation')))
+          .thenAnswer((_) async => const Result.success(OperatingExpensePageData(items: [], count: 1, total: 300000)));
 
-      when(
-        () => repo.getAccountingPeriod('2026-12', cancellation: any(named: 'cancellation')),
-      ).thenAnswer((_) async => const Result.failure(ServerFailure(message: 'Lỗi kỳ T12')));
-      when(
-        () => repo.getPayrollByMonth(month: 12, year: 2026, cancellation: any(named: 'cancellation')),
-      ).thenAnswer((_) async => const Result.failure(NetworkFailure(message: 'Lỗi lương T12')));
-      when(
-        () => repo.getPurchaseExpenses('12-2026', cancellation: any(named: 'cancellation')),
-      ).thenAnswer((_) async => const Result.failure(NetworkFailure(message: 'Lỗi chi mua T12')));
-      when(
-        () => repo.getOperatingExpenses('2026-12', cancellation: any(named: 'cancellation')),
-      ).thenAnswer((_) async => const Result.failure(NetworkFailure(message: 'Lỗi chi VH T12')));
+      when(() => repo.getAccountingPeriod('2026-12', cancellation: any(named: 'cancellation')))
+          .thenAnswer((_) async => const Result.failure(ServerFailure(message: 'Lỗi kỳ T12')));
+      when(() => repo.getPayrollByMonth(month: 12, year: 2026, cancellation: any(named: 'cancellation')))
+          .thenAnswer((_) async => const Result.failure(NetworkFailure(message: 'Lỗi lương T12')));
+      when(() => repo.getPurchaseExpenses('12-2026', cancellation: any(named: 'cancellation')))
+          .thenAnswer((_) async => const Result.failure(NetworkFailure(message: 'Lỗi chi mua T12')));
+      when(() => repo.getOperatingExpenses('2026-12', cancellation: any(named: 'cancellation')))
+          .thenAnswer((_) async => const Result.failure(NetworkFailure(message: 'Lỗi chi VH T12')));
 
       final bloc = AccountantExpensesBloc(repo, initialMonth: _nov);
       bloc.add(const AccountantExpensesStarted(month: _nov));
@@ -555,12 +536,10 @@ void main() {
           entriesToken = inv.namedArguments[#cancellation] as Cancellation?;
           return entriesPage2C.future;
         });
-        when(
-          () => repo.getAccountingSummary('2026-11', cancellation: any(named: 'cancellation')),
-        ).thenAnswer((_) async => const Result.success(_novSummary));
-        when(
-          () => repo.getAccountingPeriod('2026-11', cancellation: any(named: 'cancellation')),
-        ).thenAnswer((_) async => const Result.success(_novOpenPeriod));
+        when(() => repo.getAccountingSummary('2026-11', cancellation: any(named: 'cancellation')))
+            .thenAnswer((_) async => const Result.success(_novSummary));
+        when(() => repo.getAccountingPeriod('2026-11', cancellation: any(named: 'cancellation')))
+            .thenAnswer((_) async => const Result.success(_novOpenPeriod));
         when(() => repo.getPayrollAuditLogs(page: 1, cancellation: any(named: 'cancellation'))).thenAnswer(
           (_) async => const Result.success(PayrollAuditPageData(items: [log1], page: 1, pageSize: 1, total: 2)),
         );
@@ -618,12 +597,10 @@ void main() {
       'AccountantOverviewBloc checks c.isCancelled after wait so late cancelled Success does not overwrite Dec',
       () async {
         final novFinanceC = Completer<Result<FinanceReportSummary>>();
-        when(
-          () => repo.getFinanceReport('11-2026', cancellation: any(named: 'cancellation')),
-        ).thenAnswer((_) => novFinanceC.future);
-        when(
-          () => repo.getAccountingPeriod('2026-11', cancellation: any(named: 'cancellation')),
-        ).thenAnswer((_) async => const Result.success(_novOpenPeriod));
+        when(() => repo.getFinanceReport('11-2026', cancellation: any(named: 'cancellation')))
+            .thenAnswer((_) => novFinanceC.future);
+        when(() => repo.getAccountingPeriod('2026-11', cancellation: any(named: 'cancellation')))
+            .thenAnswer((_) async => const Result.success(_novOpenPeriod));
         when(() => repo.getProcurementOverview('11-2026', cancellation: any(named: 'cancellation'))).thenAnswer(
           (_) async => const Result.success(
             ProcurementOverview(
@@ -644,12 +621,10 @@ void main() {
         ).thenAnswer(
           (_) async => const Result.success(DebtReportData(items: [], totalInvoices: 0, totalDebt: 0, overdueDebt: 0)),
         );
-        when(
-          () => repo.getPayrollByMonth(month: 11, year: 2026, cancellation: any(named: 'cancellation')),
-        ).thenAnswer((_) async => const Result.success(_novPayrollSummary));
-        when(
-          () => repo.getAccountingSummary('2026-11', cancellation: any(named: 'cancellation')),
-        ).thenAnswer((_) async => const Result.success(_novSummary));
+        when(() => repo.getPayrollByMonth(month: 11, year: 2026, cancellation: any(named: 'cancellation')))
+            .thenAnswer((_) async => const Result.success(_novPayrollSummary));
+        when(() => repo.getAccountingSummary('2026-11', cancellation: any(named: 'cancellation')))
+            .thenAnswer((_) async => const Result.success(_novSummary));
 
         const decFin = FinanceReportSummary(
           period: '12-2026',
@@ -661,12 +636,10 @@ void main() {
           partialCount: 0,
           unpaidCount: 0,
         );
-        when(
-          () => repo.getFinanceReport('12-2026', cancellation: any(named: 'cancellation')),
-        ).thenAnswer((_) async => const Result.success(decFin));
-        when(
-          () => repo.getAccountingPeriod('2026-12', cancellation: any(named: 'cancellation')),
-        ).thenAnswer((_) async => const Result.success(_decClosedPeriod));
+        when(() => repo.getFinanceReport('12-2026', cancellation: any(named: 'cancellation')))
+            .thenAnswer((_) async => const Result.success(decFin));
+        when(() => repo.getAccountingPeriod('2026-12', cancellation: any(named: 'cancellation')))
+            .thenAnswer((_) async => const Result.success(_decClosedPeriod));
         when(() => repo.getProcurementOverview('12-2026', cancellation: any(named: 'cancellation'))).thenAnswer(
           (_) async => const Result.success(
             ProcurementOverview(
@@ -687,12 +660,10 @@ void main() {
         ).thenAnswer(
           (_) async => const Result.success(DebtReportData(items: [], totalInvoices: 0, totalDebt: 0, overdueDebt: 0)),
         );
-        when(
-          () => repo.getPayrollByMonth(month: 12, year: 2026, cancellation: any(named: 'cancellation')),
-        ).thenAnswer((_) async => const Result.success(_decPayrollSummary));
-        when(
-          () => repo.getAccountingSummary('2026-12', cancellation: any(named: 'cancellation')),
-        ).thenAnswer((_) async => const Result.success(_novSummary));
+        when(() => repo.getPayrollByMonth(month: 12, year: 2026, cancellation: any(named: 'cancellation')))
+            .thenAnswer((_) async => const Result.success(_decPayrollSummary));
+        when(() => repo.getAccountingSummary('2026-12', cancellation: any(named: 'cancellation')))
+            .thenAnswer((_) async => const Result.success(_novSummary));
 
         final bloc = AccountantOverviewBloc(repo, initialMonth: _nov);
         bloc.add(const AccountantOverviewStarted(month: _nov));
@@ -731,15 +702,12 @@ void main() {
       final novPayrollC = Completer<Result<PayrollMonthSummary>>();
       final novCashC = Completer<Result<CashbookSnapshot>>();
 
-      when(
-        () => repo.getAccountingPeriod('2026-11', cancellation: any(named: 'cancellation')),
-      ).thenAnswer((_) async => const Result.success(_novOpenPeriod));
-      when(
-        () => repo.getAccountingPeriod('2026-12', cancellation: any(named: 'cancellation')),
-      ).thenAnswer((_) async => const Result.success(_decClosedPeriod));
-      when(
-        () => repo.getFinanceClassrooms(cancellation: any(named: 'cancellation')),
-      ).thenAnswer((_) async => const Result.success([]));
+      when(() => repo.getAccountingPeriod('2026-11', cancellation: any(named: 'cancellation')))
+          .thenAnswer((_) async => const Result.success(_novOpenPeriod));
+      when(() => repo.getAccountingPeriod('2026-12', cancellation: any(named: 'cancellation')))
+          .thenAnswer((_) async => const Result.success(_decClosedPeriod));
+      when(() => repo.getFinanceClassrooms(cancellation: any(named: 'cancellation')))
+          .thenAnswer((_) async => const Result.success([]));
       when(
         () => repo.getInvoices(
           periodKey: '11-2026',
@@ -769,34 +737,27 @@ void main() {
       ).thenAnswer(
         (_) async => const Result.success(DebtReportData(items: [], totalInvoices: 0, totalDebt: 0, overdueDebt: 0)),
       );
-      when(
-        () => repo.getFeeSchedules(any(), cancellation: any(named: 'cancellation')),
-      ).thenAnswer((_) async => const Result.success([]));
-      when(
-        () => repo.getRefundRequests(cancellation: any(named: 'cancellation')),
-      ).thenAnswer((_) async => const Result.success([]));
+      when(() => repo.getFeeSchedules(any(), cancellation: any(named: 'cancellation')))
+          .thenAnswer((_) async => const Result.success([]));
+      when(() => repo.getRefundRequests(cancellation: any(named: 'cancellation')))
+          .thenAnswer((_) async => const Result.success([]));
 
-      when(
-        () => repo.getPayrollByMonth(month: 11, year: 2026, cancellation: any(named: 'cancellation')),
-      ).thenAnswer((_) => novPayrollC.future);
-      when(
-        () => repo.getPayrollByMonth(month: 12, year: 2026, cancellation: any(named: 'cancellation')),
-      ).thenAnswer((_) async => const Result.success(_decPayrollSummary));
-      when(
-        () => repo.getExpenseOrders(cancellation: any(named: 'cancellation')),
-      ).thenAnswer((_) async => const Result.success([]));
-      when(
-        () => repo.getPurchaseExpenses(any(), cancellation: any(named: 'cancellation')),
-      ).thenAnswer((_) async => const Result.success(PurchaseExpensePageData(items: [], count: 0, total: 0)));
+      when(() => repo.getPayrollByMonth(month: 11, year: 2026, cancellation: any(named: 'cancellation')))
+          .thenAnswer((_) => novPayrollC.future);
+      when(() => repo.getPayrollByMonth(month: 12, year: 2026, cancellation: any(named: 'cancellation')))
+          .thenAnswer((_) async => const Result.success(_decPayrollSummary));
+      when(() => repo.getExpenseOrders(cancellation: any(named: 'cancellation')))
+          .thenAnswer((_) async => const Result.success([]));
+      when(() => repo.getPurchaseExpenses(any(), cancellation: any(named: 'cancellation')))
+          .thenAnswer((_) async => const Result.success(PurchaseExpensePageData(items: [], count: 0, total: 0)));
       when(
         () => repo.getOperatingExpenseRequests(
           status: any(named: 'status'),
           cancellation: any(named: 'cancellation'),
         ),
       ).thenAnswer((_) async => const Result.success([]));
-      when(
-        () => repo.getOperatingExpenses(any(), cancellation: any(named: 'cancellation')),
-      ).thenAnswer((_) async => const Result.success(OperatingExpensePageData(items: [], count: 0, total: 0)));
+      when(() => repo.getOperatingExpenses(any(), cancellation: any(named: 'cancellation')))
+          .thenAnswer((_) async => const Result.success(OperatingExpensePageData(items: [], count: 0, total: 0)));
 
       when(
         () => repo.getCashbook(
@@ -812,9 +773,8 @@ void main() {
           cancellation: any(named: 'cancellation'),
         ),
       ).thenAnswer((_) async => const Result.success(_decCashbook));
-      when(
-        () => repo.getAccountingSummary(any(), cancellation: any(named: 'cancellation')),
-      ).thenAnswer((_) async => const Result.success(_novSummary));
+      when(() => repo.getAccountingSummary(any(), cancellation: any(named: 'cancellation')))
+          .thenAnswer((_) async => const Result.success(_novSummary));
       when(
         () => repo.getPayrollAuditLogs(cancellation: any(named: 'cancellation')),
       ).thenAnswer((_) async => const Result.success(PayrollAuditPageData(items: [], page: 1, pageSize: 10, total: 0)));

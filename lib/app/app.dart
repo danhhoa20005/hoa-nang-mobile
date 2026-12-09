@@ -470,9 +470,8 @@ class _MaintenanceOverlayBanner extends StatelessWidget {
                 Expanded(
                   child: AppReadableText(
                     failureMessage(l10n, failure),
-                    style: Theme.of(
-                      context,
-                    ).textTheme.bodyMedium?.copyWith(color: scheme.onErrorContainer, fontWeight: FontWeight.w600),
+                    style: Theme.of(context).textTheme.bodyMedium
+                        ?.copyWith(color: scheme.onErrorContainer, fontWeight: FontWeight.w600),
                     preferSingleLine: false,
                   ),
                 ),
@@ -480,10 +479,15 @@ class _MaintenanceOverlayBanner extends StatelessWidget {
                   onPressed: () => context.read<AuthBloc>().add(const AuthSessionRevalidated()),
                   child: Text(l10n.commonRetry),
                 ),
-                IconButton(
-                  tooltip: l10n.commonClose,
-                  icon: Icon(Icons.close, color: scheme.onErrorContainer, size: AppSizes.iconSm),
-                  onPressed: () => context.read<AuthBloc>().add(const AuthMaintenanceDismissed()),
+                Semantics(
+                  button: true,
+                  label: l10n.commonClose,
+                  excludeSemantics: true,
+                  onTap: () => context.read<AuthBloc>().add(const AuthMaintenanceDismissed()),
+                  child: IconButton(
+                    icon: Icon(Icons.close, color: scheme.onErrorContainer, size: AppSizes.iconSm),
+                    onPressed: () => context.read<AuthBloc>().add(const AuthMaintenanceDismissed()),
+                  ),
                 ),
               ],
             ),

@@ -76,9 +76,8 @@ void main() {
     });
 
     test('getMyLeaveRequests trả Failure khi ApiClient ném AppException', () async {
-      when(
-        () => client.get(ApiEndpoints.myStaffLeaveRequests, cancellation: any(named: 'cancellation')),
-      ).thenThrow(const AppException(NotFoundFailure(message: 'Chưa liên kết hồ sơ nhân sự')));
+      when(() => client.get(ApiEndpoints.myStaffLeaveRequests, cancellation: any(named: 'cancellation')))
+          .thenThrow(const AppException(NotFoundFailure(message: 'Chưa liên kết hồ sơ nhân sự')));
 
       final result = await repo.getMyLeaveRequests();
       expect(result.failureOrNull, isA<NotFoundFailure>());

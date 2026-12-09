@@ -82,9 +82,8 @@ void main() {
     saveReport = _MockSaveReport();
     getStudents = _MockGetStudents();
     getAlerts = _MockGetAlerts();
-    when(
-      () => getReports(any(), cancellation: any(named: 'cancellation')),
-    ).thenAnswer((_) async => const Result.success([]));
+    when(() => getReports(any(), cancellation: any(named: 'cancellation')))
+        .thenAnswer((_) async => const Result.success([]));
     when(
       () => getStudents(
         classroomId: any(named: 'classroomId'),
@@ -97,9 +96,8 @@ void main() {
   blocTest<TeacherCareBloc, TeacherCareState>(
     'T03/T16: TeacherCareBloc tải cảnh báo dị ứng cùng sổ lớp',
     build: () {
-      when(
-        () => getAlerts('c1', cancellation: any(named: 'cancellation')),
-      ).thenAnswer((_) async => const Result.success(_alerts));
+      when(() => getAlerts('c1', cancellation: any(named: 'cancellation')))
+          .thenAnswer((_) async => const Result.success(_alerts));
       return TeacherCareBloc(
         getReports: getReports,
         saveReport: saveReport,
@@ -118,9 +116,8 @@ void main() {
   blocTest<TeacherCareBloc, TeacherCareState>(
     'T03/T16: TeacherCareBloc ghi nhận dietaryAlertsFailure khi lỗi mạng (không nuốt lỗi)',
     build: () {
-      when(
-        () => getAlerts('c1', cancellation: any(named: 'cancellation')),
-      ).thenAnswer((_) async => const Result.failure(NetworkFailure()));
+      when(() => getAlerts('c1', cancellation: any(named: 'cancellation')))
+          .thenAnswer((_) async => const Result.failure(NetworkFailure()));
       return TeacherCareBloc(
         getReports: getReports,
         saveReport: saveReport,

@@ -186,9 +186,9 @@ class _LucianDayNightPainter extends CustomPainter {
       final starPaint = Paint()..color = Colors.white.withValues(alpha: starAlpha);
       canvas.save();
       canvas.translate(0, starShiftY);
-      _drawSparkle(canvas, Offset(w * 0.18, h * 0.28), h * 0.12, starPaint);
-      _drawSparkle(canvas, Offset(w * 0.38, h * 0.22), h * 0.09, starPaint);
-      _drawSparkle(canvas, Offset(w * 0.28, h * 0.62), h * 0.10, starPaint);
+      _drawSparkle(canvas: canvas, center: Offset(w * 0.18, h * 0.28), radius: h * 0.12, paint: starPaint);
+      _drawSparkle(canvas: canvas, center: Offset(w * 0.38, h * 0.22), radius: h * 0.09, paint: starPaint);
+      _drawSparkle(canvas: canvas, center: Offset(w * 0.28, h * 0.62), radius: h * 0.10, paint: starPaint);
       canvas.drawCircle(Offset(w * 0.12, h * 0.56), h * 0.032, starPaint);
       canvas.drawCircle(Offset(w * 0.46, h * 0.72), h * 0.028, starPaint);
       canvas.drawCircle(Offset(w * 0.50, h * 0.36), h * 0.03, starPaint);
@@ -246,7 +246,7 @@ class _LucianDayNightPainter extends CustomPainter {
     canvas.restore();
   }
 
-  void _drawSparkle(Canvas canvas, Offset center, double radius, Paint paint) {
+  void _drawSparkle({required Canvas canvas, required Offset center, required double radius, required Paint paint}) {
     final path = Path()
       ..moveTo(center.dx, center.dy - radius)
       ..quadraticBezierTo(center.dx, center.dy, center.dx + radius, center.dy)

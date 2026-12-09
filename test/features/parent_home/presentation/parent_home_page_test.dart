@@ -76,9 +76,8 @@ void main() {
   testWidgets(
     'P01-A, P-02, P-03: tách bạch nhật ký riêng 2x2 vs báo cáo lớp, ưu tiên học phí đến hạn và tinh gọn QuickAccess',
     (tester) async {
-      when(
-        () => childBloc.state,
-      ).thenReturn(const ChildSelectorState(status: LoadStatus.success, children: [_child], selectedId: 'stu-1'));
+      when(() => childBloc.state)
+          .thenReturn(const ChildSelectorState(status: LoadStatus.success, children: [_child], selectedId: 'stu-1'));
       when(() => homeBloc.state).thenReturn(
         ParentHomeState(
           studentId: 'stu-1',
@@ -172,9 +171,8 @@ void main() {
   testWidgets(
     'P01-B, P01-D, P01-E, P01-I: chỉ có báo cáo lớp không giả cá nhân; lỗi từng nguồn & stale refresh hiện rõ',
     (tester) async {
-      when(
-        () => childBloc.state,
-      ).thenReturn(const ChildSelectorState(status: LoadStatus.success, children: [_child], selectedId: 'stu-1'));
+      when(() => childBloc.state)
+          .thenReturn(const ChildSelectorState(status: LoadStatus.success, children: [_child], selectedId: 'stu-1'));
       when(() => homeBloc.state).thenReturn(
         const ParentHomeState(
           studentId: 'stu-1',
@@ -292,9 +290,8 @@ void main() {
   );
 
   testWidgets('P-02: chỉ hiện Đã đón về khi server xác nhận bàn giao và cảnh báo khi nguồn pickup lỗi', (tester) async {
-    when(
-      () => childBloc.state,
-    ).thenReturn(const ChildSelectorState(status: LoadStatus.success, children: [_child], selectedId: 'stu-1'));
+    when(() => childBloc.state)
+        .thenReturn(const ChildSelectorState(status: LoadStatus.success, children: [_child], selectedId: 'stu-1'));
     when(() => homeBloc.state).thenReturn(
       ParentHomeState(
         studentId: 'stu-1',
@@ -400,9 +397,8 @@ void main() {
   });
 
   testWidgets('ChildSelectorBloc failure → hiển thị AppErrorState và thử lại gọi ChildSelectorStarted', (tester) async {
-    when(
-      () => childBloc.state,
-    ).thenReturn(const ChildSelectorState(status: LoadStatus.failure, failure: NetworkFailure()));
+    when(() => childBloc.state)
+        .thenReturn(const ChildSelectorState(status: LoadStatus.failure, failure: NetworkFailure()));
     when(() => homeBloc.state).thenReturn(const ParentHomeState());
 
     await tester.pumpWidget(_wrap(authBloc: authBloc, childBloc: childBloc));

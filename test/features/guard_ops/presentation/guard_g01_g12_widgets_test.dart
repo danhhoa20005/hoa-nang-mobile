@@ -620,9 +620,8 @@ void main() {
         occurredAt: DateTime.utc(2026, 12, 3, 7, i),
       ),
     );
-    when(
-      () => logBloc.state,
-    ).thenReturn(GuardGateLogState(status: LoadStatus.success, dateKey: '2026-12-03', events: events));
+    when(() => logBloc.state)
+        .thenReturn(GuardGateLogState(status: LoadStatus.success, dateKey: '2026-12-03', events: events));
 
     await tester.pumpWidget(
       _wrap(

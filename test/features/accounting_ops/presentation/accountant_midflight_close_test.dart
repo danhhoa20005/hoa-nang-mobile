@@ -104,15 +104,12 @@ void main() {
           final payCompleter = Completer<Result<List<InvoicePaymentRecord>>>();
           final stuCompleter = Completer<Result<List<AccountantInvoice>>>();
 
-          when(
-            () => detailRepo.getInvoiceAdjustments('inv-1', cancellation: any(named: 'cancellation')),
-          ).thenAnswer((_) => adjCompleter.future);
-          when(
-            () => opsRepo.getInvoicePayments('inv-1', cancellation: any(named: 'cancellation')),
-          ).thenAnswer((_) => payCompleter.future);
-          when(
-            () => detailRepo.getStudentTuition('stu-1', cancellation: any(named: 'cancellation')),
-          ).thenAnswer((_) => stuCompleter.future);
+          when(() => detailRepo.getInvoiceAdjustments('inv-1', cancellation: any(named: 'cancellation')))
+              .thenAnswer((_) => adjCompleter.future);
+          when(() => opsRepo.getInvoicePayments('inv-1', cancellation: any(named: 'cancellation')))
+              .thenAnswer((_) => payCompleter.future);
+          when(() => detailRepo.getStudentTuition('stu-1', cancellation: any(named: 'cancellation')))
+              .thenAnswer((_) => stuCompleter.future);
 
           final bloc = AccountantInvoiceDetailBloc(opsRepo, detailRepo);
           bloc.add(const AccountantInvoiceDetailLoaded('inv-1'));
@@ -139,12 +136,10 @@ void main() {
         final slowFirst = Completer<Result<List<AccountantInvoice>>>();
         final fastSecond = Completer<Result<List<AccountantInvoice>>>();
 
-        when(
-          () => detailRepo.getStudentTuition('stu-1', cancellation: any(named: 'cancellation')),
-        ).thenAnswer((_) => slowFirst.future);
-        when(
-          () => detailRepo.getStudentTuition('stu-2', cancellation: any(named: 'cancellation')),
-        ).thenAnswer((_) => fastSecond.future);
+        when(() => detailRepo.getStudentTuition('stu-1', cancellation: any(named: 'cancellation')))
+            .thenAnswer((_) => slowFirst.future);
+        when(() => detailRepo.getStudentTuition('stu-2', cancellation: any(named: 'cancellation')))
+            .thenAnswer((_) => fastSecond.future);
 
         bloc = AccountantInvoiceDetailBloc(opsRepo, detailRepo);
         bloc.add(const AccountantStudentTuitionLoaded('stu-1'));
@@ -197,15 +192,12 @@ void main() {
         final payrollC = Completer<Result<PayrollMonthSummary>>();
         final summaryC = Completer<Result<AccountingSummaryReport>>();
 
-        when(
-          () => opsRepo.getFinanceReport('12-2026', cancellation: any(named: 'cancellation')),
-        ).thenAnswer((_) => financeC.future);
-        when(
-          () => opsRepo.getAccountingPeriod('2026-12', cancellation: any(named: 'cancellation')),
-        ).thenAnswer((_) => periodC.future);
-        when(
-          () => opsRepo.getProcurementOverview('12-2026', cancellation: any(named: 'cancellation')),
-        ).thenAnswer((_) => procC.future);
+        when(() => opsRepo.getFinanceReport('12-2026', cancellation: any(named: 'cancellation')))
+            .thenAnswer((_) => financeC.future);
+        when(() => opsRepo.getAccountingPeriod('2026-12', cancellation: any(named: 'cancellation')))
+            .thenAnswer((_) => periodC.future);
+        when(() => opsRepo.getProcurementOverview('12-2026', cancellation: any(named: 'cancellation')))
+            .thenAnswer((_) => procC.future);
         when(
           () => opsRepo.getDebtReport(
             periodKey: '12-2026',
@@ -213,12 +205,10 @@ void main() {
             cancellation: any(named: 'cancellation'),
           ),
         ).thenAnswer((_) => debtC.future);
-        when(
-          () => opsRepo.getPayrollByMonth(month: 12, year: 2026, cancellation: any(named: 'cancellation')),
-        ).thenAnswer((_) => payrollC.future);
-        when(
-          () => opsRepo.getAccountingSummary('2026-12', cancellation: any(named: 'cancellation')),
-        ).thenAnswer((_) => summaryC.future);
+        when(() => opsRepo.getPayrollByMonth(month: 12, year: 2026, cancellation: any(named: 'cancellation')))
+            .thenAnswer((_) => payrollC.future);
+        when(() => opsRepo.getAccountingSummary('2026-12', cancellation: any(named: 'cancellation')))
+            .thenAnswer((_) => summaryC.future);
 
         final bloc = AccountantOverviewBloc(opsRepo, initialMonth: _month);
         bloc.add(const AccountantOverviewStarted(month: _month));
@@ -254,9 +244,8 @@ void main() {
         final reportsC = Completer<Result<List<SavedPeriodicReport>>>();
         final detailC = Completer<Result<SavedPeriodicReport>>();
 
-        when(
-          () => opsRepo.getRefundRequests(cancellation: any(named: 'cancellation')),
-        ).thenAnswer((_) => refundC.future);
+        when(() => opsRepo.getRefundRequests(cancellation: any(named: 'cancellation')))
+            .thenAnswer((_) => refundC.future);
         when(() => opsRepo.getExpenseOrders(cancellation: any(named: 'cancellation'))).thenAnswer((_) => orderC.future);
         when(
           () => opsRepo.getOperatingExpenseRequests(
@@ -264,9 +253,8 @@ void main() {
             cancellation: any(named: 'cancellation'),
           ),
         ).thenAnswer((_) => opReqC.future);
-        when(
-          () => opsRepo.getPayrollByMonth(month: 12, year: 2026, cancellation: any(named: 'cancellation')),
-        ).thenAnswer((_) => payrollC.future);
+        when(() => opsRepo.getPayrollByMonth(month: 12, year: 2026, cancellation: any(named: 'cancellation')))
+            .thenAnswer((_) => payrollC.future);
         when(
           () => opsRepo.getCashbook(
             fromDateKey: any(named: 'fromDateKey'),
@@ -274,9 +262,8 @@ void main() {
             cancellation: any(named: 'cancellation'),
           ),
         ).thenAnswer((_) => cashC.future);
-        when(
-          () => opsRepo.getAccountingPeriod(any(), cancellation: any(named: 'cancellation')),
-        ).thenAnswer((_) => periodC.future);
+        when(() => opsRepo.getAccountingPeriod(any(), cancellation: any(named: 'cancellation')))
+            .thenAnswer((_) => periodC.future);
         when(
           () => opsRepo.getDebtReport(
             periodKey: any(named: 'periodKey'),
@@ -284,21 +271,18 @@ void main() {
             cancellation: any(named: 'cancellation'),
           ),
         ).thenAnswer((_) => debtC.future);
-        when(
-          () => opsRepo.getAccountingSummary(any(), cancellation: any(named: 'cancellation')),
-        ).thenAnswer((_) => summaryC.future);
-        when(
-          () => opsRepo.getFinanceReport(any(), cancellation: any(named: 'cancellation')),
-        ).thenAnswer((_) => financeC.future);
+        when(() => opsRepo.getAccountingSummary(any(), cancellation: any(named: 'cancellation')))
+            .thenAnswer((_) => summaryC.future);
+        when(() => opsRepo.getFinanceReport(any(), cancellation: any(named: 'cancellation')))
+            .thenAnswer((_) => financeC.future);
         when(
           () => detailRepo.getSavedReports(
             limit: any(named: 'limit'),
             cancellation: any(named: 'cancellation'),
           ),
         ).thenAnswer((_) => reportsC.future);
-        when(
-          () => detailRepo.getSavedReportDetail(any(), cancellation: any(named: 'cancellation')),
-        ).thenAnswer((_) => detailC.future);
+        when(() => detailRepo.getSavedReportDetail(any(), cancellation: any(named: 'cancellation')))
+            .thenAnswer((_) => detailC.future);
 
         final queueBloc = AccountantPendingQueueBloc(opsRepo);
         final reportBloc = AccountantQuickReportBloc(opsRepo, detailRepo);
@@ -365,15 +349,12 @@ void main() {
             cancellation: any(named: 'cancellation'),
           ),
         ).thenAnswer((_) => cashC.future);
-        when(
-          () => opsRepo.getAccountingSummary(any(), cancellation: any(named: 'cancellation')),
-        ).thenAnswer((_) => summaryC.future);
-        when(
-          () => opsRepo.getAccountingPeriod(any(), cancellation: any(named: 'cancellation')),
-        ).thenAnswer((_) => periodC.future);
-        when(
-          () => opsRepo.getPayrollAuditLogs(cancellation: any(named: 'cancellation')),
-        ).thenAnswer((_) => auditC.future);
+        when(() => opsRepo.getAccountingSummary(any(), cancellation: any(named: 'cancellation')))
+            .thenAnswer((_) => summaryC.future);
+        when(() => opsRepo.getAccountingPeriod(any(), cancellation: any(named: 'cancellation')))
+            .thenAnswer((_) => periodC.future);
+        when(() => opsRepo.getPayrollAuditLogs(cancellation: any(named: 'cancellation')))
+            .thenAnswer((_) => auditC.future);
         when(
           () => opsRepo.getPayrollByMonth(
             month: any(named: 'month'),
@@ -382,21 +363,18 @@ void main() {
           ),
         ).thenAnswer((_) => payrollC.future);
         when(() => opsRepo.getExpenseOrders(cancellation: any(named: 'cancellation'))).thenAnswer((_) => orderC.future);
-        when(
-          () => opsRepo.getPurchaseExpenses(any(), cancellation: any(named: 'cancellation')),
-        ).thenAnswer((_) => purchaseC.future);
+        when(() => opsRepo.getPurchaseExpenses(any(), cancellation: any(named: 'cancellation')))
+            .thenAnswer((_) => purchaseC.future);
         when(
           () => opsRepo.getOperatingExpenseRequests(
             status: any(named: 'status'),
             cancellation: any(named: 'cancellation'),
           ),
         ).thenAnswer((_) => opReqC.future);
-        when(
-          () => opsRepo.getOperatingExpenses(any(), cancellation: any(named: 'cancellation')),
-        ).thenAnswer((_) => opExpC.future);
-        when(
-          () => opsRepo.getFinanceClassrooms(cancellation: any(named: 'cancellation')),
-        ).thenAnswer((_) => classC.future);
+        when(() => opsRepo.getOperatingExpenses(any(), cancellation: any(named: 'cancellation')))
+            .thenAnswer((_) => opExpC.future);
+        when(() => opsRepo.getFinanceClassrooms(cancellation: any(named: 'cancellation')))
+            .thenAnswer((_) => classC.future);
         when(
           () => opsRepo.getInvoices(
             periodKey: any(named: 'periodKey'),
@@ -413,12 +391,10 @@ void main() {
             cancellation: any(named: 'cancellation'),
           ),
         ).thenAnswer((_) => debtC.future);
-        when(
-          () => opsRepo.getFeeSchedules(any(), cancellation: any(named: 'cancellation')),
-        ).thenAnswer((_) => schedC.future);
-        when(
-          () => opsRepo.getRefundRequests(cancellation: any(named: 'cancellation')),
-        ).thenAnswer((_) => refundC.future);
+        when(() => opsRepo.getFeeSchedules(any(), cancellation: any(named: 'cancellation')))
+            .thenAnswer((_) => schedC.future);
+        when(() => opsRepo.getRefundRequests(cancellation: any(named: 'cancellation')))
+            .thenAnswer((_) => refundC.future);
 
         final cashBloc = AccountantCashbookBloc(opsRepo, initialMonth: _month);
         final expBloc = AccountantExpensesBloc(opsRepo, initialMonth: _month);

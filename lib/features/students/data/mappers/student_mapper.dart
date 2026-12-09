@@ -1,5 +1,6 @@
 import '../../../../core/errors/app_exception.dart';
 import '../../../../core/errors/failure.dart';
+import '../../../../core/network/allergy_safety_parser.dart';
 import '../../../../core/network/api_response.dart';
 import '../../domain/entities/student.dart';
 
@@ -136,63 +137,37 @@ abstract final class StudentMapper {
   }
 
   /// `allergies` có thể là mảng string cũ hoặc mảng `{allergen, severity, note}`.
-  /// SECURITY (`OPS-03` Child Safety): Không bao giờ âm thầm trả rỗng khi payload `allergies` bị hỏng kiểu.
+  /// SECURITY (`HN9-004` Child Safety): Fail-closed qua [AllergySafetyParser] cho mọi sai lệch kiểu/mức độ.
   static List<StudentAllergyItem> _allergyItems(JsonMap json) {
-    if (!json.containsKey('allergies') || json['allergies'] == null) return const [];
-    final raw = json['allergies'];
-    if (raw is! List<Object?>) {
-      throw const AppException(MalformedResponseFailure(message: 'Invalid allergies field type'));
-    }
-    final items = <StudentAllergyItem>[];
-    for (final entry in raw) {
-      if (entry is String) {
-        final allergen = entry.trim();
-        if (allergen.isNotEmpty) items.add(StudentAllergyItem(allergen: allergen));
-      } else if (entry is Map<String, Object?>) {
-        final allergen = (entry.str('allergen') ?? entry.str('name') ?? '').trim();
-        final note = entry.strOr('note').trim();
-        if (allergen.isEmpty && note.isEmpty) continue;
-        items.add(
-          StudentAllergyItem(
-            allergen: allergen.isEmpty ? note : allergen,
-            severity: normalizeAllergySeverity(entry.str('severity')),
-            note: allergen.isEmpty ? '' : note,
-          ),
-        );
-      } else {
-        throw const AppException(MalformedResponseFailure(message: 'Corrupted allergy entry in allergies list'));
-      }
-    }
-    return List<StudentAllergyItem>.unmodifiable(items);
+    final entries = AllergySafetyParser.parseStrictAllergyEntries(json['allergies'], fieldName: 'allergies');
+    return List<StudentAllergyItem>.unmodifiable([
+      for (final entry in entries)
+        StudentAllergyItem(allergen: entry.allergen, severity: entry.severity, note: entry.note),
+    ]);
   }
 
-  /// `disease` có thể là object `{name, description, medication, note}`, chuỗi cũ hoặc danh sách cũ.
+  /// `disease` có thể là object `{name, description, medication, note}`, chuỗi cũ hoặc danh sách chuỗi cũ.
   static StudentDiseaseInfo? _diseaseInfo(JsonMap json) {
-    final raw = json['disease'];
-    if (raw is Map<String, Object?>) {
-      final info = StudentDiseaseInfo(
-        name: raw.strOr('name').trim(),
-        description: raw.strOr('description').trim(),
-        medication: raw.strOr('medication').trim(),
-        note: raw.strOr('note').trim(),
-      );
-      return info.isEmpty ? null : info;
+    if (json.containsKey('medicalNotes')) {
+      AllergySafetyParser.strictOptionalString(json, 'medicalNotes', context: 'student detail');
     }
-    if (raw is String && raw.trim().isNotEmpty) {
-      return StudentDiseaseInfo(name: raw.trim());
-    }
-    if (raw is List<Object?>) {
-      final list = raw.whereType<String>().map((s) => s.trim()).where((s) => s.isNotEmpty).toList(growable: false);
+    if (json['disease'] is List) {
+      final list = AllergySafetyParser.parseStrictAllergenStrings(json, 'disease');
       return list.isEmpty ? null : StudentDiseaseInfo(name: list.join(', '));
     }
-    return null;
+    final parsed = AllergySafetyParser.parseStrictDiseaseEntry(json['disease'], fieldName: 'disease');
+    if (parsed == null) return null;
+    return StudentDiseaseInfo(
+      name: parsed.name,
+      description: parsed.description,
+      medication: parsed.medication,
+      note: parsed.note,
+    );
   }
 
   static List<String> _conditions(JsonMap json, StudentDiseaseInfo? diseaseInfo) {
-    final raw = json['disease'];
-    if (raw is List<Object?>) {
-      final list = raw.whereType<String>().map((s) => s.trim()).where((s) => s.isNotEmpty).toList(growable: false);
-      if (list.isNotEmpty) return List<String>.unmodifiable(list);
+    if (json['disease'] is List) {
+      return AllergySafetyParser.parseStrictAllergenStrings(json, 'disease');
     }
     return diseaseInfo?.parts ?? const [];
   }

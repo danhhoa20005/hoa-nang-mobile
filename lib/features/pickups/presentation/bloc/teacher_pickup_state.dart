@@ -43,7 +43,7 @@ final class TeacherPickupState extends Equatable {
   /// `true` khi 409 không phải ngoại lệ vắng (vd: đã bàn giao trên thiết bị khác) và roster tự tải lại.
   final bool conflictReloaded;
 
-  /// Khóa ngày hiệu lực `yyyy-MM-dd` đang xem.
+  /// Khóa ngày hiệu lực `yyyy-MM-dd` đang xem (giữ nguyên nhãn ngày của `classRoster` khi đã bước qua nửa đêm).
   String effectiveDateKey([String? fallbackToday]) {
     if (selectedDate.isNotEmpty) return selectedDate;
     final rosterDate = classRoster?.pickupDate ?? '';
@@ -51,10 +51,29 @@ final class TeacherPickupState extends Equatable {
     return fallbackToday ?? SchoolTime.todayKey();
   }
 
-  /// `true` khi giáo viên chủ động chọn ngày khác hôm nay (chỉ xem lịch sử, khóa bàn giao/hoàn tác).
+  /// `true` khi `classRoster` đang giữ dữ liệu của ngày cũ so với ngày hiện tại của trường (`UTC+7`, `HN9-005`).
+  bool isStaleRosterDate([String? todayKey]) {
+    final today = todayKey ?? SchoolTime.todayKey();
+    return classRoster != null && classRoster!.pickupDate.isNotEmpty && classRoster!.pickupDate != today;
+  }
+
+  /// `true` khi giáo viên chọn ngày khác hôm nay HOẶC dữ liệu mặc định "hôm nay" đã bước qua nửa đêm chưa tải lại.
   bool isReadOnlyDate([String? todayKey]) {
     final today = todayKey ?? SchoolTime.todayKey();
-    return selectedDate.isNotEmpty && selectedDate != today;
+    return (selectedDate.isNotEmpty && selectedDate != today) || isStaleRosterDate(today);
+  }
+
+  /// Điều kiện bất biến cho phép thao tác bàn giao, hoàn tác và xác thực mã đón (`HN9-002`, `HN9-005`).
+  bool canMutate([String? todayKey]) {
+    final today = todayKey ?? SchoolTime.todayKey();
+    return classroomId != null &&
+        classroomId!.isNotEmpty &&
+        classRoster != null &&
+        status.hasContent &&
+        status != LoadStatus.loading &&
+        actionStatus != SubmitStatus.submitting &&
+        !needsVerificationReload &&
+        !isReadOnlyDate(today);
   }
 
   List<PickupRosterItem> get roster => classRoster?.roster ?? const [];

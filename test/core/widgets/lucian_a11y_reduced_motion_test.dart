@@ -127,7 +127,7 @@ void main() {
 
   group('Lucian A11y & Reduced Motion (LUC-01..LUC-07)', () {
     testWidgets(
-      'LUC-01: LucianRollingBanner hỗ trợ Tạm dừng/Tiếp tục, nút 48dp, tag 11sp và tắt timer khi Reduced Motion',
+      'LUC-01: LucianRollingBanner hỗ trợ Tạm dừng/Tiếp tục, nút 48dp, tag >=12sp và tắt timer khi Reduced Motion',
       (tester) async {
         const msgs = [
           LucianBannerMessage(title: 'Tin số 1', subtitle: 'Mô tả 1', tag: 'MỚI'),
@@ -137,9 +137,9 @@ void main() {
         await tester.pumpWidget(_wrap(const LucianRollingBanner(messages: msgs, autoRotate: true)));
         await tester.pump();
 
-        // Tag đạt chuẩn cỡ chữ tối thiểu 11sp.
+        // Tag đạt chuẩn cỡ chữ tối thiểu >= 12sp (HN9-011 / FR-011).
         final tagText = tester.widget<Text>(find.text('MỚI'));
-        expect(tagText.style?.fontSize, 11);
+        expect(tagText.style?.fontSize, 12);
 
         // Cả 3 nút biểu tượng (Tạm dừng, Tiếp theo, Đóng) đều đạt vùng chạm >= 48×48dp.
         for (final tip in const ['Tạm dừng tin chạy', 'Tin tiếp theo', 'Đóng dải tin']) {
@@ -500,9 +500,8 @@ void main() {
       // 1. ChangePasswordBloc
       final changeUc = _MockChangePasswordUseCase();
       final changeCompleter = Completer<Result<void>>();
-      when(
-        () => changeUc(currentPassword: 'oldPass123', newPassword: 'newPass123'),
-      ).thenAnswer((_) => changeCompleter.future);
+      when(() => changeUc(currentPassword: 'oldPass123', newPassword: 'newPass123'))
+          .thenAnswer((_) => changeCompleter.future);
       final changeBloc = ChangePasswordBloc(changeUc);
       changeBloc.add(
         const ChangePasswordSubmitted(
@@ -559,9 +558,8 @@ void main() {
       // 4. AnnouncementFormBloc
       final annUc = _MockCreateAnnouncement();
       final annCompleter = Completer<Result<Announcement>>();
-      when(
-        () => annUc(classroomId: 'c1', title: 'Họp phụ huynh', content: 'Thứ Bảy 08:00 tại lớp Mầm 1'),
-      ).thenAnswer((_) => annCompleter.future);
+      when(() => annUc(classroomId: 'c1', title: 'Họp phụ huynh', content: 'Thứ Bảy 08:00 tại lớp Mầm 1'))
+          .thenAnswer((_) => annCompleter.future);
       final annBloc = AnnouncementFormBloc(annUc);
       annBloc.add(
         const AnnouncementSubmitted(classroomId: 'c1', title: 'Họp phụ huynh', content: 'Thứ Bảy 08:00 tại lớp Mầm 1'),

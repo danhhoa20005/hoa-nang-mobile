@@ -519,9 +519,8 @@ void main() {
       bloodType: 'A',
       notes: 'Ngoan',
     );
-    when(
-      () => detailBloc.state,
-    ).thenReturn(StudentDetailState(studentId: 's1', status: LoadStatus.success, detail: detail));
+    when(() => detailBloc.state)
+        .thenReturn(StudentDetailState(studentId: 's1', status: LoadStatus.success, detail: detail));
     when(() => formBloc.state).thenReturn(
       TeacherStudentFormState(
         mode: TeacherStudentFormMode.edit,

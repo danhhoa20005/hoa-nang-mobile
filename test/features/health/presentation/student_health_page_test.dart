@@ -88,9 +88,8 @@ void main() {
   ) async {
     final childBloc = _MockChildSelectorBloc();
     final healthBloc = _MockStudentHealthBloc();
-    when(
-      () => childBloc.state,
-    ).thenReturn(const ChildSelectorState(status: LoadStatus.success, children: [summary], selectedId: 's1'));
+    when(() => childBloc.state)
+        .thenReturn(const ChildSelectorState(status: LoadStatus.success, children: [summary], selectedId: 's1'));
     when(() => healthBloc.state).thenReturn(
       StudentHealthState(
         status: LoadStatus.success,
@@ -122,12 +121,10 @@ void main() {
   testWidgets('P2-24: StudentHealthView định dạng số mũi tiêm theo locale tiếng Anh (Dose 2)', (tester) async {
     final childBloc = _MockChildSelectorBloc();
     final healthBloc = _MockStudentHealthBloc();
-    when(
-      () => childBloc.state,
-    ).thenReturn(const ChildSelectorState(status: LoadStatus.success, children: [summary], selectedId: 's1'));
-    when(
-      () => healthBloc.state,
-    ).thenReturn(StudentHealthState(status: LoadStatus.success, studentId: 's1', detail: detail));
+    when(() => childBloc.state)
+        .thenReturn(const ChildSelectorState(status: LoadStatus.success, children: [summary], selectedId: 's1'));
+    when(() => healthBloc.state)
+        .thenReturn(StudentHealthState(status: LoadStatus.success, studentId: 's1', detail: detail));
 
     await tester.pumpWidget(
       wrap(const StudentHealthView(), childBloc: childBloc, healthBloc: healthBloc, locale: const Locale('en')),
@@ -154,12 +151,10 @@ void main() {
       address: '123 Đường Mẫu',
       authorizedPickers: detail.authorizedPickers,
     );
-    when(
-      () => childBloc.state,
-    ).thenReturn(const ChildSelectorState(status: LoadStatus.success, children: [otherSummary], selectedId: 's2'));
-    when(
-      () => healthBloc.state,
-    ).thenReturn(StudentHealthState(status: LoadStatus.success, studentId: 's2', detail: otherDetail));
+    when(() => childBloc.state)
+        .thenReturn(const ChildSelectorState(status: LoadStatus.success, children: [otherSummary], selectedId: 's2'));
+    when(() => healthBloc.state)
+        .thenReturn(StudentHealthState(status: LoadStatus.success, studentId: 's2', detail: otherDetail));
 
     await tester.pumpWidget(wrap(const StudentProfileView(), childBloc: childBloc, healthBloc: healthBloc));
     await tester.pumpAndSettle();
@@ -176,9 +171,8 @@ void main() {
     final childBloc = _MockChildSelectorBloc();
     final healthBloc = _MockStudentHealthBloc();
     final controller = StreamController<StudentHealthState>.broadcast();
-    when(
-      () => childBloc.state,
-    ).thenReturn(const ChildSelectorState(status: LoadStatus.success, children: [summary], selectedId: 's1'));
+    when(() => childBloc.state)
+        .thenReturn(const ChildSelectorState(status: LoadStatus.success, children: [summary], selectedId: 's1'));
     whenListen(
       healthBloc,
       controller.stream,
@@ -209,8 +203,7 @@ void main() {
         gender: 'male',
         status: 'enrolled',
         admissionDate: DateTime(2025, 9, 5),
-        avatarUrl:
-            'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==',
+        avatarUrl: 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==',
       );
       final richDetail = StudentDetail(
         summary: richSummary,
@@ -236,8 +229,7 @@ void main() {
             fullName: 'Ông Nội Bé An',
             phone: '0912345678',
             relationship: 'Ông nội',
-            photoUrl:
-                'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==',
+            photoUrl: 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==',
           ),
         ],
         emergencyContactName: 'Bố Minh',
@@ -254,9 +246,8 @@ void main() {
         ),
       ];
 
-      when(
-        () => childBloc.state,
-      ).thenReturn(ChildSelectorState(status: LoadStatus.success, children: [richSummary], selectedId: 's10'));
+      when(() => childBloc.state)
+          .thenReturn(ChildSelectorState(status: LoadStatus.success, children: [richSummary], selectedId: 's10'));
       when(() => healthBloc.state).thenReturn(
         StudentHealthState(
           status: LoadStatus.success,
@@ -353,9 +344,8 @@ void main() {
         ],
       );
 
-      when(
-        () => childBloc.state,
-      ).thenReturn(const ChildSelectorState(status: LoadStatus.success, children: [summary], selectedId: 's1'));
+      when(() => childBloc.state)
+          .thenReturn(const ChildSelectorState(status: LoadStatus.success, children: [summary], selectedId: 's1'));
       when(() => authBloc.state).thenReturn(
         const AuthState(
           status: AuthStatus.authenticated,

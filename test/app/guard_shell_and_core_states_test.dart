@@ -307,9 +307,8 @@ void main() {
 
         final (nurseCreated, nurseBloc) = await pumpDisabledGuardModule('nurse');
         expect(nurseCreated, isTrue);
-        verify(
-          () => nurseBloc.add(const GuardDashboardLoaded(supportStaffOnly: true, guardModuleEnabled: false)),
-        ).called(1);
+        verify(() => nurseBloc.add(const GuardDashboardLoaded(supportStaffOnly: true, guardModuleEnabled: false)))
+            .called(1);
         expect(find.byType(ModuleUnavailableView, skipOffstage: false), findsNothing);
         expect(find.text('Không gian nhân viên hỗ trợ'), findsOneWidget);
       },

@@ -120,9 +120,8 @@ void main() {
     ) async {
       final childBloc = _MockChildBloc();
       final pickupBloc = _MockParentPickupBloc();
-      when(
-        () => childBloc.state,
-      ).thenReturn(const ChildSelectorState(status: LoadStatus.success, children: [_child], selectedId: 's1'));
+      when(() => childBloc.state)
+          .thenReturn(const ChildSelectorState(status: LoadStatus.success, children: [_child], selectedId: 's1'));
       when(() => pickupBloc.state).thenReturn(
         const ParentPickupState(
           studentId: 's1',
@@ -180,9 +179,8 @@ void main() {
     testWidgets('CreatePickupView hiển thị thẻ hướng dẫn đăng ký người đón mới và dịch relationship', (tester) async {
       final childBloc = _MockChildBloc();
       final createBloc = _MockCreatePickupBloc();
-      when(
-        () => childBloc.state,
-      ).thenReturn(const ChildSelectorState(status: LoadStatus.success, children: [_child], selectedId: 's1'));
+      when(() => childBloc.state)
+          .thenReturn(const ChildSelectorState(status: LoadStatus.success, children: [_child], selectedId: 's1'));
       when(() => createBloc.state).thenReturn(
         const CreatePickupState(studentId: 's1', loadStatus: LoadStatus.empty, pickers: [], pickupDate: '2026-12-05'),
       );
@@ -211,9 +209,8 @@ void main() {
     testWidgets('TeacherPickupView ở ngày quá khứ hiện banner chỉ đọc và ẩn nút bàn giao/hoàn tác', (tester) async {
       final classBloc = _MockClassBloc();
       final pickupBloc = _MockTeacherPickupBloc();
-      when(
-        () => classBloc.state,
-      ).thenReturn(const ClassSelectorState(status: LoadStatus.success, classrooms: [_classroom], selectedId: 'c1'));
+      when(() => classBloc.state)
+          .thenReturn(const ClassSelectorState(status: LoadStatus.success, classrooms: [_classroom], selectedId: 'c1'));
       when(() => pickupBloc.state).thenReturn(
         const TeacherPickupState(
           classroomId: 'c1',
@@ -467,9 +464,8 @@ void main() {
         expect(otpNotif.metadata['otpChallengeId'], 'ch-99');
 
         final notifBloc = _MockNotificationsBloc();
-        when(
-          () => notifBloc.state,
-        ).thenReturn(NotificationsState(status: LoadStatus.success, items: [otpNotif], unreadCount: 0));
+        when(() => notifBloc.state)
+            .thenReturn(NotificationsState(status: LoadStatus.success, items: [otpNotif], unreadCount: 0));
 
         await tester.pumpWidget(
           MultiBlocProvider(

@@ -99,9 +99,8 @@ class _TimekeepingViewState extends State<TimekeepingView> {
               setState(() => _tab = 1);
             } else if (state.submitStatus == SubmitStatus.failure && state.submitFailure != null) {
               if (state.submitFailure is TimeoutFailure || state.submitFailure is NetworkFailure) return;
-              ScaffoldMessenger.of(
-                context,
-              ).showSnackBar(SnackBar(content: Text(failureMessage(l10n, state.submitFailure!))));
+              ScaffoldMessenger.of(context)
+                  .showSnackBar(SnackBar(content: Text(failureMessage(l10n, state.submitFailure!))));
             }
           },
         ),

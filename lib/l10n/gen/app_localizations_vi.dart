@@ -1,5 +1,6 @@
 // ignore: unused_import
 import 'package:intl/intl.dart' as intl;
+
 import 'app_localizations.dart';
 
 // ignore_for_file: type=lint
@@ -2445,6 +2446,55 @@ class AppLocalizationsVi extends AppLocalizations {
   }
 
   @override
+  String get chatReportSafetyAction => 'Báo cáo vi phạm / Hướng dẫn an toàn';
+
+  @override
+  String get chatSafetyCopyReportTemplate => 'Sao chép mẫu báo cáo (đã che PII)';
+
+  @override
+  String get chatSafetyReportTemplateCopied => 'Đã sao chép mẫu báo cáo an toàn (không chứa dữ liệu cá nhân).';
+
+  @override
+  String get chatSafetyOpenSupportLink => 'Mở kênh hỗ trợ nhà trường';
+
+  @override
+  String get chatReportReasonLabel => 'Lý do báo cáo tới Ban Giám hiệu';
+
+  @override
+  String get chatReportReasonInappropriate => 'Nội dung chưa phù hợp môi trường sư phạm';
+
+  @override
+  String get chatReportReasonHarassment => 'Quấy rối hoặc ngôn từ thiếu tôn trọng';
+
+  @override
+  String get chatReportReasonSpam => 'Tin nhắn rác / lặp lại bất thường';
+
+  @override
+  String get chatReportReasonChildSafety => 'Lo ngại liên quan an toàn trẻ em';
+
+  @override
+  String get chatReportReasonPrivacy => 'Chia sẻ thông tin cá nhân không phù hợp';
+
+  @override
+  String get chatReportSubmitBtn => 'Gửi báo cáo chính thức tới Ban Giám hiệu';
+
+  @override
+  String get chatReportSubmittedToast => 'Đã gửi báo cáo tin nhắn tới Ban Giám hiệu nhà trường.';
+
+  @override
+  String get chatBlockUserBtn => 'Chặn tin nhắn 1:1 với người này';
+
+  @override
+  String get chatUnblockUserBtn => 'Bỏ chặn tin nhắn 1:1';
+
+  @override
+  String get chatBlockedThreadBanner =>
+      'Hội thoại 1:1 đang tạm khóa gửi tin nhắn do thiết lập chặn an toàn. Các thông báo đón trả trẻ, điểm danh và thông báo trường vẫn hoạt động bình thường.';
+
+  @override
+  String get chatBlockUpdatedToast => 'Đã cập nhật trạng thái chặn hội thoại 1:1.';
+
+  @override
   String get classroomsSwitchClass => 'Chọn lớp';
 
   @override
@@ -2683,6 +2733,19 @@ class AppLocalizationsVi extends AppLocalizations {
   String rdClsVaxDeleteBody(String vaccineName, String studentName) {
     return 'Xóa mũi tiêm $vaccineName của bé $studentName?';
   }
+
+  @override
+  String get clsReconcileCandidatesTitle => 'Phát hiện hồ sơ cùng họ tên và ngày sinh trong lớp';
+
+  @override
+  String get clsReconcileCandidatesBody =>
+      'Hệ thống tìm thấy hồ sơ trùng họ tên/ngày sinh trên danh sách lớp. Vì hai bé sinh đôi hoặc trùng tên có thể cùng ngày sinh, vui lòng kiểm tra mã học sinh bên dưới trước khi quyết định để tránh tạo trùng hồ sơ:';
+
+  @override
+  String get clsReconcileConfirmExistingBtn => 'Hồ sơ đã tạo rồi — đóng biểu mẫu';
+
+  @override
+  String get clsReconcileConfirmDistinctBtn => 'Đây là bé khác — mở khóa để gửi lại';
 
   @override
   String get appName => 'Kindexa';
@@ -13709,7 +13772,7 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get settingsPrivacyDeletionBody =>
-      'Tài khoản người lớn (phụ huynh, giáo viên, nhân sự) do nhà trường cấp có thể yêu cầu khóa hoặc xóa qua văn phòng nhà trường hoặc đường dẫn xóa tài khoản chính thức. Hồ sơ học sinh, điểm danh và sức khỏe do nhà trường quản lý theo quy định lưu trữ giáo dục và không tự động bị xóa khi khóa tài khoản phụ huynh.';
+      'Tài khoản người lớn (phụ huynh, giáo viên, nhân sự) do nhà trường cấp: (1) Tạm khóa tài khoản đình chỉ ngay quyền đăng nhập trên mọi thiết bị nhưng giữ nguyên dữ liệu; (2) Yêu cầu xóa tài khoản sẽ xóa thông tin tài khoản cá nhân theo quy trình xác minh của nhà trường. Hồ sơ học sinh, điểm danh và sức khỏe của trẻ được nhà trường lưu giữ theo thời hạn pháp luật giáo dục quy định và không tự động bị xóa khi khóa hoặc xóa tài khoản phụ huynh.';
 
   @override
   String get settingsOfficialLinksTitle => 'Liên kết chính thức của nhà trường';
@@ -14556,6 +14619,33 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get shellBackAgainToExit => 'Vuốt hoặc bấm Quay lại lần nữa để thoát ứng dụng';
+
+  @override
+  String get settingsOpenExternalLink => 'Mở trang web';
+
+  @override
+  String get settingsExternalLinkOpenFailed => 'Không mở được trình duyệt ngoài. Đã hỗ trợ sao chép địa chỉ liên kết.';
+
+  @override
+  String get settingsDataRightsRowTitle => 'Quyền dữ liệu, tạm khóa & xóa tài khoản';
+
+  @override
+  String get settingsDataRightsRowSubtitle =>
+      'Phân biệt tạm khóa, xóa dữ liệu cá nhân và thời hạn lưu trữ hồ sơ trường';
+
+  @override
+  String get settingsPrivacyLockOutcomeTitle => '1. Tạm khóa / thu hồi quyền đăng nhập';
+
+  @override
+  String get settingsPrivacyLockOutcomeBody =>
+      'Đình chỉ ngay lập tức phiên đăng nhập hiện tại trên mọi thiết bị (khi mất máy hoặc tạm ngừng công tác/theo học), có thể khôi phục khi văn phòng nhà trường xác minh.';
+
+  @override
+  String get settingsPrivacyEraseOutcomeTitle => '2. Xóa tài khoản cá nhân & lưu giữ hồ sơ học vụ';
+
+  @override
+  String get settingsPrivacyEraseOutcomeBody =>
+      'Xóa thông tin tài khoản người dùng sau khi đối chiếu danh tính. Các hồ sơ bắt buộc theo quy định giáo dục và kế toán (học bạ, điểm danh, bàn giao trẻ, chứng từ học phí) được lưu trữ theo thời hạn luật định của nhà trường.';
 
   @override
   String get payrollTitle => 'Phiếu lương của tôi';

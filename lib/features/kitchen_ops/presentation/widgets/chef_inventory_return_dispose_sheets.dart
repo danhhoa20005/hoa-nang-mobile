@@ -122,7 +122,7 @@ class _ReturnLotBodyState extends State<_ReturnLotBody> {
                         KitchenIngredient.unitLabel(tx.unit),
                       ),
                       preferSingleLine: true,
-                      minSingleLineScale: 0.76,
+                      minSingleLineScale: 0.88,
                     ),
                   ),
               ],

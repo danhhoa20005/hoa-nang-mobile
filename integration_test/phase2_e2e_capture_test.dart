@@ -73,6 +73,18 @@ void main() {
       'runPerfBench': _runPerfBench,
     };
 
+    final firstFrameWatch = Stopwatch()..start();
+    var firstFrameRecorded = false;
+    SchedulerBinding.instance.addPostFrameCallback((_) {
+      if (!firstFrameRecorded) {
+        firstFrameRecorded = true;
+        firstFrameWatch.stop();
+        report['firstFrameRasterizedMs'] = double.parse(
+          (firstFrameWatch.elapsedMicroseconds / 1000.0).toStringAsFixed(2),
+        );
+      }
+    });
+
     var convertedSurface = false;
     Future<void> snap(String suffix) async {
       if (_capturePrefix.isEmpty) return;
@@ -316,7 +328,7 @@ void main() {
         }
 
         SchedulerBinding.instance.addTimingsCallback(onTimings);
-        for (final tab in const ['Lớp học', 'Chăm sóc', 'Tin nhắn', 'Cá nhân', 'Hôm nay']) {
+        for (final tab in const ['Lớp học', 'Chăm sóc', 'Tin nhắn', 'Menu', 'Hôm nay']) {
           if (find.text(tab).evaluate().isNotEmpty) {
             await tester.tap(find.text(tab).last);
             await settleSafe(maxPumps: 25);
@@ -372,23 +384,40 @@ Map<String, Object?> _summarizeTimings(int run, List<int> uiUs, List<int> raster
     return double.parse((sorted[idx] / 1000.0).toStringAsFixed(2));
   }
 
-  const budgetUs = 16667; // 60 Hz = 16.67 ms
+  const budget60HzUs = 16667; // 60 Hz = 16.67 ms
+  const budget120HzUs = 8333; // 120 Hz = 8.33 ms
   final total = uiUs.length;
-  final uiJank = uiUs.where((v) => v > budgetUs).length;
-  final rasterJank = rasterUs.where((v) => v > budgetUs).length;
-  final combinedJank = [
+  final uiJank60 = uiUs.where((v) => v > budget60HzUs).length;
+  final rasterJank60 = rasterUs.where((v) => v > budget60HzUs).length;
+  final combinedJank60 = [
     for (var i = 0; i < total; i++)
-      if (uiUs[i] > budgetUs || (i < rasterUs.length && rasterUs[i] > budgetUs)) 1,
+      if (uiUs[i] > budget60HzUs || (i < rasterUs.length && rasterUs[i] > budget60HzUs)) 1,
   ].length;
+  final uiJank120 = uiUs.where((v) => v > budget120HzUs).length;
+  final rasterJank120 = rasterUs.where((v) => v > budget120HzUs).length;
+  final combinedJank120 = [
+    for (var i = 0; i < total; i++)
+      if (uiUs[i] > budget120HzUs || (i < rasterUs.length && rasterUs[i] > budget120HzUs)) 1,
+  ].length;
+  final jankPct60 = total == 0 ? 0.0 : double.parse((combinedJank60 * 100.0 / total).toStringAsFixed(2));
+  final jankPct120 = total == 0 ? 0.0 : double.parse((combinedJank120 * 100.0 / total).toStringAsFixed(2));
   return {
     'trace': run,
     'frameCount': total,
+    'budget60HzMs': 16.67,
+    'budget120HzMs': 8.33,
     'uiP50Ms': percentile(uiUs, 0.50),
     'uiP95Ms': percentile(uiUs, 0.95),
     'rasterP50Ms': percentile(rasterUs, 0.50),
     'rasterP95Ms': percentile(rasterUs, 0.95),
-    'uiJankFrames': uiJank,
-    'rasterJankFrames': rasterJank,
-    'jankPercent': total == 0 ? 0.0 : double.parse((combinedJank * 100.0 / total).toStringAsFixed(2)),
+    'uiJankFrames': uiJank60,
+    'rasterJankFrames': rasterJank60,
+    'jankPercent': jankPct60,
+    'uiJankFrames60Hz': uiJank60,
+    'rasterJankFrames60Hz': rasterJank60,
+    'jankPercent60Hz': jankPct60,
+    'uiJankFrames120Hz': uiJank120,
+    'rasterJankFrames120Hz': rasterJank120,
+    'jankPercent120Hz': jankPct120,
   };
 }

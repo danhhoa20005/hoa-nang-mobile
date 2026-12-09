@@ -70,9 +70,8 @@ void main() {
   blocTest<StudentDetailBloc, StudentDetailState>(
     'tải song song hồ sơ và điểm danh 30 ngày gần nhất (2026-11-01 → 2026-11-30)',
     setUp: () {
-      when(
-        () => studentRepo.getStudentDetail('s1', cancellation: any(named: 'cancellation')),
-      ).thenAnswer((_) async => const Result.success(_detail));
+      when(() => studentRepo.getStudentDetail('s1', cancellation: any(named: 'cancellation')))
+          .thenAnswer((_) async => const Result.success(_detail));
       when(
         () => attRepo.getStudentAttendance(
           's1',
@@ -96,9 +95,8 @@ void main() {
     'tải song song kèm lịch sử chuyển lớp, hỗ trợ thử lại chuyển lớp và cập nhật cân đo/tiêm chủng',
     setUp: () {
       var transferCalls = 0;
-      when(
-        () => studentRepo.getStudentDetail('s1', cancellation: any(named: 'cancellation')),
-      ).thenAnswer((_) async => const Result.success(_detail));
+      when(() => studentRepo.getStudentDetail('s1', cancellation: any(named: 'cancellation')))
+          .thenAnswer((_) async => const Result.success(_detail));
       when(
         () => attRepo.getStudentAttendance(
           's1',
@@ -107,12 +105,11 @@ void main() {
           cancellation: any(named: 'cancellation'),
         ),
       ).thenAnswer((_) async => const Result.success([_att]));
-      when(() => studentRepo.getStudentTransferHistory('s1', cancellation: any(named: 'cancellation'))).thenAnswer((
-        _,
-      ) async {
-        transferCalls++;
-        return transferCalls == 1 ? const Result.failure(NetworkFailure()) : Result.success([_transfer]);
-      });
+      when(() => studentRepo.getStudentTransferHistory('s1', cancellation: any(named: 'cancellation')))
+          .thenAnswer((_) async {
+            transferCalls++;
+            return transferCalls == 1 ? const Result.failure(NetworkFailure()) : Result.success([_transfer]);
+          });
       when(() => studentRepo.upsertGrowthRecord('s1', any())).thenAnswer(
         (_) async => Result.success(
           StudentDetail(
@@ -160,9 +157,8 @@ void main() {
   blocTest<StudentDetailBloc, StudentDetailState>(
     'lỗi 403/404 hồ sơ học sinh trả LoadStatus.failure đúng loại',
     setUp: () {
-      when(
-        () => studentRepo.getStudentDetail('s_other', cancellation: any(named: 'cancellation')),
-      ).thenAnswer((_) async => const Result.failure(NotFoundFailure(message: 'Không tìm thấy học sinh')));
+      when(() => studentRepo.getStudentDetail('s_other', cancellation: any(named: 'cancellation')))
+          .thenAnswer((_) async => const Result.failure(NotFoundFailure(message: 'Không tìm thấy học sinh')));
       when(
         () => attRepo.getStudentAttendance(
           's_other',
@@ -184,9 +180,8 @@ void main() {
     'lỗi điểm danh độc lập không làm mất hồ sơ, thử lại riêng phần điểm danh thành công',
     setUp: () {
       var attCalls = 0;
-      when(
-        () => studentRepo.getStudentDetail('s1', cancellation: any(named: 'cancellation')),
-      ).thenAnswer((_) async => const Result.success(_detail));
+      when(() => studentRepo.getStudentDetail('s1', cancellation: any(named: 'cancellation')))
+          .thenAnswer((_) async => const Result.success(_detail));
       when(
         () => attRepo.getStudentAttendance(
           's1',
@@ -232,9 +227,8 @@ void main() {
     const detail2 = StudentDetail(
       summary: StudentSummary(id: 's2', fullName: 'Bé Minh Khôi'),
     );
-    when(
-      () => studentRepo.getStudentDetail('s2', cancellation: any(named: 'cancellation')),
-    ).thenAnswer((_) async => const Result.success(detail2));
+    when(() => studentRepo.getStudentDetail('s2', cancellation: any(named: 'cancellation')))
+        .thenAnswer((_) async => const Result.success(detail2));
 
     final bloc = build();
     bloc.add(const StudentDetailStarted('s1'));
@@ -253,9 +247,8 @@ void main() {
   test('StudentDetailAttendanceRetried hủy retry cũ khi bấm lại hoặc khi đổi studentId', () async {
     final slowRetry = Completer<Result<List<AttendanceRecord>>>();
     Cancellation? retryCancel;
-    when(
-      () => studentRepo.getStudentDetail('s1', cancellation: any(named: 'cancellation')),
-    ).thenAnswer((_) async => const Result.success(_detail));
+    when(() => studentRepo.getStudentDetail('s1', cancellation: any(named: 'cancellation')))
+        .thenAnswer((_) async => const Result.success(_detail));
     var attCalls = 0;
     when(
       () => attRepo.getStudentAttendance(

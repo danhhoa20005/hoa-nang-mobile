@@ -68,3 +68,23 @@ final class TeacherStudentFormSubmitted extends TeacherStudentFormEvent {
 final class TeacherStudentFormUnknownWriteCleared extends TeacherStudentFormEvent {
   const TeacherStudentFormUnknownWriteCleared();
 }
+
+/// Truy vấn đối soát dữ liệu thực từ máy chủ sau lỗi mạng/timeout trên biểu mẫu học sinh (`HN9-003`).
+final class TeacherStudentFormReconcileRequested extends TeacherStudentFormEvent {
+  const TeacherStudentFormReconcileRequested();
+}
+
+/// Giáo viên xác nhận một hồ sơ trùng họ tên/ngày sinh trên lớp chính là học sinh vừa tạo (`HN9-003`).
+final class TeacherStudentFormReconcileCandidateConfirmed extends TeacherStudentFormEvent {
+  const TeacherStudentFormReconcileCandidateConfirmed([this.candidate]);
+
+  final StudentSummary? candidate;
+
+  @override
+  List<Object?> get props => [candidate];
+}
+
+/// Giáo viên xác nhận hồ sơ trùng tên/ngày sinh trên lớp là trẻ khác (sinh đôi/trùng tên) để mở khóa gửi lại (`HN9-003`).
+final class TeacherStudentFormReconcileDistinctConfirmed extends TeacherStudentFormEvent {
+  const TeacherStudentFormReconcileDistinctConfirmed();
+}

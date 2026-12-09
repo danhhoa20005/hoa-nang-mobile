@@ -81,7 +81,7 @@ class _KpiTile extends StatelessWidget {
                   item.label,
                   style: theme.textTheme.labelMedium?.copyWith(color: theme.colorScheme.onSurfaceVariant),
                   preferSingleLine: true,
-                  minSingleLineScale: 0.76,
+                  minSingleLineScale: 0.88,
                 ),
               ),
               if (item.onTap != null)
@@ -159,7 +159,7 @@ class PrincipalMonthSelector extends StatelessWidget {
                     l10n.prinMonthPeriodLabel(Formatters.period(month)),
                     style: theme.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w800),
                     preferSingleLine: true,
-                    minSingleLineScale: 0.76,
+                    minSingleLineScale: 0.88,
                   ),
                 ),
               ],

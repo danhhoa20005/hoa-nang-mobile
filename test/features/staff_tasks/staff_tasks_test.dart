@@ -161,57 +161,54 @@ void main() {
       ],
     );
 
-    test(
-      'DATA-03 & STATE-04: PrincipalTaskStatus.unknown, hủy tải cũ khi đổi filter, expose staffFailure & chặn gửi đồng thời',
-      () async {
-        expect(PrincipalTaskStatus.fromApi('archived_legacy'), PrincipalTaskStatus.unknown);
-        expect(PrincipalTaskStatus.filterableValues.contains(PrincipalTaskStatus.unknown), isFalse);
+    test('DATA-03 & STATE-04: PrincipalTaskStatus.unknown, hủy tải cũ khi đổi filter, expose staffFailure & chặn gửi đồng thời', () async {
+      expect(PrincipalTaskStatus.fromApi('archived_legacy'), PrincipalTaskStatus.unknown);
+      expect(PrincipalTaskStatus.filterableValues.contains(PrincipalTaskStatus.unknown), isFalse);
 
-        final slowPending = Completer<Result<List<PrincipalTask>>>();
-        Cancellation? firstCancel;
-        when(
-          () => repo.listTasks(
-            status: PrincipalTaskStatus.pendingAcceptance,
-            department: null,
-            cancellation: any(named: 'cancellation'),
-          ),
-        ).thenAnswer((inv) {
-          firstCancel = inv.namedArguments[#cancellation] as Cancellation?;
-          return slowPending.future;
-        });
-        when(
-          () => repo.listTasks(
-            status: PrincipalTaskStatus.completed,
-            department: null,
-            cancellation: any(named: 'cancellation'),
-          ),
-        ).thenAnswer((_) async => const Result.success([]));
-        when(
-          () => repo.listDepartmentStaff(
-            department: 'teacher',
-            cancellation: any(named: 'cancellation'),
-          ),
-        ).thenAnswer((_) async => const Result.failure(NetworkFailure()));
+      final slowPending = Completer<Result<List<PrincipalTask>>>();
+      Cancellation? firstCancel;
+      when(
+        () => repo.listTasks(
+          status: PrincipalTaskStatus.pendingAcceptance,
+          department: null,
+          cancellation: any(named: 'cancellation'),
+        ),
+      ).thenAnswer((inv) {
+        firstCancel = inv.namedArguments[#cancellation] as Cancellation?;
+        return slowPending.future;
+      });
+      when(
+        () => repo.listTasks(
+          status: PrincipalTaskStatus.completed,
+          department: null,
+          cancellation: any(named: 'cancellation'),
+        ),
+      ).thenAnswer((_) async => const Result.success([]));
+      when(
+        () => repo.listDepartmentStaff(
+          department: 'teacher',
+          cancellation: any(named: 'cancellation'),
+        ),
+      ).thenAnswer((_) async => const Result.failure(NetworkFailure()));
 
-        final bloc = StaffTasksBloc(repo);
-        bloc.add(const StaffTasksLoaded(statusFilter: PrincipalTaskStatus.pendingAcceptance));
-        await Future<void>.delayed(Duration.zero);
-        bloc.add(const StaffTasksLoaded(statusFilter: PrincipalTaskStatus.completed));
-        await Future<void>.delayed(const Duration(milliseconds: 20));
+      final bloc = StaffTasksBloc(repo);
+      bloc.add(const StaffTasksLoaded(statusFilter: PrincipalTaskStatus.pendingAcceptance));
+      await Future<void>.delayed(Duration.zero);
+      bloc.add(const StaffTasksLoaded(statusFilter: PrincipalTaskStatus.completed));
+      await Future<void>.delayed(const Duration(milliseconds: 20));
 
-        expect(firstCancel?.isCancelled, isTrue);
-        slowPending.complete(const Result.success([sampleTask]));
-        await Future<void>.delayed(const Duration(milliseconds: 20));
-        expect(bloc.state.statusFilter, PrincipalTaskStatus.completed);
-        expect(bloc.state.tasks, isEmpty);
-        expect(bloc.state.status, LoadStatus.empty);
+      expect(firstCancel?.isCancelled, isTrue);
+      slowPending.complete(const Result.success([sampleTask]));
+      await Future<void>.delayed(const Duration(milliseconds: 20));
+      expect(bloc.state.statusFilter, PrincipalTaskStatus.completed);
+      expect(bloc.state.tasks, isEmpty);
+      expect(bloc.state.status, LoadStatus.empty);
 
-        bloc.add(const StaffTasksDepartmentStaffLoaded(department: 'teacher'));
-        await Future<void>.delayed(const Duration(milliseconds: 20));
-        expect(bloc.state.staffFailure, const NetworkFailure());
+      bloc.add(const StaffTasksDepartmentStaffLoaded(department: 'teacher'));
+      await Future<void>.delayed(const Duration(milliseconds: 20));
+      expect(bloc.state.staffFailure, const NetworkFailure());
 
-        await bloc.close();
-      },
-    );
+      await bloc.close();
+    });
   });
 }

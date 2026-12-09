@@ -98,6 +98,9 @@ abstract final class RedactedLogger {
   static void Function({required String message, required String name, String? error, StackTrace? stackTrace})?
   debugSink;
 
+  /// Hook ghi nhận sự cố không chứa PII ở cả chế độ `kReleaseMode` (`HN9-019`).
+  static void Function(Object error, {required String source})? unhandledFaultHook;
+
   /// Ghi log chẩn đoán đã được che PII/secrets (chỉ chạy ở debug/profile, không in ở release).
   static void log(String message, {String name = 'app', Object? error, StackTrace? stackTrace}) {
     if (kReleaseMode) return;
@@ -115,6 +118,7 @@ abstract final class RedactedLogger {
   /// đi qua [RedactedLogger] và không bao giờ hiển thị stack trace, URL nội bộ hay PII lên màn hình (`OPS-02`).
   static void installGlobalErrorHandlers() {
     FlutterError.onError = (details) {
+      unhandledFaultHook?.call(details.exception, source: 'FLUTTER_ERROR');
       log(
         'FlutterError: ${details.exceptionAsString()}',
         name: 'app',
@@ -123,6 +127,7 @@ abstract final class RedactedLogger {
       );
     };
     PlatformDispatcher.instance.onError = (error, stack) {
+      unhandledFaultHook?.call(error, source: 'PLATFORM_ERROR');
       log('PlatformError: ${error.runtimeType}', name: 'app', error: error, stackTrace: stack);
       return true;
     };
@@ -130,6 +135,7 @@ abstract final class RedactedLogger {
   }
 
   static Widget _buildSafeErrorWidget(FlutterErrorDetails details) {
+    unhandledFaultHook?.call(details.exception, source: 'UI_WIDGET_ERROR');
     log(
       'ErrorWidget: ${details.exception.runtimeType}',
       name: 'ui_error',

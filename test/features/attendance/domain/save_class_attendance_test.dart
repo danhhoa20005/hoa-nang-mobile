@@ -74,12 +74,10 @@ void main() {
         changes: any(named: 'changes'),
       ),
     ).thenAnswer((_) async => Result.success([_rec('r1', 's1', 'present')]));
-    when(
-      () => repo.update('r3', status: AttendanceStatus.late, note: ''),
-    ).thenAnswer((_) async => Result.success(_rec('r3', 's3', 'late')));
-    when(
-      () => repo.update('r4', status: AttendanceStatus.absent, note: ''),
-    ).thenAnswer((_) async => const Result.failure(ServerFailure(message: 'Lỗi máy chủ')));
+    when(() => repo.update('r3', status: AttendanceStatus.late, note: ''))
+        .thenAnswer((_) async => Result.success(_rec('r3', 's3', 'late')));
+    when(() => repo.update('r4', status: AttendanceStatus.absent, note: ''))
+        .thenAnswer((_) async => const Result.failure(ServerFailure(message: 'Lỗi máy chủ')));
 
     final outcome = await useCase(
       classroomId: 'c1',

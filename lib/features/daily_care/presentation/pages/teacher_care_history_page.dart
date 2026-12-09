@@ -192,9 +192,8 @@ class _TeacherCareHistoryViewState extends State<TeacherCareHistoryView> {
                                       sentAt: report.sentAt,
                                       recordedByName: report.recordedByName,
                                     ),
-                                    style: Theme.of(
-                                      ctx,
-                                    ).textTheme.bodySmall?.copyWith(color: Theme.of(ctx).colorScheme.onSurfaceVariant),
+                                    style: Theme.of(ctx).textTheme.bodySmall
+                                        ?.copyWith(color: Theme.of(ctx).colorScheme.onSurfaceVariant),
                                   ),
                                 ],
                               ),

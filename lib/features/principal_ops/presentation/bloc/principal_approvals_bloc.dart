@@ -6,7 +6,10 @@ import '../../../../core/errors/failure.dart';
 import '../../../../core/formatting/formatters.dart';
 import '../../../../core/result/cancellation.dart';
 import '../../../../core/result/result.dart';
+import '../../../../core/session/tenant_modules.dart';
 import '../../../../l10n/gen/pure_l10n.dart';
+import '../../domain/entities/principal_approval_entities.dart';
+import '../../domain/entities/principal_operations_entities.dart';
 import '../../domain/repositories/principal_ops_repository.dart';
 import 'principal_approvals_event_state.dart';
 
@@ -15,87 +18,28 @@ export 'principal_approvals_event_state.dart';
 /// BLoC Trung tâm Phê duyệt hợp nhất cho Hiệu trưởng & Phó Hiệu trưởng.
 ///
 /// SECURITY: Không dùng cập nhật lạc quan — luôn chờ server xác nhận,
+/// kiểm cổng `TenantModules` theo từng nguồn con để tránh phát sinh 403 thừa (`HN9-010`),
 /// xử lý 403/409 trung thực và tải lại hàng đợi sau mọi thao tác duyệt/từ chối.
 class PrincipalApprovalsBloc extends Bloc<PrincipalApprovalsEvent, PrincipalApprovalsState> {
   PrincipalApprovalsBloc(this._repo) : super(const PrincipalApprovalsState()) {
-    on<ApprovalsStarted>(_onStarted, transformer: restartable());
-    on<ApprovalsRefreshed>(_onRefreshed, transformer: restartable());
-    on<ApprovalsMonthChanged>(_onMonthChanged, transformer: restartable());
-    on<PrincipalSegmentChanged>(_onPrincipalSeg, transformer: restartable());
-    on<VicePrincipalSegmentChanged>(_onVpSeg, transformer: restartable());
-    on<PayrollConfirmed>(
-      (e, emit) => _run(() => _repo.confirmPayroll(e.id), emit, principalOnly: true),
-      transformer: sequential(),
-    );
-    on<PayrollReopened>(
-      (e, emit) => _run(() => _repo.reopenPayroll(id: e.id, reason: e.reason), emit, principalOnly: true),
-      transformer: sequential(),
-    );
-    on<OperatingExpenseReviewed>(
+    on<ApprovalsScopeEvent>(_onScopeChanged, transformer: restartable());
+    on<ApprovalsViewQueryEvent>(_onViewQueryChanged, transformer: restartable());
+    on<PayrollApprovalEvent>(
       (e, emit) => _run(
-        () => _repo.reviewOperatingExpense(id: e.id, decision: e.decision, reviewNote: e.reviewNote),
+        () => switch (e) {
+          PayrollConfirmed(:final id) => _repo.confirmPayroll(id),
+          PayrollReopened(:final id, :final reason) => _repo.reopenPayroll(id: id, reason: reason),
+        },
         emit,
         principalOnly: true,
       ),
       transformer: sequential(),
     );
-    on<RefundRequestReviewed>(
-      (e, emit) => _run(
-        () => _repo.reviewRefundRequest(id: e.id, decision: e.decision, reviewNote: e.reviewNote),
-        emit,
-        principalOnly: true,
-      ),
-      transformer: sequential(),
-    );
+    on<FinanceRequestApprovalEvent>(_onFinanceRequestApproval, transformer: sequential());
     on<AccountingPeriodToggled>(_onTogglePeriod, transformer: sequential());
-    on<StaffLeaveReviewed>(
-      (e, emit) =>
-          _run(() => _repo.reviewStaffLeave(id: e.id, approved: e.approved, rejectionReason: e.rejectionReason), emit),
-      transformer: sequential(),
-    );
-    on<TimekeepingCorrectionReviewed>(
-      (e, emit) => _run(
-        () => e.approved
-            ? _repo.approveTimekeepingCorrection(id: e.id, version: e.version, reviewNote: e.reviewNote)
-            : _repo.rejectTimekeepingCorrection(id: e.id, version: e.version, reviewNote: e.reviewNote),
-        emit,
-      ),
-      transformer: sequential(),
-    );
-    on<MenuReviewed>(
-      (e, emit) => _run(
-        () => e.approved
-            ? _repo.approveMenu(id: e.id, note: e.noteOrReason)
-            : _repo.returnMenu(id: e.id, reason: e.noteOrReason),
-        emit,
-      ),
-      transformer: sequential(),
-    );
-    on<KitchenRequestReviewed>(
-      (e, emit) => _run(() => _repo.reviewKitchenRequest(id: e.id, status: e.status, approvalNotes: e.notes), emit),
-      transformer: sequential(),
-    );
-    on<ProcurementRequestReviewed>(
-      (e, emit) => _run(
-        () => _repo.reviewProcurementRequest(id: e.id, status: e.status, rejectionReason: e.rejectionReason),
-        emit,
-        principalOnly: true,
-      ),
-      transformer: sequential(),
-    );
-    on<VpStudentLeaveReviewed>(
-      (e, emit) => _run(() => _repo.reviewStudentLeave(id: e.id, decision: e.decision, reviewNote: e.reviewNote), emit),
-      transformer: sequential(),
-    );
-    on<VpFeedbackResponded>(
-      (e, emit) => _run(() => _repo.respondParentFeedback(id: e.id, response: e.response, status: e.status), emit),
-      transformer: sequential(),
-    );
-    on<VpProfileChangeReviewed>(
-      (e, emit) =>
-          _run(() => _repo.reviewProfileChangeRequest(id: e.id, decision: e.decision, reviewNote: e.reviewNote), emit),
-      transformer: sequential(),
-    );
+    on<HrApprovalEvent>(_onHrApproval, transformer: sequential());
+    on<KitchenApprovalEvent>(_onKitchenApproval, transformer: sequential());
+    on<VpParentStudentApprovalEvent>(_onVpParentStudentApproval, transformer: sequential());
   }
 
   final PrincipalOpsRepository _repo;
@@ -108,16 +52,20 @@ class PrincipalApprovalsBloc extends Bloc<PrincipalApprovalsEvent, PrincipalAppr
     return super.close();
   }
 
+  void _cancelInFlight() {
+    _loadCancel?.cancel();
+    _loadCancel = null;
+    _loadGen++;
+  }
+
   PrincipalApprovalsState _loadingState({
     LoadStatus status = LoadStatus.loading,
-    bool? isVicePrincipal,
     String? month,
     bool clearMonthScoped = false,
     PrincipalApprovalSegment? principalSegment,
     VicePrincipalApprovalSegment? vpSegment,
   }) => state.copyWith(
     status: status,
-    isVicePrincipal: isVicePrincipal,
     month: month,
     payrolls: clearMonthScoped ? const [] : null,
     clearAccountingPeriod: clearMonthScoped,
@@ -129,32 +77,63 @@ class PrincipalApprovalsBloc extends Bloc<PrincipalApprovalsEvent, PrincipalAppr
     clearWriteRecoveryFailure: true,
   );
 
-  Future<void> _onStarted(ApprovalsStarted e, Emitter<PrincipalApprovalsState> emit) async {
-    final month = e.month ?? (state.month.isNotEmpty ? state.month : _currentMonth());
-    final monthChanged = state.month.isNotEmpty && state.month != month;
-    emit(_loadingState(isVicePrincipal: e.isVicePrincipal, month: month, clearMonthScoped: monthChanged));
+  Future<void> _onScopeChanged(ApprovalsScopeEvent event, Emitter<PrincipalApprovalsState> emit) async {
+    _cancelInFlight();
+    final scoped = _resolveScopedState(state, event);
+    if (scoped.hasNoEnabledSegments) {
+      emit(scoped.copyWith(status: LoadStatus.empty));
+      return;
+    }
+    emit(scoped.copyWith(status: LoadStatus.loading));
     await _loadActive(emit);
   }
 
-  Future<void> _onRefreshed(ApprovalsRefreshed e, Emitter<PrincipalApprovalsState> emit) async {
-    final prevRecovery = state.writeRecoveryFailure;
-    emit(_loadingState(status: LoadStatus.refreshing));
-    await _loadActive(emit, restoreRecoveryOnFailure: prevRecovery);
+  Future<void> _onViewQueryChanged(ApprovalsViewQueryEvent event, Emitter<PrincipalApprovalsState> emit) async {
+    if (state.hasNoEnabledSegments) {
+      _cancelInFlight();
+      if (event is ApprovalsRefreshed) {
+        emit(state.copyWith(status: LoadStatus.empty, clearFailure: true, clearPartialFailure: true));
+      } else if (event is ApprovalsMonthChanged) {
+        emit(_loadingState(status: LoadStatus.empty, month: event.month, clearMonthScoped: true));
+      }
+      return;
+    }
+    switch (event) {
+      case ApprovalsRefreshed():
+        final prevRecovery = state.writeRecoveryFailure;
+        emit(_loadingState(status: LoadStatus.refreshing));
+        await _loadActive(emit, restoreRecoveryOnFailure: prevRecovery);
+      case ApprovalsMonthChanged(:final month):
+        emit(_loadingState(month: month, clearMonthScoped: true));
+        await _loadActive(emit);
+      case PrincipalSegmentChanged(:final segment):
+        final allowed = state.allowedPrincipalSegments;
+        emit(_loadingState(principalSegment: allowed.contains(segment) ? segment : allowed.first));
+        await _loadActive(emit);
+      case VicePrincipalSegmentChanged(:final segment):
+        final allowed = state.allowedVpSegments;
+        emit(_loadingState(vpSegment: allowed.contains(segment) ? segment : allowed.first));
+        await _loadActive(emit);
+    }
   }
 
-  Future<void> _onMonthChanged(ApprovalsMonthChanged e, Emitter<PrincipalApprovalsState> emit) async {
-    emit(_loadingState(month: e.month, clearMonthScoped: true));
-    await _loadActive(emit);
-  }
-
-  Future<void> _onPrincipalSeg(PrincipalSegmentChanged e, Emitter<PrincipalApprovalsState> emit) async {
-    emit(_loadingState(principalSegment: e.segment));
-    await _loadActive(emit);
-  }
-
-  Future<void> _onVpSeg(VicePrincipalSegmentChanged e, Emitter<PrincipalApprovalsState> emit) async {
-    emit(_loadingState(vpSegment: e.segment));
-    await _loadActive(emit);
+  Future<void> _onFinanceRequestApproval(FinanceRequestApprovalEvent event, Emitter<PrincipalApprovalsState> emit) {
+    return _run(
+      () => switch (event) {
+        OperatingExpenseReviewed(:final id, :final decision, :final reviewNote) => _repo.reviewOperatingExpense(
+          id: id,
+          decision: decision,
+          reviewNote: reviewNote,
+        ),
+        RefundRequestReviewed(:final id, :final decision, :final reviewNote) => _repo.reviewRefundRequest(
+          id: id,
+          decision: decision,
+          reviewNote: reviewNote,
+        ),
+      },
+      emit,
+      principalOnly: true,
+    );
   }
 
   Future<void> _onTogglePeriod(AccountingPeriodToggled e, Emitter<PrincipalApprovalsState> emit) {
@@ -168,10 +147,70 @@ class PrincipalApprovalsBloc extends Bloc<PrincipalApprovalsEvent, PrincipalAppr
     );
   }
 
+  Future<void> _onHrApproval(HrApprovalEvent event, Emitter<PrincipalApprovalsState> emit) {
+    return _run(
+      () => switch (event) {
+        StaffLeaveReviewed(:final id, :final approved, :final rejectionReason) => _repo.reviewStaffLeave(
+          id: id,
+          approved: approved,
+          rejectionReason: rejectionReason,
+        ),
+        TimekeepingCorrectionReviewed(:final id, :final version, :final approved, :final reviewNote) =>
+          approved
+              ? _repo.approveTimekeepingCorrection(id: id, version: version, reviewNote: reviewNote)
+              : _repo.rejectTimekeepingCorrection(id: id, version: version, reviewNote: reviewNote),
+      },
+      emit,
+    );
+  }
+
+  Future<void> _onKitchenApproval(KitchenApprovalEvent event, Emitter<PrincipalApprovalsState> emit) {
+    return switch (event) {
+      MenuReviewed(:final id, :final approved, :final noteOrReason) => _run(
+        () => approved ? _repo.approveMenu(id: id, note: noteOrReason) : _repo.returnMenu(id: id, reason: noteOrReason),
+        emit,
+      ),
+      KitchenRequestReviewed(:final id, :final status, :final notes) => _run(
+        () => _repo.reviewKitchenRequest(id: id, status: status, approvalNotes: notes),
+        emit,
+      ),
+      ProcurementRequestReviewed(:final id, :final status, :final rejectionReason) => _run(
+        () => _repo.reviewProcurementRequest(id: id, status: status, rejectionReason: rejectionReason),
+        emit,
+        principalOnly: true,
+      ),
+    };
+  }
+
+  Future<void> _onVpParentStudentApproval(VpParentStudentApprovalEvent event, Emitter<PrincipalApprovalsState> emit) {
+    return _run(
+      () => switch (event) {
+        VpStudentLeaveReviewed(:final id, :final decision, :final reviewNote) => _repo.reviewStudentLeave(
+          id: id,
+          decision: decision,
+          reviewNote: reviewNote,
+        ),
+        VpFeedbackResponded(:final id, :final response, :final status) => _repo.respondParentFeedback(
+          id: id,
+          response: response,
+          status: status,
+        ),
+        VpProfileChangeReviewed(:final id, :final decision, :final reviewNote) => _repo.reviewProfileChangeRequest(
+          id: id,
+          decision: decision,
+          reviewNote: reviewNote,
+        ),
+      },
+      emit,
+    );
+  }
+
   bool _isStale(
     Cancellation c,
     int gen, {
     required bool isVp,
+    required bool gate,
+    required Set<String> modules,
     String? month,
     PrincipalApprovalSegment? principalSeg,
     VicePrincipalApprovalSegment? vpSeg,
@@ -179,75 +218,123 @@ class PrincipalApprovalsBloc extends Bloc<PrincipalApprovalsEvent, PrincipalAppr
       c.isCancelled ||
       gen != _loadGen ||
       state.isVicePrincipal != isVp ||
+      state.moduleGateConfigured != gate ||
+      !_sameModuleSet(state.enabledModules, modules) ||
       (month != null && state.month.isNotEmpty && state.month != month) ||
       (principalSeg != null && state.principalSegment != principalSeg) ||
       (vpSeg != null && state.vpSegment != vpSeg);
 
   Future<void> _loadActive(Emitter<PrincipalApprovalsState> emit, {Failure? restoreRecoveryOnFailure}) async {
     _loadCancel?.cancel();
+    if (state.hasNoEnabledSegments) {
+      _loadCancel = null;
+      emit(state.copyWith(status: LoadStatus.empty, clearFailure: true, clearPartialFailure: true));
+      return;
+    }
     final c = _loadCancel = Cancellation();
     final gen = ++_loadGen;
+    final gate = state.moduleGateConfigured;
+    final modules = state.enabledModules;
     if (state.isVicePrincipal) {
-      await _loadVp(emit, c: c, gen: gen, restoreRecoveryOnFailure: restoreRecoveryOnFailure);
+      await _loadVp(emit, c: c, gen: gen, gate: gate, modules: modules, restoreRecovery: restoreRecoveryOnFailure);
       return;
     }
     switch (state.principalSegment) {
       case PrincipalApprovalSegment.finance:
         final m = state.month.isNotEmpty ? state.month : _currentMonth();
         final p = m.split('-');
+        final hrOn = state.isModuleEnabled(TenantModules.hr);
+        final finOn = state.isModuleEnabled(TenantModules.finance);
         final (r0, r1, r2, r3) = await (
-          _repo.getPayrolls(
-            month: int.tryParse(p.last) ?? SchoolTime.now().month,
-            year: int.tryParse(p.first) ?? SchoolTime.now().year,
-            cancellation: c,
-          ),
-          _repo.getOperatingExpenseRequests(cancellation: c),
-          _repo.getRefundRequests(cancellation: c),
-          _repo.getAccountingPeriod(m, cancellation: c),
+          hrOn
+              ? _repo.getPayrolls(
+                  month: int.tryParse(p.last) ?? SchoolTime.now().month,
+                  year: int.tryParse(p.first) ?? SchoolTime.now().year,
+                  cancellation: c,
+                )
+              : Future<Result<List<PayrollApprovalItem>>?>.value(),
+          finOn
+              ? _repo.getOperatingExpenseRequests(cancellation: c)
+              : Future<Result<List<OperatingExpenseApprovalItem>>?>.value(),
+          finOn ? _repo.getRefundRequests(cancellation: c) : Future<Result<List<RefundApprovalItem>>?>.value(),
+          finOn ? _repo.getAccountingPeriod(m, cancellation: c) : Future<Result<AccountingPeriodInfo>?>.value(),
         ).wait;
-        if (emit.isDone || _isStale(c, gen, isVp: false, month: m, principalSeg: PrincipalApprovalSegment.finance)) {
+        if (emit.isDone ||
+            _isStale(
+              c,
+              gen,
+              isVp: false,
+              gate: gate,
+              modules: modules,
+              month: m,
+              principalSeg: PrincipalApprovalSegment.finance,
+            )) {
           return;
         }
         _emitBatch(
           emit,
-          [r0, r1, r2, r3],
+          [?r0, ?r1, ?r2, ?r3],
           () => state.copyWith(
-            payrolls: r0.valueOrNull ?? state.payrolls,
-            operatingExpenses: r1.valueOrNull ?? state.operatingExpenses,
-            refunds: r2.valueOrNull ?? state.refunds,
-            accountingPeriod: r3.valueOrNull ?? state.accountingPeriod,
+            payrolls: hrOn ? (r0?.valueOrNull ?? state.payrolls) : const [],
+            operatingExpenses: finOn ? (r1?.valueOrNull ?? state.operatingExpenses) : const [],
+            refunds: finOn ? (r2?.valueOrNull ?? state.refunds) : const [],
+            accountingPeriod: finOn ? (r3?.valueOrNull ?? state.accountingPeriod) : null,
+            clearAccountingPeriod: !finOn,
           ),
           restoreRecoveryOnFailure: restoreRecoveryOnFailure,
         );
       case PrincipalApprovalSegment.hr:
+        final hrOn = state.isModuleEnabled(TenantModules.hr);
+        final tkOn = state.isModuleEnabled(TenantModules.timekeeping);
         final (r0, r1) = await (
-          _repo.getStaffLeaveRequests(cancellation: c),
-          _repo.getPendingTimekeepingCorrections(cancellation: c),
+          hrOn ? _repo.getStaffLeaveRequests(cancellation: c) : Future<Result<List<StaffLeaveApprovalItem>>?>.value(),
+          tkOn
+              ? _repo.getPendingTimekeepingCorrections(cancellation: c)
+              : Future<Result<List<TimekeepingCorrectionItem>>?>.value(),
         ).wait;
-        if (emit.isDone || _isStale(c, gen, isVp: false, principalSeg: PrincipalApprovalSegment.hr)) return;
+        if (emit.isDone ||
+            _isStale(c, gen, isVp: false, gate: gate, modules: modules, principalSeg: PrincipalApprovalSegment.hr)) {
+          return;
+        }
         _emitBatch(
           emit,
-          [r0, r1],
+          [?r0, ?r1],
           () => state.copyWith(
-            staffLeaves: r0.valueOrNull ?? state.staffLeaves,
-            timekeepingCorrections: r1.valueOrNull ?? state.timekeepingCorrections,
+            staffLeaves: hrOn ? (r0?.valueOrNull ?? state.staffLeaves) : const [],
+            timekeepingCorrections: tkOn ? (r1?.valueOrNull ?? state.timekeepingCorrections) : const [],
           ),
           restoreRecoveryOnFailure: restoreRecoveryOnFailure,
         );
       case PrincipalApprovalSegment.kitchen:
+        final nutriOn = state.isModuleEnabled(TenantModules.nutrition);
+        final procOn = state.isModuleEnabled(TenantModules.procurement);
         final (r0, r1, r2) = await (
-          _repo.getPendingMenus(cancellation: c),
-          _repo.getKitchenRequests(cancellation: c),
-          _repo.getProcurementRequests(cancellation: c),
+          nutriOn ? _repo.getPendingMenus(cancellation: c) : Future<Result<List<WeeklyMenuApprovalItem>>?>.value(),
+          nutriOn
+              ? _repo.getKitchenRequests(cancellation: c)
+              : Future<Result<List<KitchenRequestApprovalItem>>?>.value(),
+          procOn
+              ? _repo.getProcurementRequests(cancellation: c)
+              : Future<Result<List<ProcurementRequestApprovalItem>>?>.value(),
         ).wait;
-        if (emit.isDone || _isStale(c, gen, isVp: false, principalSeg: PrincipalApprovalSegment.kitchen)) return;
+        if (emit.isDone ||
+            _isStale(
+              c,
+              gen,
+              isVp: false,
+              gate: gate,
+              modules: modules,
+              principalSeg: PrincipalApprovalSegment.kitchen,
+            )) {
+          return;
+        }
         _emitBatch(
           emit,
-          [r0, r1, r2],
+          [?r0, ?r1, ?r2],
           () => state.copyWith(
-            menus: r0.valueOrNull ?? state.menus,
-            kitchenRequests: r1.valueOrNull ?? state.kitchenRequests,
-            procurementRequests: r2.valueOrNull ?? state.procurementRequests,
+            menus: nutriOn ? (r0?.valueOrNull ?? state.menus) : const [],
+            kitchenRequests: nutriOn ? (r1?.valueOrNull ?? state.kitchenRequests) : const [],
+            procurementRequests: procOn ? (r2?.valueOrNull ?? state.procurementRequests) : const [],
           ),
           restoreRecoveryOnFailure: restoreRecoveryOnFailure,
         );
@@ -258,47 +345,69 @@ class PrincipalApprovalsBloc extends Bloc<PrincipalApprovalsEvent, PrincipalAppr
     Emitter<PrincipalApprovalsState> emit, {
     required Cancellation c,
     required int gen,
-    Failure? restoreRecoveryOnFailure,
+    required bool gate,
+    required Set<String> modules,
+    Failure? restoreRecovery,
   }) async {
     switch (state.vpSegment) {
       case VicePrincipalApprovalSegment.menus:
+        if (!state.isModuleEnabled(TenantModules.nutrition)) return;
         final r = await _repo.getPendingMenus(cancellation: c);
-        if (emit.isDone || _isStale(c, gen, isVp: true, vpSeg: VicePrincipalApprovalSegment.menus)) return;
+        if (emit.isDone ||
+            _isStale(c, gen, isVp: true, gate: gate, modules: modules, vpSeg: VicePrincipalApprovalSegment.menus)) {
+          return;
+        }
         _emitBatch(
           emit,
           [r],
           () => state.copyWith(menus: r.valueOrNull ?? state.menus),
-          restoreRecoveryOnFailure: restoreRecoveryOnFailure,
+          restoreRecoveryOnFailure: restoreRecovery,
         );
       case VicePrincipalApprovalSegment.leaves:
+        final hrOn = state.isModuleEnabled(TenantModules.hr);
+        final attOn = state.isModuleEnabled(TenantModules.attendance);
         final (r0, r1) = await (
-          _repo.getStaffLeaveRequests(cancellation: c),
-          _repo.getStudentLeaveRequests(status: 'pending', cancellation: c),
+          hrOn ? _repo.getStaffLeaveRequests(cancellation: c) : Future<Result<List<StaffLeaveApprovalItem>>?>.value(),
+          attOn
+              ? _repo.getStudentLeaveRequests(status: 'pending', cancellation: c)
+              : Future<Result<List<StudentLeaveItem>>?>.value(),
         ).wait;
-        if (emit.isDone || _isStale(c, gen, isVp: true, vpSeg: VicePrincipalApprovalSegment.leaves)) return;
+        if (emit.isDone ||
+            _isStale(c, gen, isVp: true, gate: gate, modules: modules, vpSeg: VicePrincipalApprovalSegment.leaves)) {
+          return;
+        }
         _emitBatch(
           emit,
-          [r0, r1],
+          [?r0, ?r1],
           () => state.copyWith(
-            staffLeaves: r0.valueOrNull ?? state.staffLeaves,
-            studentLeaves: r1.valueOrNull ?? state.studentLeaves,
+            staffLeaves: hrOn ? (r0?.valueOrNull ?? state.staffLeaves) : const [],
+            studentLeaves: attOn ? (r1?.valueOrNull ?? state.studentLeaves) : const [],
           ),
-          restoreRecoveryOnFailure: restoreRecoveryOnFailure,
+          restoreRecoveryOnFailure: restoreRecovery,
         );
       case VicePrincipalApprovalSegment.parents:
+        final fbOn = state.isModuleEnabled(TenantModules.feedback);
+        final profileOn = fbOn || state.isModuleEnabled(TenantModules.pickups);
         final (r0, r1) = await (
-          _repo.getParentFeedback(status: 'pending', cancellation: c),
-          _repo.getProfileChangeRequests(status: 'pending', cancellation: c),
+          fbOn
+              ? _repo.getParentFeedback(status: 'pending', cancellation: c)
+              : Future<Result<List<ParentFeedbackItem>>?>.value(),
+          profileOn
+              ? _repo.getProfileChangeRequests(status: 'pending', cancellation: c)
+              : Future<Result<List<ProfileChangeRequestItem>>?>.value(),
         ).wait;
-        if (emit.isDone || _isStale(c, gen, isVp: true, vpSeg: VicePrincipalApprovalSegment.parents)) return;
+        if (emit.isDone ||
+            _isStale(c, gen, isVp: true, gate: gate, modules: modules, vpSeg: VicePrincipalApprovalSegment.parents)) {
+          return;
+        }
         _emitBatch(
           emit,
-          [r0, r1],
+          [?r0, ?r1],
           () => state.copyWith(
-            parentFeedbacks: r0.valueOrNull ?? state.parentFeedbacks,
-            profileChanges: r1.valueOrNull ?? state.profileChanges,
+            parentFeedbacks: fbOn ? (r0?.valueOrNull ?? state.parentFeedbacks) : const [],
+            profileChanges: profileOn ? (r1?.valueOrNull ?? state.profileChanges) : const [],
           ),
-          restoreRecoveryOnFailure: restoreRecoveryOnFailure,
+          restoreRecoveryOnFailure: restoreRecovery,
         );
     }
   }
@@ -309,7 +418,7 @@ class PrincipalApprovalsBloc extends Bloc<PrincipalApprovalsEvent, PrincipalAppr
     PrincipalApprovalsState Function() onSuccess, {
     Failure? restoreRecoveryOnFailure,
   }) {
-    if (emit.isDone) return;
+    if (emit.isDone || results.isEmpty) return;
     final failures = results.map((r) => r.failureOrNull).whereType<Failure>().toList(growable: false);
     if (failures.any((f) => f is CancelledFailure)) return;
     if (results.every((r) => !r.isSuccess)) {
@@ -378,9 +487,80 @@ class PrincipalApprovalsBloc extends Bloc<PrincipalApprovalsEvent, PrincipalAppr
         }
     }
   }
+}
 
-  static String _currentMonth() {
-    final now = SchoolTime.now();
-    return '${now.year}-${now.month.toString().padLeft(2, '0')}';
+String _currentMonth() {
+  final now = SchoolTime.now();
+  return '${now.year}-${now.month.toString().padLeft(2, '0')}';
+}
+
+Set<String> _normalizeModules(Set<String> raw) =>
+    Set<String>.unmodifiable(raw.map((e) => e.trim()).where((e) => e.isNotEmpty));
+
+bool _sameModuleSet(Set<String> a, Set<String> b) => a.length == b.length && a.containsAll(b);
+
+PrincipalApprovalsState _resolveScopedState(PrincipalApprovalsState current, ApprovalsScopeEvent event) {
+  final isVp = switch (event) {
+    ApprovalsStarted(:final isVicePrincipal) => isVicePrincipal,
+    ApprovalsModulesChanged() => current.isVicePrincipal,
+  };
+  final month = switch (event) {
+    ApprovalsStarted(:final month) => month ?? (current.month.isNotEmpty ? current.month : _currentMonth()),
+    ApprovalsModulesChanged() => current.month.isNotEmpty ? current.month : _currentMonth(),
+  };
+  final monthChanged = current.month.isNotEmpty && current.month != month;
+  final modules = switch (event) {
+    ApprovalsStarted(:final enabledModules) => _normalizeModules(enabledModules),
+    ApprovalsModulesChanged(:final enabledModules) => _normalizeModules(enabledModules),
+  };
+  final gate = switch (event) {
+    ApprovalsStarted(:final moduleGateConfigured) => moduleGateConfigured,
+    ApprovalsModulesChanged(:final moduleGateConfigured) => moduleGateConfigured,
+  };
+
+  bool hasMod(String key) => !gate || modules.contains(key);
+  final finOn = hasMod(TenantModules.finance);
+  final hrOn = hasMod(TenantModules.hr);
+  final tkOn = hasMod(TenantModules.timekeeping);
+  final nutriOn = hasMod(TenantModules.nutrition);
+  final procOn = hasMod(TenantModules.procurement);
+  final attOn = hasMod(TenantModules.attendance);
+  final fbOn = hasMod(TenantModules.feedback);
+  final profileOn = fbOn || hasMod(TenantModules.pickups);
+
+  final base = current.copyWith(
+    isVicePrincipal: isVp,
+    month: month,
+    enabledModules: modules,
+    moduleGateConfigured: gate,
+    payrolls: (monthChanged || !hrOn) ? const [] : null,
+    operatingExpenses: !finOn ? const [] : null,
+    refunds: !finOn ? const [] : null,
+    clearAccountingPeriod: monthChanged || !finOn,
+    staffLeaves: !hrOn ? const [] : null,
+    timekeepingCorrections: !tkOn ? const [] : null,
+    menus: !nutriOn ? const [] : null,
+    kitchenRequests: !nutriOn ? const [] : null,
+    procurementRequests: !procOn ? const [] : null,
+    studentLeaves: !attOn ? const [] : null,
+    parentFeedbacks: !fbOn ? const [] : null,
+    profileChanges: !profileOn ? const [] : null,
+    clearFailure: true,
+    clearPartialFailure: true,
+    clearSubmitFailure: true,
+    clearWriteRecoveryFailure: true,
+  );
+
+  if (isVp) {
+    final allowedVp = base.allowedVpSegments;
+    if (allowedVp.isNotEmpty && !allowedVp.contains(base.vpSegment)) {
+      return base.copyWith(vpSegment: allowedVp.first);
+    }
+    return base;
   }
+  final allowedPrin = base.allowedPrincipalSegments;
+  if (allowedPrin.isNotEmpty && !allowedPrin.contains(base.principalSegment)) {
+    return base.copyWith(principalSegment: allowedPrin.first);
+  }
+  return base;
 }

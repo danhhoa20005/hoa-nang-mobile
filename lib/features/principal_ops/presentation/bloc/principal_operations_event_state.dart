@@ -16,15 +16,20 @@ sealed class PrincipalOperationsEvent extends Equatable {
   List<Object?> get props => [];
 }
 
-final class OperationsStarted extends PrincipalOperationsEvent {
+/// Nhóm sự kiện tải, làm mới hoặc chuyển phân mục tab Điều hành trường (`restartable` chung).
+sealed class OperationsLoadScopeEvent extends PrincipalOperationsEvent {
+  const OperationsLoadScopeEvent();
+}
+
+final class OperationsStarted extends OperationsLoadScopeEvent {
   const OperationsStarted();
 }
 
-final class OperationsRefreshed extends PrincipalOperationsEvent {
+final class OperationsRefreshed extends OperationsLoadScopeEvent {
   const OperationsRefreshed();
 }
 
-final class OperationsSegmentChanged extends PrincipalOperationsEvent {
+final class OperationsSegmentChanged extends OperationsLoadScopeEvent {
   const OperationsSegmentChanged(this.segment);
 
   final PrincipalOpsSegment segment;
@@ -44,7 +49,12 @@ final class OperationsStudentFilterChanged extends PrincipalOperationsEvent {
   List<Object?> get props => [classroomId, clearClassroom, search];
 }
 
-final class ClassroomCreated extends PrincipalOperationsEvent {
+/// Nhóm thao tác tạo lớp, phân công chủ nhiệm, đổi trạng thái & chuyển lớp học sinh (`sequential` chung).
+sealed class OpsClassStudentWriteEvent extends PrincipalOperationsEvent {
+  const OpsClassStudentWriteEvent();
+}
+
+final class ClassroomCreated extends OpsClassStudentWriteEvent {
   const ClassroomCreated({
     required this.name,
     required this.ageGroup,
@@ -65,7 +75,7 @@ final class ClassroomCreated extends PrincipalOperationsEvent {
   List<Object?> get props => [name, ageGroup, maxSize, schoolYear, fullName, campus];
 }
 
-final class HomeroomTeacherAssigned extends PrincipalOperationsEvent {
+final class HomeroomTeacherAssigned extends OpsClassStudentWriteEvent {
   const HomeroomTeacherAssigned({required this.classroomId, this.teacherId});
 
   final String classroomId;
@@ -75,7 +85,7 @@ final class HomeroomTeacherAssigned extends PrincipalOperationsEvent {
   List<Object?> get props => [classroomId, teacherId];
 }
 
-final class StudentStatusChanged extends PrincipalOperationsEvent {
+final class StudentStatusChanged extends OpsClassStudentWriteEvent {
   const StudentStatusChanged({required this.studentId, required this.status, this.reason = ''});
 
   final String studentId;
@@ -86,7 +96,7 @@ final class StudentStatusChanged extends PrincipalOperationsEvent {
   List<Object?> get props => [studentId, status, reason];
 }
 
-final class StudentTransferred extends PrincipalOperationsEvent {
+final class StudentTransferred extends OpsClassStudentWriteEvent {
   const StudentTransferred({
     required this.studentId,
     required this.toClassroomId,
@@ -105,7 +115,12 @@ final class StudentTransferred extends PrincipalOperationsEvent {
   List<Object?> get props => [studentId, toClassroomId, reason, idempotencyKey];
 }
 
-final class OpsStudentLeaveReviewed extends PrincipalOperationsEvent {
+/// Nhóm thao tác duyệt hồ sơ/nghỉ phép/góp ý phụ huynh & xử lý sự cố/khẩn cấp cổng (`sequential` chung).
+sealed class OpsReviewAndSecurityWriteEvent extends PrincipalOperationsEvent {
+  const OpsReviewAndSecurityWriteEvent();
+}
+
+final class OpsStudentLeaveReviewed extends OpsReviewAndSecurityWriteEvent {
   const OpsStudentLeaveReviewed({required this.id, required this.decision, this.reviewNote = ''});
 
   final String id;
@@ -116,7 +131,7 @@ final class OpsStudentLeaveReviewed extends PrincipalOperationsEvent {
   List<Object?> get props => [id, decision, reviewNote];
 }
 
-final class OpsFeedbackResponded extends PrincipalOperationsEvent {
+final class OpsFeedbackResponded extends OpsReviewAndSecurityWriteEvent {
   const OpsFeedbackResponded({required this.id, required this.response, this.status = 'responded'});
 
   final String id;
@@ -127,7 +142,7 @@ final class OpsFeedbackResponded extends PrincipalOperationsEvent {
   List<Object?> get props => [id, response, status];
 }
 
-final class OpsProfileChangeReviewed extends PrincipalOperationsEvent {
+final class OpsProfileChangeReviewed extends OpsReviewAndSecurityWriteEvent {
   const OpsProfileChangeReviewed({required this.id, required this.decision, this.reviewNote = ''});
 
   final String id;
@@ -138,7 +153,7 @@ final class OpsProfileChangeReviewed extends PrincipalOperationsEvent {
   List<Object?> get props => [id, decision, reviewNote];
 }
 
-final class SecurityIncidentAcknowledged extends PrincipalOperationsEvent {
+final class SecurityIncidentAcknowledged extends OpsReviewAndSecurityWriteEvent {
   const SecurityIncidentAcknowledged(this.id);
 
   final String id;
@@ -147,7 +162,7 @@ final class SecurityIncidentAcknowledged extends PrincipalOperationsEvent {
   List<Object?> get props => [id];
 }
 
-final class SecurityIncidentClosed extends PrincipalOperationsEvent {
+final class SecurityIncidentClosed extends OpsReviewAndSecurityWriteEvent {
   const SecurityIncidentClosed({required this.id, required this.resolutionNote});
 
   final String id;
@@ -157,7 +172,7 @@ final class SecurityIncidentClosed extends PrincipalOperationsEvent {
   List<Object?> get props => [id, resolutionNote];
 }
 
-final class OpsEmergencyResolved extends PrincipalOperationsEvent {
+final class OpsEmergencyResolved extends OpsReviewAndSecurityWriteEvent {
   const OpsEmergencyResolved({required this.id, required this.resolutionNote});
 
   final String id;

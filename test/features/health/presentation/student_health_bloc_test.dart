@@ -43,9 +43,9 @@ void main() {
   group('StudentHealthBloc', () {
     blocTest<StudentHealthBloc, StudentHealthState>(
       'tải thành công → loading rồi success với detail và lastUpdated',
-      setUp: () => when(
-        () => repo.getStudentDetail('s1', cancellation: any(named: 'cancellation')),
-      ).thenAnswer((_) async => Result.success(_detail('s1', 'Bé A'))),
+      setUp: () =>
+          when(() => repo.getStudentDetail('s1', cancellation: any(named: 'cancellation')))
+              .thenAnswer((_) async => Result.success(_detail('s1', 'Bé A'))),
       build: build,
       act: (b) => b.add(const StudentHealthRequested('s1')),
       expect: () => [
@@ -61,9 +61,9 @@ void main() {
 
     blocTest<StudentHealthBloc, StudentHealthState>(
       'lỗi mạng khi tải lần đầu → failure',
-      setUp: () => when(
-        () => repo.getStudentDetail('s1', cancellation: any(named: 'cancellation')),
-      ).thenAnswer((_) async => const Result.failure(NetworkFailure())),
+      setUp: () =>
+          when(() => repo.getStudentDetail('s1', cancellation: any(named: 'cancellation')))
+              .thenAnswer((_) async => const Result.failure(NetworkFailure())),
       build: build,
       act: (b) => b.add(const StudentHealthRequested('s1')),
       expect: () => [
@@ -74,9 +74,9 @@ void main() {
 
     blocTest<StudentHealthBloc, StudentHealthState>(
       'refresh lỗi khi đã có dữ liệu → giữ detail, status=success, đặt failure để hiện SnackBar',
-      setUp: () => when(
-        () => repo.getStudentDetail('s1', cancellation: any(named: 'cancellation')),
-      ).thenAnswer((_) async => const Result.failure(NetworkFailure())),
+      setUp: () =>
+          when(() => repo.getStudentDetail('s1', cancellation: any(named: 'cancellation')))
+              .thenAnswer((_) async => const Result.failure(NetworkFailure())),
       build: build,
       seed: () => StudentHealthState(
         status: LoadStatus.success,
@@ -138,9 +138,8 @@ void main() {
     blocTest<StudentHealthBloc, StudentHealthState>(
       'STT 17: tải song song chi tiết học sinh và lịch sử chuyển lớp',
       setUp: () {
-        when(
-          () => repo.getStudentDetail('s1', cancellation: any(named: 'cancellation')),
-        ).thenAnswer((_) async => Result.success(_detail('s1', 'Bé A')));
+        when(() => repo.getStudentDetail('s1', cancellation: any(named: 'cancellation')))
+            .thenAnswer((_) async => Result.success(_detail('s1', 'Bé A')));
         when(() => repo.getStudentTransferHistory('s1', cancellation: any(named: 'cancellation'))).thenAnswer(
           (_) async => Result.success([
             StudentTransferRecord(
@@ -187,12 +186,10 @@ void main() {
     blocTest<StudentHealthBloc, StudentHealthState>(
       'STT 17: lỗi 403/mạng ở API transfer-history không làm hỏng trang hồ sơ học sinh',
       setUp: () {
-        when(
-          () => repo.getStudentDetail('s1', cancellation: any(named: 'cancellation')),
-        ).thenAnswer((_) async => Result.success(_detail('s1', 'Bé A')));
-        when(
-          () => repo.getStudentTransferHistory('s1', cancellation: any(named: 'cancellation')),
-        ).thenAnswer((_) async => const Result.failure(ForbiddenFailure()));
+        when(() => repo.getStudentDetail('s1', cancellation: any(named: 'cancellation')))
+            .thenAnswer((_) async => Result.success(_detail('s1', 'Bé A')));
+        when(() => repo.getStudentTransferHistory('s1', cancellation: any(named: 'cancellation')))
+            .thenAnswer((_) async => const Result.failure(ForbiddenFailure()));
       },
       build: () => StudentHealthBloc(
         GetStudentDetail(repo),
@@ -221,9 +218,8 @@ void main() {
       'P-08: tải độc lập ghi nhận sức khỏe hôm nay, tôn trọng cổng daily_care và lỗi độc lập không phá detail',
       () async {
         final careRepo = _MockCareRepo();
-        when(
-          () => repo.getStudentDetail('s1', cancellation: any(named: 'cancellation')),
-        ).thenAnswer((_) async => Result.success(_detail('s1', 'Bé A')));
+        when(() => repo.getStudentDetail('s1', cancellation: any(named: 'cancellation')))
+            .thenAnswer((_) async => Result.success(_detail('s1', 'Bé A')));
         when(() => careRepo.getStudentDailyReports('s1', cancellation: any(named: 'cancellation'))).thenAnswer(
           (_) async => Result.success([
             const StudentDailyReport(

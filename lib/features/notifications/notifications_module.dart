@@ -6,6 +6,7 @@ import '../../core/network/api_client.dart';
 import '../../core/platform/fcm_push_messaging_adapter.dart';
 import '../../core/platform/system_notification_service.dart';
 import '../../core/storage/preferences_storage.dart';
+import 'data/datasources/http_push_device_binding_gateway.dart';
 import 'data/repositories/notifications_repository_impl.dart';
 import 'domain/repositories/notifications_repository.dart';
 import 'domain/usecases/notifications_usecases.dart';
@@ -30,7 +31,13 @@ void registerNotificationsModule(GetIt sl) {
     }, dispose: (a) => a.dispose());
   }
   if (!sl.isRegistered<PushDeviceBindingGateway>()) {
-    sl.registerLazySingleton<PushDeviceBindingGateway>(UnavailablePushDeviceBindingGateway.new);
+    sl.registerLazySingleton<PushDeviceBindingGateway>(() {
+      final config = sl.isRegistered<AppConfig>() ? sl<AppConfig>() : null;
+      if (config != null && config.fcmEnabled && config.fcmProdApproved) {
+        return HttpPushDeviceBindingGateway(sl<ApiClient>());
+      }
+      return const UnavailablePushDeviceBindingGateway();
+    });
   }
   sl
     ..registerLazySingleton<NotificationsRepository>(() => NotificationsRepositoryImpl(sl<ApiClient>()))

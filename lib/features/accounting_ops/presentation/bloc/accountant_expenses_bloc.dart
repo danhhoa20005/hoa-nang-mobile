@@ -235,9 +235,9 @@ class AccountantExpensesBloc extends Bloc<AccountantExpensesEvent, AccountantExp
     Emitter<AccountantExpensesState> emit,
   ) => _runMutation(
     emit,
-    () async => (await _repo.createOperatingExpenseRequest(
-      event.input,
-    )).map((_) => PureL10n.pAcctOperatingRequestCreatedSuccess()),
+    () async =>
+        (await _repo.createOperatingExpenseRequest(event.input))
+            .map((_) => PureL10n.pAcctOperatingRequestCreatedSuccess()),
   );
 
   Future<void> _onOperatingExpenseRecorded(

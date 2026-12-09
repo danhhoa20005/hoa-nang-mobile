@@ -5,7 +5,6 @@ import '../../../../app/di/injector.dart';
 import '../../../../app/theme/app_tokens.dart';
 import '../../../../core/bloc/load_status.dart';
 import '../../../../core/constants/preschool_enums.dart';
-import '../../../../core/errors/failure.dart';
 import '../../../../core/formatting/formatters.dart';
 import '../../../../core/localization/l10n.dart';
 import '../../../../core/widgets/app_button.dart';
@@ -83,6 +82,7 @@ class _TeacherStudentFormSheetState extends State<_TeacherStudentFormSheet> {
   String _ethnicity = '';
   late String _parentRelation = PreschoolEnums.pickerRelations.first;
   bool _attemptedPreview = false;
+  String? _selectedCandidateId;
 
   static String _initialBloodType(String raw) {
     final normalized = raw.trim().toUpperCase();
@@ -147,7 +147,7 @@ class _TeacherStudentFormSheetState extends State<_TeacherStudentFormSheet> {
   }
 
   Future<void> _handleClose(BuildContext context, TeacherStudentFormState state) async {
-    if (state.isSubmitting) return;
+    if (state.isSubmitting || state.isReconciling) return;
     if (_isDirty) {
       final l10n = context.l10n;
       final discard = await showAppConfirmDialog(
@@ -241,9 +241,8 @@ class _TeacherStudentFormSheetState extends State<_TeacherStudentFormSheet> {
             ? l10n.rdClsStudentFormPreviewTitle
             : (_isCreate ? l10n.rdClsStudentFormAddTitle : l10n.rdClsStudentFormEditTitle);
         final subtitle = _isCreate ? widget.classroomName : (widget.existingDetail?.summary.fullName ?? '');
-        final hasUnknownWrite =
-            state.submitStatus == SubmitStatus.failure &&
-            (state.submitFailure is TimeoutFailure || state.submitFailure is NetworkFailure);
+        final hasUnknownWrite = state.hasUnknownWrite;
+        final busyClose = state.isSubmitting || state.isReconciling;
         final inlineError = state.validationError != null
             ? _validationText(l10n, state.validationError!)
             : (!hasUnknownWrite && state.submitStatus == SubmitStatus.failure && state.submitFailure != null
@@ -251,9 +250,9 @@ class _TeacherStudentFormSheetState extends State<_TeacherStudentFormSheet> {
                   : null);
 
         return PopScope(
-          canPop: !_isDirty && !state.isSubmitting,
+          canPop: !_isDirty && !busyClose,
           onPopInvokedWithResult: (didPop, _) {
-            if (!didPop && !state.isSubmitting) _handleClose(context, state);
+            if (!didPop && !busyClose) _handleClose(context, state);
           },
           child: Padding(
             padding: EdgeInsets.only(bottom: MediaQuery.viewInsetsOf(context).bottom),
@@ -286,7 +285,7 @@ class _TeacherStudentFormSheetState extends State<_TeacherStudentFormSheet> {
                           ),
                           IconButton(
                             tooltip: l10n.commonClose,
-                            onPressed: state.isSubmitting ? null : () => _handleClose(context, state),
+                            onPressed: busyClose ? null : () => _handleClose(context, state),
                             icon: const Icon(Icons.close_rounded),
                           ),
                         ],
@@ -303,10 +302,20 @@ class _TeacherStudentFormSheetState extends State<_TeacherStudentFormSheet> {
                               title: l10n.acctUnknownWriteTitle,
                               message: l10n.acctUnknownWriteFallback,
                               reconcileLabel: l10n.attendanceReloadStatus,
-                              onReconcile: () => context.read<TeacherStudentFormBloc>().add(
-                                const TeacherStudentFormUnknownWriteCleared(),
-                              ),
+                              onReconcile: state.isReconciling
+                                  ? () {}
+                                  : () => context.read<TeacherStudentFormBloc>().add(
+                                      const TeacherStudentFormReconcileRequested(),
+                                    ),
                             ),
+                            if (state.isReconciling) ...[
+                              const SizedBox(height: AppSpacing.xs),
+                              const LinearProgressIndicator(minHeight: 3),
+                            ],
+                            if (state.reconcileCandidates.isNotEmpty) ...[
+                              const SizedBox(height: AppSpacing.sm),
+                              _buildReconcileCandidatesCard(context, state),
+                            ],
                             const SizedBox(height: AppSpacing.sm),
                           ],
                           if (inlineError != null) ...[
@@ -340,16 +349,13 @@ class _TeacherStudentFormSheetState extends State<_TeacherStudentFormSheet> {
     return AppButton(
       label: context.l10n.dailyCarePreview,
       icon: Icons.visibility_outlined,
-      onPressed: state.isSubmitting ? null : () => _requestPreview(context),
+      onPressed: state.isWriteLocked ? null : () => _requestPreview(context),
     );
   }
 
   Widget _buildPreviewActions(BuildContext context, TeacherStudentFormState state) {
     final l10n = context.l10n;
     final bloc = context.read<TeacherStudentFormBloc>();
-    final hasUnknownWrite =
-        state.submitStatus == SubmitStatus.failure &&
-        (state.submitFailure is TimeoutFailure || state.submitFailure is NetworkFailure);
     return Column(
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -358,7 +364,7 @@ class _TeacherStudentFormSheetState extends State<_TeacherStudentFormSheet> {
           label: l10n.commonSave,
           icon: Icons.check_rounded,
           loading: state.isSubmitting,
-          onPressed: state.isSubmitting || state.forbidden || hasUnknownWrite
+          onPressed: state.isWriteLocked || state.forbidden
               ? null
               : () => bloc.add(const TeacherStudentFormSubmitted()),
         ),
@@ -367,9 +373,87 @@ class _TeacherStudentFormSheetState extends State<_TeacherStudentFormSheet> {
           label: l10n.commonBack,
           icon: Icons.arrow_back_rounded,
           variant: AppButtonVariant.outlined,
-          onPressed: state.isSubmitting ? null : () => bloc.add(const TeacherStudentFormBackToEditRequested()),
+          onPressed: state.isWriteLocked ? null : () => bloc.add(const TeacherStudentFormBackToEditRequested()),
         ),
       ],
+    );
+  }
+
+  Widget _buildReconcileCandidatesCard(BuildContext context, TeacherStudentFormState state) {
+    final l10n = context.l10n;
+    final theme = Theme.of(context);
+    final bloc = context.read<TeacherStudentFormBloc>();
+    final candidates = state.reconcileCandidates;
+    final selected = candidates.firstWhere((c) => c.id == _selectedCandidateId, orElse: () => candidates.first);
+
+    return AppCard(
+      padding: AppSpacing.card,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Text(
+            l10n.clsReconcileCandidatesTitle,
+            style: theme.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w800),
+          ),
+          const SizedBox(height: AppSpacing.xxs),
+          Text(l10n.clsReconcileCandidatesBody, style: theme.textTheme.bodyMedium),
+          const SizedBox(height: AppSpacing.sm),
+          for (final candidate in candidates)
+            Padding(
+              padding: const EdgeInsets.only(bottom: AppSpacing.xs),
+              child: AppCard(
+                onTap: candidates.length > 1 && !state.isReconciling
+                    ? () => setState(() => _selectedCandidateId = candidate.id)
+                    : null,
+                padding: const EdgeInsets.all(AppSpacing.sm),
+                child: Row(
+                  children: [
+                    Icon(
+                      candidate.id == selected.id ? Icons.radio_button_checked_rounded : Icons.radio_button_off_rounded,
+                      size: AppSizes.iconSm,
+                      color: theme.colorScheme.primary,
+                    ),
+                    const SizedBox(width: AppSpacing.xs),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(candidate.fullName, style: theme.textTheme.titleSmall),
+                          Text(
+                            [
+                              if (candidate.studentCode.isNotEmpty)
+                                '${l10n.classroomsStudentCode}: ${candidate.studentCode}',
+                              if (candidate.birthDate != null) Formatters.date(candidate.birthDate),
+                            ].join(' · '),
+                            style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          const SizedBox(height: AppSpacing.xs),
+          AppButton(
+            label: l10n.clsReconcileConfirmExistingBtn,
+            icon: Icons.check_circle_outline_rounded,
+            loading: state.isReconciling,
+            onPressed: state.isReconciling
+                ? null
+                : () => bloc.add(TeacherStudentFormReconcileCandidateConfirmed(selected)),
+          ),
+          const SizedBox(height: AppSpacing.xs),
+          AppButton(
+            label: l10n.clsReconcileConfirmDistinctBtn,
+            icon: Icons.person_add_alt_1_outlined,
+            variant: AppButtonVariant.outlined,
+            onPressed: state.isReconciling
+                ? null
+                : () => bloc.add(const TeacherStudentFormReconcileDistinctConfirmed()),
+          ),
+        ],
+      ),
     );
   }
 
@@ -377,7 +461,7 @@ class _TeacherStudentFormSheetState extends State<_TeacherStudentFormSheet> {
     final l10n = context.l10n;
     final theme = Theme.of(context);
     final locale = Localizations.localeOf(context).languageCode;
-    final enabled = !state.isSubmitting;
+    final enabled = !state.isWriteLocked;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -530,7 +614,7 @@ class _TeacherStudentFormSheetState extends State<_TeacherStudentFormSheet> {
 
   Widget _buildEditFields(BuildContext context, TeacherStudentFormState state) {
     final l10n = context.l10n;
-    final enabled = !state.isSubmitting;
+    final enabled = !state.isWriteLocked;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [

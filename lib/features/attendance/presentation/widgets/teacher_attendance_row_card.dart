@@ -192,7 +192,9 @@ class _ChildFaceBadge extends StatelessWidget {
     const double faceSize = 40;
     return Semantics(
       button: true,
+      enabled: true,
       label: l10n.attendanceViewChildIdentity(student.fullName),
+      onTap: onTap,
       excludeSemantics: true,
       child: Tooltip(
         message: l10n.attendanceViewChildIdentity(student.fullName),
@@ -361,8 +363,10 @@ class _StatusOption extends StatelessWidget {
     final border = selected ? toneFg : theme.colorScheme.outlineVariant;
     return Semantics(
       button: true,
+      enabled: enabled,
       selected: selected,
       label: '$studentName, ${presentation.label}',
+      onTap: enabled ? onTap : null,
       excludeSemantics: true,
       child: Material(
         color: bg,
@@ -386,7 +390,7 @@ class _StatusOption extends StatelessWidget {
                     child: AppReadableText(
                       presentation.label,
                       preferSingleLine: true,
-                      minSingleLineScale: 0.78,
+                      minSingleLineScale: 0.88,
                       style: theme.textTheme.labelMedium?.copyWith(
                         color: fg,
                         fontWeight: selected ? FontWeight.w700 : FontWeight.w500,

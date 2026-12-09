@@ -74,9 +74,8 @@ void main() {
         calls++;
         return Result.success(calls == 1 ? const [_pendingItem] : const [_approvedItem]);
       });
-      when(
-        () => repo.cancelLeaveRequest('lr-1'),
-      ).thenAnswer((_) async => const Result.failure(ConflictFailure(message: 'Đơn đã được nhà trường duyệt')));
+      when(() => repo.cancelLeaveRequest('lr-1'))
+          .thenAnswer((_) async => const Result.failure(ConflictFailure(message: 'Đơn đã được nhà trường duyệt')));
       return LeaveRequestListBloc(
         GetLeaveRequests(repo),
         cancelLeaveRequest: CancelLeaveRequest(repo),
@@ -104,9 +103,8 @@ void main() {
       final formBloc = _MockLeaveFormBloc();
       final listBloc = _MockLeaveListBloc();
 
-      when(
-        () => childBloc.state,
-      ).thenReturn(const ChildSelectorState(status: LoadStatus.success, children: [_child], selectedId: 'stu-1'));
+      when(() => childBloc.state)
+          .thenReturn(const ChildSelectorState(status: LoadStatus.success, children: [_child], selectedId: 'stu-1'));
       when(() => formBloc.state).thenReturn(
         const LeaveRequestFormState(status: SubmitStatus.failure, failure: TimeoutFailure(isMutation: true)),
       );

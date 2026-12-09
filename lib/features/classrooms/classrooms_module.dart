@@ -27,6 +27,13 @@ void registerClassroomsModule(GetIt sl) {
         deleteVaccination: sl(),
       ),
     )
-    ..registerFactory(() => TeacherStudentFormBloc(createStudent: sl(), updateStudent: sl()))
+    ..registerFactory(
+      () => TeacherStudentFormBloc(
+        createStudent: sl(),
+        updateStudent: sl(),
+        getStudentDetail: sl(),
+        getClassStudents: sl(),
+      ),
+    )
     ..registerFactory(() => StudentMonthlyAttendanceBloc(getStudentAttendance: sl()));
 }

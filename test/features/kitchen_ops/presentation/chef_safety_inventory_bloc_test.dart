@@ -61,36 +61,26 @@ void main() {
         cancellation: any(named: 'cancellation'),
       ),
     ).thenAnswer((_) async => const Result.success(_safetyDay));
-    when(
-      () => repo.getFoodSamples(cancellation: any(named: 'cancellation')),
-    ).thenAnswer((_) async => const Result.success([_sampleFood]));
-    when(
-      () => repo.getInventoryAlerts(cancellation: any(named: 'cancellation')),
-    ).thenAnswer((_) async => const Result.success(KitchenInventoryAlerts()));
-    when(
-      () => repo.getInventory(cancellation: any(named: 'cancellation')),
-    ).thenAnswer((_) async => const Result.success([_sampleLot]));
-    when(
-      () => repo.getInventoryTransactions(cancellation: any(named: 'cancellation')),
-    ).thenAnswer((_) async => const Result.success(<KitchenInventoryTransaction>[]));
-    when(
-      () => repo.getIngredients(cancellation: any(named: 'cancellation')),
-    ).thenAnswer((_) async => const Result.success(<KitchenIngredient>[]));
-    when(
-      () => repo.getKitchenRequests(cancellation: any(named: 'cancellation')),
-    ).thenAnswer((_) async => const Result.success(<KitchenRequest>[]));
-    when(
-      () => repo.getProcurementItems(cancellation: any(named: 'cancellation')),
-    ).thenAnswer((_) async => const Result.failure(ForbiddenFailure(code: 'MODULE_DISABLED_BY_SUPERADMIN')));
-    when(
-      () => repo.getProcurementRequests(cancellation: any(named: 'cancellation')),
-    ).thenAnswer((_) async => const Result.failure(ForbiddenFailure(code: 'MODULE_DISABLED_BY_SUPERADMIN')));
-    when(
-      () => repo.getSuppliers(cancellation: any(named: 'cancellation')),
-    ).thenAnswer((_) async => const Result.success(<KitchenSupplier>[]));
-    when(
-      () => repo.getEquipments(cancellation: any(named: 'cancellation')),
-    ).thenAnswer((_) async => const Result.success(<KitchenEquipment>[]));
+    when(() => repo.getFoodSamples(cancellation: any(named: 'cancellation')))
+        .thenAnswer((_) async => const Result.success([_sampleFood]));
+    when(() => repo.getInventoryAlerts(cancellation: any(named: 'cancellation')))
+        .thenAnswer((_) async => const Result.success(KitchenInventoryAlerts()));
+    when(() => repo.getInventory(cancellation: any(named: 'cancellation')))
+        .thenAnswer((_) async => const Result.success([_sampleLot]));
+    when(() => repo.getInventoryTransactions(cancellation: any(named: 'cancellation')))
+        .thenAnswer((_) async => const Result.success(<KitchenInventoryTransaction>[]));
+    when(() => repo.getIngredients(cancellation: any(named: 'cancellation')))
+        .thenAnswer((_) async => const Result.success(<KitchenIngredient>[]));
+    when(() => repo.getKitchenRequests(cancellation: any(named: 'cancellation')))
+        .thenAnswer((_) async => const Result.success(<KitchenRequest>[]));
+    when(() => repo.getProcurementItems(cancellation: any(named: 'cancellation')))
+        .thenAnswer((_) async => const Result.failure(ForbiddenFailure(code: 'MODULE_DISABLED_BY_SUPERADMIN')));
+    when(() => repo.getProcurementRequests(cancellation: any(named: 'cancellation')))
+        .thenAnswer((_) async => const Result.failure(ForbiddenFailure(code: 'MODULE_DISABLED_BY_SUPERADMIN')));
+    when(() => repo.getSuppliers(cancellation: any(named: 'cancellation')))
+        .thenAnswer((_) async => const Result.success(<KitchenSupplier>[]));
+    when(() => repo.getEquipments(cancellation: any(named: 'cancellation')))
+        .thenAnswer((_) async => const Result.success(<KitchenEquipment>[]));
   });
 
   blocTest<ChefSafetyInventoryBloc, ChefSafetyInventoryState>(
@@ -160,12 +150,10 @@ void main() {
   blocTest<ChefSafetyInventoryBloc, ChefSafetyInventoryState>(
     'ghi nhận trung thực partialLoadErrors khi cảnh báo kho hoặc danh mục nguyên liệu tải lỗi',
     setUp: () {
-      when(
-        () => repo.getInventoryAlerts(cancellation: any(named: 'cancellation')),
-      ).thenAnswer((_) async => const Result.failure(NetworkFailure(message: 'Mất mạng')));
-      when(
-        () => repo.getIngredients(cancellation: any(named: 'cancellation')),
-      ).thenAnswer((_) async => const Result.failure(ServerFailure(message: '500')));
+      when(() => repo.getInventoryAlerts(cancellation: any(named: 'cancellation')))
+          .thenAnswer((_) async => const Result.failure(NetworkFailure(message: 'Mất mạng')));
+      when(() => repo.getIngredients(cancellation: any(named: 'cancellation')))
+          .thenAnswer((_) async => const Result.failure(ServerFailure(message: '500')));
     },
     build: () => ChefSafetyInventoryBloc(repo, clock: () => _fixedClock),
     act: (bloc) => bloc.add(const ChefSafetyInventoryLoaded(dateKey: _dateKey)),

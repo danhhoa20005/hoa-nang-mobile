@@ -15,10 +15,16 @@ final class StudentDetailState extends Equatable {
     this.mutationStatus = SubmitStatus.idle,
     this.mutationFailure,
     this.mutationForbidden = false,
+    bool? hasUnknownMutation,
     this.attendanceEnabled = true,
     this.nutritionEnabled = true,
     this.lastUpdated,
-  });
+  }) : hasUnknownMutation =
+           hasUnknownMutation ??
+           (mutationStatus == SubmitStatus.failure &&
+               (mutationFailure is TimeoutFailure ||
+                   mutationFailure is NetworkFailure ||
+                   mutationFailure is MalformedResponseFailure));
 
   final String? studentId;
   final LoadStatus status;
@@ -33,6 +39,9 @@ final class StudentDetailState extends Equatable {
   final SubmitStatus mutationStatus;
   final Failure? mutationFailure;
   final bool mutationForbidden;
+
+  /// `true` khi thao tác ghi sức khỏe/tăng trưởng/tiêm chủng gặp lỗi chưa xác minh (`HN9-007`).
+  final bool hasUnknownMutation;
   final bool attendanceEnabled;
   final bool nutritionEnabled;
   final DateTime? lastUpdated;
@@ -56,6 +65,7 @@ final class StudentDetailState extends Equatable {
     Failure? mutationFailure,
     bool clearMutationFailure = false,
     bool? mutationForbidden,
+    bool? hasUnknownMutation,
     bool? attendanceEnabled,
     bool? nutritionEnabled,
     DateTime? lastUpdated,
@@ -74,6 +84,7 @@ final class StudentDetailState extends Equatable {
       mutationStatus: mutationStatus ?? this.mutationStatus,
       mutationFailure: clearMutationFailure ? null : (mutationFailure ?? this.mutationFailure),
       mutationForbidden: mutationForbidden ?? this.mutationForbidden,
+      hasUnknownMutation: hasUnknownMutation ?? this.hasUnknownMutation,
       attendanceEnabled: attendanceEnabled ?? this.attendanceEnabled,
       nutritionEnabled: nutritionEnabled ?? this.nutritionEnabled,
       lastUpdated: lastUpdated ?? this.lastUpdated,
@@ -95,6 +106,7 @@ final class StudentDetailState extends Equatable {
     mutationStatus,
     mutationFailure,
     mutationForbidden,
+    hasUnknownMutation,
     attendanceEnabled,
     nutritionEnabled,
     lastUpdated,

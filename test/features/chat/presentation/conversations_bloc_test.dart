@@ -53,9 +53,8 @@ void main() {
 
     blocTest<ConversationsBloc, ConversationsState>(
       'tải danh sách thành công và lọc tìm kiếm phía client',
-      setUp: () => when(
-        () => repo.getConversations(page: 1, cancellation: any(named: 'cancellation')),
-      ).thenAnswer((_) async => const Result.success(ConversationPage(items: [_c1, _c2], page: 1, hasMore: true))),
+      setUp: () => when(() => repo.getConversations(page: 1, cancellation: any(named: 'cancellation')))
+          .thenAnswer((_) async => const Result.success(ConversationPage(items: [_c1, _c2], page: 1, hasMore: true))),
       build: build,
       act: (b) async {
         b.add(const ConversationsStarted());
@@ -71,9 +70,9 @@ void main() {
 
     blocTest<ConversationsBloc, ConversationsState>(
       'danh sách rỗng → LoadStatus.empty',
-      setUp: () => when(
-        () => repo.getConversations(page: 1, cancellation: any(named: 'cancellation')),
-      ).thenAnswer((_) async => const Result.success(ConversationPage(items: [], page: 1, hasMore: false))),
+      setUp: () =>
+          when(() => repo.getConversations(page: 1, cancellation: any(named: 'cancellation')))
+              .thenAnswer((_) async => const Result.success(ConversationPage(items: [], page: 1, hasMore: false))),
       build: build,
       act: (b) => b.add(const ConversationsStarted()),
       verify: (b) => expect(b.state.status, LoadStatus.empty),
@@ -81,9 +80,9 @@ void main() {
 
     blocTest<ConversationsBloc, ConversationsState>(
       'refresh lỗi khi đã có dữ liệu → giữ danh sách cũ và đặt failure',
-      setUp: () => when(
-        () => repo.getConversations(page: 1, cancellation: any(named: 'cancellation')),
-      ).thenAnswer((_) async => const Result.failure(NetworkFailure())),
+      setUp: () =>
+          when(() => repo.getConversations(page: 1, cancellation: any(named: 'cancellation')))
+              .thenAnswer((_) async => const Result.failure(NetworkFailure())),
       build: build,
       seed: () => const ConversationsState(status: LoadStatus.success, items: [_c1]),
       act: (b) => b.add(const ConversationsRefreshed()),
@@ -96,9 +95,8 @@ void main() {
 
     blocTest<ConversationsBloc, ConversationsState>(
       'tải thêm trang tiếp theo và loại trùng ID',
-      setUp: () => when(
-        () => repo.getConversations(page: 2, cancellation: any(named: 'cancellation')),
-      ).thenAnswer((_) async => const Result.success(ConversationPage(items: [_c1, _c2], page: 2, hasMore: false))),
+      setUp: () => when(() => repo.getConversations(page: 2, cancellation: any(named: 'cancellation')))
+          .thenAnswer((_) async => const Result.success(ConversationPage(items: [_c1, _c2], page: 2, hasMore: false))),
       build: build,
       seed: () => const ConversationsState(status: LoadStatus.success, items: [_c1], page: 1, hasMore: true),
       act: (b) => b.add(const ConversationsMoreRequested()),
@@ -121,9 +119,8 @@ void main() {
     blocTest<ChatContactsBloc, ChatContactsState>(
       'tải danh bạ và mở hội thoại (chặn double submit bằng droppable)',
       setUp: () {
-        when(
-          () => repo.getContacts(cancellation: any(named: 'cancellation')),
-        ).thenAnswer((_) async => const Result.success([_contact1]));
+        when(() => repo.getContacts(cancellation: any(named: 'cancellation')))
+            .thenAnswer((_) async => const Result.success([_contact1]));
         when(() => repo.openConversation(userId: 't1', studentId: 's1')).thenAnswer((_) async {
           await Future<void>.delayed(const Duration(milliseconds: 20));
           return const Result.success('c1');

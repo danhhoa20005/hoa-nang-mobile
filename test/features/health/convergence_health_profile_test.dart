@@ -60,9 +60,8 @@ void main() {
         ),
       ),
     );
-    when(
-      () => childBloc.state,
-    ).thenReturn(const ChildSelectorState(status: LoadStatus.success, children: [summary], selectedId: 's1'));
+    when(() => childBloc.state)
+        .thenReturn(const ChildSelectorState(status: LoadStatus.success, children: [summary], selectedId: 's1'));
     when(
       () => healthBloc.state,
     ).thenReturn(const StudentHealthState(status: LoadStatus.success, studentId: 's1', detail: detailWithBothParents));

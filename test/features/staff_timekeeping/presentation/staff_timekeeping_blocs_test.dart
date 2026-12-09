@@ -60,9 +60,9 @@ void main() {
 
     blocTest<MyTimekeepingBloc, MyTimekeepingState>(
       'dữ liệu rỗng → empty',
-      setUp: () => when(
-        () => repo.getMyTimekeeping(cancellation: any(named: 'cancellation')),
-      ).thenAnswer((_) async => const Result.success(MyTimekeepingData())),
+      setUp: () =>
+          when(() => repo.getMyTimekeeping(cancellation: any(named: 'cancellation')))
+              .thenAnswer((_) async => const Result.success(MyTimekeepingData())),
       build: build,
       act: (b) => b.add(const MyTimekeepingLoaded()),
       expect: () => [
@@ -78,9 +78,8 @@ void main() {
           await Future<void>.delayed(const Duration(milliseconds: 25));
           return const Result.success(_correction);
         });
-        when(
-          () => repo.getMyTimekeeping(cancellation: any(named: 'cancellation')),
-        ).thenAnswer((_) async => const Result.success(MyTimekeepingData(corrections: [_correction])));
+        when(() => repo.getMyTimekeeping(cancellation: any(named: 'cancellation')))
+            .thenAnswer((_) async => const Result.success(MyTimekeepingData(corrections: [_correction])));
       },
       build: build,
       act: (b) {
@@ -115,12 +114,10 @@ void main() {
             ),
           ),
         );
-        when(
-          () => repo.submitAdjustment('a1', version: 1),
-        ).thenAnswer((_) async => const Result.failure(ConflictFailure(code: 'VERSION_CONFLICT')));
-        when(
-          () => repo.getMyTimekeeping(cancellation: any(named: 'cancellation')),
-        ).thenAnswer((_) async => const Result.success(MyTimekeepingData()));
+        when(() => repo.submitAdjustment('a1', version: 1))
+            .thenAnswer((_) async => const Result.failure(ConflictFailure(code: 'VERSION_CONFLICT')));
+        when(() => repo.getMyTimekeeping(cancellation: any(named: 'cancellation')))
+            .thenAnswer((_) async => const Result.success(MyTimekeepingData()));
         var getAdjCalls = 0;
         when(
           () => repo.getAdjustments(
@@ -166,9 +163,8 @@ void main() {
       final slowReload = Completer<Result<MyTimekeepingData>>();
       Cancellation? reloadCancel;
       var getCalls = 0;
-      when(
-        () => repo.submitCorrection(any(), cancellation: any(named: 'cancellation')),
-      ).thenAnswer((_) async => const Result.success(_correction));
+      when(() => repo.submitCorrection(any(), cancellation: any(named: 'cancellation')))
+          .thenAnswer((_) async => const Result.success(_correction));
       when(() => repo.getMyTimekeeping(cancellation: any(named: 'cancellation'))).thenAnswer((inv) {
         getCalls++;
         if (getCalls == 1) {

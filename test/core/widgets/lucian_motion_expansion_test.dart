@@ -323,9 +323,8 @@ void main() {
                       },
                     ),
                     TextButton(
-                      onPressed: () => Navigator.of(
-                        context,
-                      ).push(MaterialPageRoute<void>(builder: (_) => const Scaffold(body: Text('Trang chi tiết')))),
+                      onPressed: () => Navigator.of(context)
+                          .push(MaterialPageRoute<void>(builder: (_) => const Scaffold(body: Text('Trang chi tiết')))),
                       child: const Text('Mở trang'),
                     ),
                   ],

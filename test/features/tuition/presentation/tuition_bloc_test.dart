@@ -65,9 +65,9 @@ void main() {
 
     blocTest<TuitionListBloc, TuitionListState>(
       'tải danh sách hóa đơn thành công và tính đúng totalRemaining',
-      setUp: () => when(
-        () => repo.getStudentInvoices('stu-1', cancellation: any(named: 'cancellation')),
-      ).thenAnswer((_) async => const Result.success([_inv1])),
+      setUp: () =>
+          when(() => repo.getStudentInvoices('stu-1', cancellation: any(named: 'cancellation')))
+              .thenAnswer((_) async => const Result.success([_inv1])),
       build: build,
       act: (b) => b.add(const TuitionListStarted('stu-1')),
       expect: () => [
@@ -197,12 +197,10 @@ void main() {
     blocTest<TuitionDetailBloc, TuitionDetailState>(
       'có initialInvoice từ extra → không cần gọi lại danh sách hóa đơn, chỉ tải payment & adjustments',
       setUp: () {
-        when(
-          () => repo.getInvoicePayments('inv-1', cancellation: any(named: 'cancellation')),
-        ).thenAnswer((_) async => const Result.success([_payment]));
-        when(
-          () => repo.getInvoiceAdjustments('inv-1', cancellation: any(named: 'cancellation')),
-        ).thenAnswer((_) async => const Result.success([]));
+        when(() => repo.getInvoicePayments('inv-1', cancellation: any(named: 'cancellation')))
+            .thenAnswer((_) async => const Result.success([_payment]));
+        when(() => repo.getInvoiceAdjustments('inv-1', cancellation: any(named: 'cancellation')))
+            .thenAnswer((_) async => const Result.success([]));
       },
       build: build,
       act: (b) => b.add(const TuitionDetailStarted(invoiceId: 'inv-1', initialInvoice: _inv1, studentId: 'stu-1')),
@@ -232,15 +230,12 @@ void main() {
     blocTest<TuitionDetailBloc, TuitionDetailState>(
       'fallback tải lại GET /finance/tuition/student/:studentId khi không có extra',
       setUp: () {
-        when(
-          () => repo.getStudentInvoices('stu-1', cancellation: any(named: 'cancellation')),
-        ).thenAnswer((_) async => const Result.success([_inv1]));
-        when(
-          () => repo.getInvoicePayments('inv-1', cancellation: any(named: 'cancellation')),
-        ).thenAnswer((_) async => const Result.success([_payment]));
-        when(
-          () => repo.getInvoiceAdjustments('inv-1', cancellation: any(named: 'cancellation')),
-        ).thenAnswer((_) async => const Result.failure(NetworkFailure()));
+        when(() => repo.getStudentInvoices('stu-1', cancellation: any(named: 'cancellation')))
+            .thenAnswer((_) async => const Result.success([_inv1]));
+        when(() => repo.getInvoicePayments('inv-1', cancellation: any(named: 'cancellation')))
+            .thenAnswer((_) async => const Result.success([_payment]));
+        when(() => repo.getInvoiceAdjustments('inv-1', cancellation: any(named: 'cancellation')))
+            .thenAnswer((_) async => const Result.failure(NetworkFailure()));
       },
       build: build,
       act: (b) => b.add(const TuitionDetailStarted(invoiceId: 'inv-1', studentId: 'stu-1')),
@@ -268,9 +263,8 @@ void main() {
     blocTest<TuitionDetailBloc, TuitionDetailState>(
       'refresh hóa đơn đã bị xóa trên server → xóa invoice cũ và trả NotFoundFailure',
       setUp: () {
-        when(
-          () => repo.getStudentInvoices('stu-1', cancellation: any(named: 'cancellation')),
-        ).thenAnswer((_) async => const Result.success([]));
+        when(() => repo.getStudentInvoices('stu-1', cancellation: any(named: 'cancellation')))
+            .thenAnswer((_) async => const Result.success([]));
       },
       build: build,
       seed: () =>
@@ -289,9 +283,9 @@ void main() {
 
     blocTest<TuitionReceiptBloc, TuitionReceiptState>(
       'tải biên lai thành công',
-      setUp: () => when(
-        () => repo.getPaymentReceipt('pay-1', cancellation: any(named: 'cancellation')),
-      ).thenAnswer((_) async => const Result.success(_receipt)),
+      setUp: () =>
+          when(() => repo.getPaymentReceipt('pay-1', cancellation: any(named: 'cancellation')))
+              .thenAnswer((_) async => const Result.success(_receipt)),
       build: build,
       act: (b) => b.add(const TuitionReceiptStarted('pay-1')),
       expect: () => [

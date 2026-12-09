@@ -1,5 +1,7 @@
 import 'package:flutter/foundation.dart';
 
+import '../../core/platform/external_link_launcher.dart';
+
 /// Môi trường build của ứng dụng.
 enum AppEnvironment { development, staging, production }
 
@@ -25,6 +27,7 @@ class AppConfig {
     this.supportUrl,
     this.accountDeletionUrl,
     this.enableGitHubSelfUpdate = false,
+    this.enableChat = true,
     this.fcmEnabled = false,
     this.fcmProdApproved = false,
     this.fcmDevTest = false,
@@ -39,6 +42,9 @@ class AppConfig {
     const supportUrl = String.fromEnvironment('SUPPORT_URL');
     const deletionUrl = String.fromEnvironment('ACCOUNT_DELETION_URL');
     const selfUpdateFlag = String.fromEnvironment('ENABLE_GITHUB_SELF_UPDATE');
+    const chatEnabledFlag = String.fromEnvironment('CHAT_ENABLED');
+    const requireStoreUrlsFlag = String.fromEnvironment('REQUIRE_STORE_URLS');
+    const requireDeletionUrlFlag = String.fromEnvironment('REQUIRE_ACCOUNT_DELETION_URL');
     const fcmEnabledFlag = String.fromEnvironment('FCM_ENABLED');
     const fcmProdApprovedFlag = String.fromEnvironment('FCM_PROD_APPROVED');
     const fcmDevTestFlag = String.fromEnvironment('FCM_DEV_TEST');
@@ -53,6 +59,9 @@ class AppConfig {
       supportUrl: supportUrl,
       accountDeletionUrl: deletionUrl,
       enableGitHubSelfUpdate: selfUpdateFlag,
+      enableChat: chatEnabledFlag,
+      enforceStoreUrls: _parseBoolFlag(requireStoreUrlsFlag),
+      requireAccountDeletionUrl: requireDeletionUrlFlag.trim().isEmpty ? true : _parseBoolFlag(requireDeletionUrlFlag),
       fcmEnabled: fcmEnabledFlag,
       fcmProdApproved: fcmProdApprovedFlag,
       fcmDevTest: fcmDevTestFlag,
@@ -70,6 +79,9 @@ class AppConfig {
     String? supportUrl,
     String? accountDeletionUrl,
     String? enableGitHubSelfUpdate,
+    String? enableChat,
+    bool enforceStoreUrls = false,
+    bool requireAccountDeletionUrl = true,
     String? fcmEnabled,
     String? fcmProdApproved,
     String? fcmDevTest,
@@ -132,6 +144,30 @@ class AppConfig {
       AppDistributionChannel.dev => explicitSelfUpdate ?? (!isReleaseMode && environment == AppEnvironment.development),
     };
 
+    final resolvedChatEnabled = switch ((enableChat ?? '').trim().toLowerCase()) {
+      '' => true,
+      'true' || '1' || 'yes' => true,
+      'false' || '0' || 'no' => false,
+      _ => throw AppConfigException('Invalid CHAT_ENABLED: $enableChat'),
+    };
+
+    final parsedPrivacyUrl = _parseOptionalHttps(privacyPolicyUrl);
+    final parsedTermsUrl = _parseOptionalHttps(termsUrl);
+    final parsedSupportUrl = _parseOptionalHttps(supportUrl);
+    final parsedAccountDeletionUrl = _parseOptionalHttps(accountDeletionUrl);
+
+    if (enforceStoreUrls && resolvedChannel == AppDistributionChannel.store) {
+      final missing = <String>[
+        if (parsedPrivacyUrl == null) 'PRIVACY_POLICY_URL',
+        if (parsedTermsUrl == null) 'TERMS_URL',
+        if (parsedSupportUrl == null) 'SUPPORT_URL',
+        if (requireAccountDeletionUrl && parsedAccountDeletionUrl == null) 'ACCOUNT_DELETION_URL',
+      ];
+      if (missing.isNotEmpty) {
+        throw AppConfigException('Missing or invalid public HTTPS Store URLs: ${missing.join(', ')}');
+      }
+    }
+
     // MF-16: FCM mặc định TẮT ở mọi bản build; ở production / kReleaseMode luôn khóa cứng
     // trừ khi cả FCM_ENABLED=true và FCM_PROD_APPROVED=true được phê duyệt sau M3/M4.
     final requestedFcm = _parseBoolFlag(fcmEnabled);
@@ -144,11 +180,12 @@ class AppConfig {
       environment: environment,
       channel: resolvedChannel,
       apiBaseUrl: trimmed,
-      privacyPolicyUrl: _parseOptionalHttps(privacyPolicyUrl),
-      termsUrl: _parseOptionalHttps(termsUrl),
-      supportUrl: _parseOptionalHttps(supportUrl),
-      accountDeletionUrl: _parseOptionalHttps(accountDeletionUrl),
+      privacyPolicyUrl: parsedPrivacyUrl,
+      termsUrl: parsedTermsUrl,
+      supportUrl: parsedSupportUrl,
+      accountDeletionUrl: parsedAccountDeletionUrl,
       enableGitHubSelfUpdate: resolvedSelfUpdate,
+      enableChat: resolvedChatEnabled,
       fcmEnabled: resolvedFcmEnabled,
       fcmProdApproved: isProdLike && resolvedFcmEnabled && prodApproved,
       fcmDevTest: resolvedFcmDevTest,
@@ -160,12 +197,12 @@ class AppConfig {
     _ => false,
   };
 
-  /// Chỉ chấp nhận URL công khai HTTPS hợp lệ cho các trang pháp lý/hỗ trợ (HN-007/HN-008).
+  /// Chỉ chấp nhận URL công khai HTTPS hợp lệ cho các trang pháp lý/hỗ trợ (HN-007/HN-008/HN9-014).
+  /// Từ chối URL rỗng, `http://`, IP nội bộ/loopback, `localhost`, `.local`, `.invalid` và `example.*`.
   static String? _parseOptionalHttps(String? raw) {
     final trimmed = raw?.trim() ?? '';
     if (trimmed.isEmpty) return null;
-    final uri = Uri.tryParse(trimmed);
-    if (uri == null || uri.scheme != 'https' || uri.host.isEmpty) return null;
+    if (!ExternalLinkLauncher.isValidPublicHttpsUrl(trimmed)) return null;
     return trimmed;
   }
 
@@ -187,6 +224,9 @@ class AppConfig {
 
   /// Cho phép kiểm tra bản phát hành qua GitHub Releases cho bản cài nội bộ (mặc định tắt ở bản Store).
   final bool enableGitHubSelfUpdate;
+
+  /// Cho phép bật/tắt phân hệ nhắn tin hai chiều ở cấp bản dựng (`--dart-define=CHAT_ENABLED`, mặc định `true`).
+  final bool enableChat;
 
   /// Cho phép khởi tạo và đăng ký Firebase Cloud Messaging có điều kiện (mặc định `false` — MF-16).
   final bool fcmEnabled;

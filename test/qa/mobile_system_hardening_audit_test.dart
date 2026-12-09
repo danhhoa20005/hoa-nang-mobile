@@ -461,32 +461,30 @@ void main() {
       expect((await repo.getPaymentReceipt('')).failureOrNull, isA<ValidationFailure>());
       verifyZeroInteractions(client);
 
-      when(
-        () => client.get(ApiEndpoints.paymentsByInvoice('inv-1'), cancellation: any(named: 'cancellation')),
-      ).thenAnswer(
-        (_) async => {
-          'data': [
-            {'_id': 'p1', 'invoiceId': 'inv-1', 'receiptNumber': 'PT-1', 'amount': 1000000, 'method': 'cash'},
-            {
-              '_id': 'p-leak',
-              'invoiceId': 'inv-other-child',
-              'receiptNumber': 'PT-9',
-              'amount': 2000000,
-              'method': 'cash',
+      when(() => client.get(ApiEndpoints.paymentsByInvoice('inv-1'), cancellation: any(named: 'cancellation')))
+          .thenAnswer(
+            (_) async => {
+              'data': [
+                {'_id': 'p1', 'invoiceId': 'inv-1', 'receiptNumber': 'PT-1', 'amount': 1000000, 'method': 'cash'},
+                {
+                  '_id': 'p-leak',
+                  'invoiceId': 'inv-other-child',
+                  'receiptNumber': 'PT-9',
+                  'amount': 2000000,
+                  'method': 'cash',
+                },
+              ],
             },
-          ],
-        },
-      );
-      when(
-        () => client.get(ApiEndpoints.invoiceAdjustments('inv-1'), cancellation: any(named: 'cancellation')),
-      ).thenAnswer(
-        (_) async => {
-          'data': [
-            {'_id': 'a1', 'invoiceId': 'inv-1', 'type': 'discount', 'amount': 200000, 'reason': 'Giảm học phí'},
-            {'_id': 'a-leak', 'invoiceId': 'inv-other', 'type': 'refund', 'amount': 500000, 'reason': 'Rò rỉ'},
-          ],
-        },
-      );
+          );
+      when(() => client.get(ApiEndpoints.invoiceAdjustments('inv-1'), cancellation: any(named: 'cancellation')))
+          .thenAnswer(
+            (_) async => {
+              'data': [
+                {'_id': 'a1', 'invoiceId': 'inv-1', 'type': 'discount', 'amount': 200000, 'reason': 'Giảm học phí'},
+                {'_id': 'a-leak', 'invoiceId': 'inv-other', 'type': 'refund', 'amount': 500000, 'reason': 'Rò rỉ'},
+              ],
+            },
+          );
 
       // AUD-03 fail-closed upgrade: mixed response containing cross-invoice record MUST fail closed with ForbiddenFailure.
       expect((await repo.getInvoicePayments('inv-1')).failureOrNull, isA<ForbiddenFailure>());
@@ -689,9 +687,8 @@ void main() {
         content: CareContent(meals: 'Ăn sáng hết suất'),
       );
 
-      when(
-        () => careRepo.getClassCareReports('cls-1', cancellation: any(named: 'cancellation')),
-      ).thenAnswer((_) async => const Result.success([morningReport]));
+      when(() => careRepo.getClassCareReports('cls-1', cancellation: any(named: 'cancellation')))
+          .thenAnswer((_) async => const Result.success([morningReport]));
       when(
         () => stuRepo.getClassStudents(
           classroomId: 'cls-1',
@@ -710,9 +707,8 @@ void main() {
           ),
         ),
       );
-      when(
-        () => careRepo.saveClassCareReport(any()),
-      ).thenAnswer((_) async => const Result.failure(TimeoutFailure(isMutation: true)));
+      when(() => careRepo.saveClassCareReport(any()))
+          .thenAnswer((_) async => const Result.failure(TimeoutFailure(isMutation: true)));
 
       final bloc = TeacherCareBloc(
         getReports: GetClassCareReports(careRepo),
@@ -832,12 +828,10 @@ void main() {
       'TeacherHomeBloc không gọi fallback getAttendanceClassOverview khi getClassOverview bị TimeoutFailure',
       () async {
         final repo = _MockTeacherHomeRepository();
-        when(
-          () => repo.getClassOverview('cls-1', cancellation: any(named: 'cancellation')),
-        ).thenAnswer((_) async => const Result.failure(TimeoutFailure()));
-        when(
-          () => repo.getPendingLeaves('cls-1', cancellation: any(named: 'cancellation')),
-        ).thenAnswer((_) async => const Result.success([]));
+        when(() => repo.getClassOverview('cls-1', cancellation: any(named: 'cancellation')))
+            .thenAnswer((_) async => const Result.failure(TimeoutFailure()));
+        when(() => repo.getPendingLeaves('cls-1', cancellation: any(named: 'cancellation')))
+            .thenAnswer((_) async => const Result.success([]));
         when(
           () => repo.getPickupOverview(
             'cls-1',
@@ -856,15 +850,12 @@ void main() {
             cancellation: any(named: 'cancellation'),
           ),
         ).thenAnswer((_) async => const Result.success(TodayCareOverview(hasSentClassReport: false)));
-        when(
-          () => repo.getDietaryAlerts('cls-1', cancellation: any(named: 'cancellation')),
-        ).thenAnswer((_) async => const Result.success(DietaryAlertsOverview(classroomName: 'Mầm 1', count: 0)));
-        when(
-          () => repo.getUnreadNotificationCount(cancellation: any(named: 'cancellation')),
-        ).thenAnswer((_) async => const Result.success(0));
-        when(
-          () => repo.getOperationalAlerts(cancellation: any(named: 'cancellation')),
-        ).thenAnswer((_) async => const Result.success([]));
+        when(() => repo.getDietaryAlerts('cls-1', cancellation: any(named: 'cancellation')))
+            .thenAnswer((_) async => const Result.success(DietaryAlertsOverview(classroomName: 'Mầm 1', count: 0)));
+        when(() => repo.getUnreadNotificationCount(cancellation: any(named: 'cancellation')))
+            .thenAnswer((_) async => const Result.success(0));
+        when(() => repo.getOperationalAlerts(cancellation: any(named: 'cancellation')))
+            .thenAnswer((_) async => const Result.success([]));
 
         final bloc = TeacherHomeBloc(repository: repo, clock: () => DateTime.utc(2026, 12, 7, 8));
         addTearDown(bloc.close);
@@ -980,9 +971,8 @@ void main() {
     test('ChatContactsBloc & PersonalProfileBloc chặn GET cũ đến trễ ghi đè kết quả tìm kiếm / PUT mới', () async {
       final chatRepo = _MockChatRepository();
       final initialContactsGate = Completer<Result<List<ChatContact>>>();
-      when(
-        () => chatRepo.getContacts(search: null, cancellation: any(named: 'cancellation')),
-      ).thenAnswer((_) => initialContactsGate.future);
+      when(() => chatRepo.getContacts(search: null, cancellation: any(named: 'cancellation')))
+          .thenAnswer((_) => initialContactsGate.future);
       when(
         () => chatRepo.getContacts(
           search: 'An',
@@ -1117,18 +1107,14 @@ void main() {
           status: 'unpaid',
         );
 
-        when(
-          () => repo.getAccountingPeriod(any(), cancellation: any(named: 'cancellation')),
-        ).thenAnswer((_) async => const Result.failure(NotFoundFailure()));
-        when(
-          () => repo.getFinanceClassrooms(cancellation: any(named: 'cancellation')),
-        ).thenAnswer((_) async => const Result.success([]));
-        when(
-          () => repo.getFeeSchedules(any(), cancellation: any(named: 'cancellation')),
-        ).thenAnswer((_) async => const Result.success([]));
-        when(
-          () => repo.getRefundRequests(cancellation: any(named: 'cancellation')),
-        ).thenAnswer((_) async => const Result.success([]));
+        when(() => repo.getAccountingPeriod(any(), cancellation: any(named: 'cancellation')))
+            .thenAnswer((_) async => const Result.failure(NotFoundFailure()));
+        when(() => repo.getFinanceClassrooms(cancellation: any(named: 'cancellation')))
+            .thenAnswer((_) async => const Result.success([]));
+        when(() => repo.getFeeSchedules(any(), cancellation: any(named: 'cancellation')))
+            .thenAnswer((_) async => const Result.success([]));
+        when(() => repo.getRefundRequests(cancellation: any(named: 'cancellation')))
+            .thenAnswer((_) async => const Result.success([]));
         when(
           () => repo.getDebtReport(
             periodKey: any(named: 'periodKey'),
@@ -1229,12 +1215,10 @@ void main() {
           ),
         );
       });
-      when(
-        () => repo.getAccountingSummary(any(), cancellation: any(named: 'cancellation')),
-      ).thenAnswer((_) async => const Result.failure(NotFoundFailure()));
-      when(
-        () => repo.getAccountingPeriod(any(), cancellation: any(named: 'cancellation')),
-      ).thenAnswer((_) async => const Result.failure(NotFoundFailure()));
+      when(() => repo.getAccountingSummary(any(), cancellation: any(named: 'cancellation')))
+          .thenAnswer((_) async => const Result.failure(NotFoundFailure()));
+      when(() => repo.getAccountingPeriod(any(), cancellation: any(named: 'cancellation')))
+          .thenAnswer((_) async => const Result.failure(NotFoundFailure()));
       when(
         () => repo.getPayrollAuditLogs(
           page: any(named: 'page'),
@@ -1333,9 +1317,8 @@ void main() {
     test('GuardDashboardBloc giữ nguyên lịch đón cũ và báo cảnh báo khi getScheduledPickups lỗi lúc refresh', () async {
       final repo = _MockGuardOpsRepository();
       var pickupCall = 0;
-      when(
-        () => repo.getEmergencyMode(cancellation: any(named: 'cancellation')),
-      ).thenAnswer((_) async => const Result.success(null));
+      when(() => repo.getEmergencyMode(cancellation: any(named: 'cancellation')))
+          .thenAnswer((_) async => const Result.success(null));
       when(
         () => repo.getDashboard(
           dateKey: any(named: 'dateKey'),
@@ -1348,9 +1331,8 @@ void main() {
           cancellation: any(named: 'cancellation'),
         ),
       ).thenAnswer((_) async => const Result.success([]));
-      when(
-        () => repo.getIncidents(cancellation: any(named: 'cancellation')),
-      ).thenAnswer((_) async => const Result.success([]));
+      when(() => repo.getIncidents(cancellation: any(named: 'cancellation')))
+          .thenAnswer((_) async => const Result.success([]));
       when(
         () => repo.getDeliveries(
           dateKey: any(named: 'dateKey'),
@@ -1409,15 +1391,12 @@ void main() {
     test('MyTimekeepingBloc không xóa SubmitStatus.submitting khi MyTimekeepingRefreshed chạy song song', () async {
       final repo = _MockStaffTimekeepingRepository();
       final submitGate = Completer<Result<TimekeepingCorrection>>();
-      when(
-        () => repo.getMyTimekeeping(cancellation: any(named: 'cancellation')),
-      ).thenAnswer((_) async => const Result.success(MyTimekeepingData(records: [], corrections: [])));
-      when(
-        () => repo.getAdjustments(cancellation: any(named: 'cancellation')),
-      ).thenAnswer((_) async => const Result.success([]));
-      when(
-        () => repo.submitCorrection(any(), cancellation: any(named: 'cancellation')),
-      ).thenAnswer((_) => submitGate.future);
+      when(() => repo.getMyTimekeeping(cancellation: any(named: 'cancellation')))
+          .thenAnswer((_) async => const Result.success(MyTimekeepingData(records: [], corrections: [])));
+      when(() => repo.getAdjustments(cancellation: any(named: 'cancellation')))
+          .thenAnswer((_) async => const Result.success([]));
+      when(() => repo.submitCorrection(any(), cancellation: any(named: 'cancellation')))
+          .thenAnswer((_) => submitGate.future);
 
       final bloc = MyTimekeepingBloc(
         getMyTimekeeping: GetMyTimekeeping(repo),

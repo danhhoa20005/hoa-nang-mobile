@@ -52,9 +52,8 @@ class TimesheetsView extends StatelessWidget {
               ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(l10n.timekeepingTimesheetResponded)));
             } else if (state.respondStatus == SubmitStatus.failure && state.respondFailure != null) {
               if (state.respondFailure is TimeoutFailure || state.respondFailure is NetworkFailure) return;
-              ScaffoldMessenger.of(
-                context,
-              ).showSnackBar(SnackBar(content: Text(failureMessage(l10n, state.respondFailure!))));
+              ScaffoldMessenger.of(context)
+                  .showSnackBar(SnackBar(content: Text(failureMessage(l10n, state.respondFailure!))));
             }
           },
         ),

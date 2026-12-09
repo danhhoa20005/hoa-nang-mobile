@@ -74,9 +74,8 @@ void main() {
     blocTest<TeacherPickupBloc, TeacherPickupState>(
       'bàn giao thất bại (500 / timeout) KHÔNG đổi trạng thái trẻ (no optimistic update)',
       setUp: () {
-        when(
-          () => repo.directHandover(any()),
-        ).thenAnswer((_) async => const Result.failure(TimeoutFailure(isMutation: true)));
+        when(() => repo.directHandover(any()))
+            .thenAnswer((_) async => const Result.failure(TimeoutFailure(isMutation: true)));
       },
       build: build,
       seed: () => const TeacherPickupState(classroomId: 'c1', status: LoadStatus.success, classRoster: _roster),
@@ -169,9 +168,8 @@ void main() {
     blocTest<TeacherPickupBloc, TeacherPickupState>(
       'undo bàn giao BẮT BUỘC lý do: lý do rỗng bị chặn, lý do hợp lệ gọi server và reload roster',
       setUp: () {
-        when(
-          () => repo.undoHandover(pickupId: 'cp3', reason: 'Bấm nhầm học sinh'),
-        ).thenAnswer((_) async => const Result.success('Đã hoàn tác'));
+        when(() => repo.undoHandover(pickupId: 'cp3', reason: 'Bấm nhầm học sinh'))
+            .thenAnswer((_) async => const Result.success('Đã hoàn tác'));
         when(
           () => repo.getClassRoster(
             classroomId: 'c1',

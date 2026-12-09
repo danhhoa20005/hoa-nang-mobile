@@ -64,12 +64,10 @@ void main() {
 
   setUp(() {
     repo = _MockAccountingRepo();
-    when(
-      () => repo.getAccountingPeriod('2026-12', cancellation: any(named: 'cancellation')),
-    ).thenAnswer((_) async => const Result.success(_openPeriod));
-    when(
-      () => repo.getFinanceClassrooms(cancellation: any(named: 'cancellation')),
-    ).thenAnswer((_) async => const Result.success(_classrooms));
+    when(() => repo.getAccountingPeriod('2026-12', cancellation: any(named: 'cancellation')))
+        .thenAnswer((_) async => const Result.success(_openPeriod));
+    when(() => repo.getFinanceClassrooms(cancellation: any(named: 'cancellation')))
+        .thenAnswer((_) async => const Result.success(_classrooms));
     when(
       () => repo.getInvoices(
         periodKey: any(named: 'periodKey'),
@@ -99,12 +97,10 @@ void main() {
         ),
       ),
     );
-    when(
-      () => repo.getFeeSchedules('12-2026', cancellation: any(named: 'cancellation')),
-    ).thenAnswer((_) async => const Result.success([]));
-    when(
-      () => repo.getRefundRequests(cancellation: any(named: 'cancellation')),
-    ).thenAnswer((_) async => const Result.success([]));
+    when(() => repo.getFeeSchedules('12-2026', cancellation: any(named: 'cancellation')))
+        .thenAnswer((_) async => const Result.success([]));
+    when(() => repo.getRefundRequests(cancellation: any(named: 'cancellation')))
+        .thenAnswer((_) async => const Result.success([]));
   });
 
   blocTest<AccountantTuitionBloc, AccountantTuitionState>(
@@ -156,9 +152,8 @@ void main() {
   blocTest<AccountantTuitionBloc, AccountantTuitionState>(
     'khi server từ chối ghi thanh toán giữ nguyên số dư nợ cũ và báo submitFailure',
     build: () {
-      when(
-        () => repo.recordPayment(any()),
-      ).thenAnswer((_) async => const Result.failure(ConflictFailure(message: 'Kỳ kế toán đã khóa')));
+      when(() => repo.recordPayment(any()))
+          .thenAnswer((_) async => const Result.failure(ConflictFailure(message: 'Kỳ kế toán đã khóa')));
       return AccountantTuitionBloc(repo, initialMonth: _month);
     },
     act: (bloc) async {
@@ -180,9 +175,8 @@ void main() {
   blocTest<AccountantTuitionBloc, AccountantTuitionState>(
     'lỗi TimeoutFailure giữ writeRecoveryFailure bền vững và xóa sạch khi tải lại trạng thái',
     build: () {
-      when(
-        () => repo.recordPayment(any()),
-      ).thenAnswer((_) async => const Result.failure(TimeoutFailure(message: 'Quá hạn kết nối', isMutation: true)));
+      when(() => repo.recordPayment(any()))
+          .thenAnswer((_) async => const Result.failure(TimeoutFailure(message: 'Quá hạn kết nối', isMutation: true)));
       return AccountantTuitionBloc(repo, initialMonth: _month);
     },
     act: (bloc) async {

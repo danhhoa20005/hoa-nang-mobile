@@ -109,9 +109,8 @@ void main() {
   blocTest<ChefDailyBloc, ChefDailyState>(
     'ChefDailyCookedRecorded gọi PUT cooked thành công và tải lại dữ liệu ngày',
     setUp: () {
-      when(
-        () => repo.recordCooked(classroomId: 'c1', dateKey: _dateKey, count: 22, note: ''),
-      ).thenAnswer((_) async => const Result.success(_sampleOp));
+      when(() => repo.recordCooked(classroomId: 'c1', dateKey: _dateKey, count: 22, note: ''))
+          .thenAnswer((_) async => const Result.success(_sampleOp));
     },
     build: () => ChefDailyBloc(repo, clock: () => _fixedClock),
     seed: () => const ChefDailyState(status: LoadStatus.success, dateKey: _dateKey, servingPlan: _samplePlan),
@@ -363,9 +362,8 @@ void main() {
   blocTest<ChefDailyBloc, ChefDailyState>(
     'F-25 P0-4: khi ghi nấu suất gặp TimeoutFailure, đặt writeRecoveryFailure để yêu cầu tải lại trước khi thử lại',
     setUp: () {
-      when(
-        () => repo.recordCooked(classroomId: 'c1', dateKey: _dateKey, count: 22, note: ''),
-      ).thenAnswer((_) async => const Result.failure(TimeoutFailure(isMutation: true)));
+      when(() => repo.recordCooked(classroomId: 'c1', dateKey: _dateKey, count: 22, note: ''))
+          .thenAnswer((_) async => const Result.failure(TimeoutFailure(isMutation: true)));
     },
     build: () => ChefDailyBloc(repo, clock: () => _fixedClock),
     seed: () => const ChefDailyState(status: LoadStatus.success, dateKey: _dateKey, servingPlan: _samplePlan),

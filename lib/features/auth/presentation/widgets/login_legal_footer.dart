@@ -6,6 +6,7 @@ import '../../../../app/di/injector.dart';
 import '../../../../app/router/app_paths.dart';
 import '../../../../app/theme/app_tokens.dart';
 import '../../../../core/localization/l10n.dart';
+import '../../../../core/platform/external_link_launcher.dart';
 import '../../../../core/widgets/app_dialogs.dart';
 import '../../../../core/widgets/lucian_copy_button.dart';
 
@@ -14,10 +15,12 @@ import '../../../../core/widgets/lucian_copy_button.dart';
 /// Cho phép truy cập trực tiếp Quyền riêng tư (`/privacy`), Điều khoản (`/terms`) và Hỗ trợ
 /// trước khi nhập tài khoản để đáp ứng tiêu chuẩn App Store / Play Store.
 class LoginLegalFooter extends StatelessWidget {
-  const LoginLegalFooter({super.key, this.configOverride});
+  const LoginLegalFooter({super.key, this.configOverride, this.linkLauncher = const ExternalLinkLauncher()});
 
   /// Tùy chọn truyền [AppConfig] trong kiểm thử widget mà không phụ thuộc GetIt.
   final AppConfig? configOverride;
+
+  final ExternalLinkLauncher linkLauncher;
 
   AppConfig? _resolveConfig() {
     if (configOverride != null) return configOverride;
@@ -51,7 +54,7 @@ class LoginLegalFooter extends StatelessWidget {
           children: [
             Text(l.settingsSupportMessage, style: Theme.of(dialogCtx).textTheme.bodyMedium),
             const SizedBox(height: AppSpacing.md),
-            _SupportUrlRow(url: supportUrl),
+            _SupportUrlRow(url: supportUrl, linkLauncher: linkLauncher),
           ],
         ),
         actions: [TextButton(onPressed: () => Navigator.of(dialogCtx).pop(), child: Text(l.commonClose))],
@@ -89,9 +92,10 @@ class LoginLegalFooter extends StatelessWidget {
 }
 
 class _SupportUrlRow extends StatelessWidget {
-  const _SupportUrlRow({required this.url});
+  const _SupportUrlRow({required this.url, required this.linkLauncher});
 
   final String url;
+  final ExternalLinkLauncher linkLauncher;
 
   @override
   Widget build(BuildContext context) {
@@ -112,6 +116,20 @@ class _SupportUrlRow extends StatelessWidget {
             ),
           ),
           const SizedBox(width: AppSpacing.xs),
+          IconButton(
+            key: const ValueKey<String>('login.openSupportLink'),
+            tooltip: context.l10n.settingsOpenExternalLink,
+            constraints: const BoxConstraints(minWidth: AppSizes.minTouch, minHeight: AppSizes.minTouch),
+            onPressed: () async {
+              final opened = await linkLauncher.open(url);
+              if (!opened && context.mounted) {
+                ScaffoldMessenger.maybeOf(context)
+                  ?..hideCurrentSnackBar()
+                  ..showSnackBar(SnackBar(content: Text(context.l10n.settingsExternalLinkOpenFailed)));
+              }
+            },
+            icon: const Icon(Icons.open_in_new_rounded),
+          ),
           LucianCopyButton(text: url),
         ],
       ),

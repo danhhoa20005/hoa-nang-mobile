@@ -34,9 +34,8 @@ void main() {
 
   setUp(() {
     repo = _MockParentHomeRepo();
-    when(
-      () => repo.getUnreadNotifications(cancellation: any(named: 'cancellation')),
-    ).thenAnswer((_) async => const Result.success(2));
+    when(() => repo.getUnreadNotifications(cancellation: any(named: 'cancellation')))
+        .thenAnswer((_) async => const Result.success(2));
     when(
       () => repo.getTodayAttendance(
         studentId: any(named: 'studentId'),
@@ -331,78 +330,75 @@ void main() {
       await bloc.close();
     });
 
-    test(
-      'PT-04: khi 2 section cùng lỗi lúc refresh, retry thành công 1 section chưa xóa refreshFailure hay tăng lastUpdated cho tới khi section còn lại cũng OK',
-      () async {
-        final t1 = DateTime.utc(2026, 11, 30, 3, 0);
-        final t2 = DateTime.utc(2026, 11, 30, 4, 0);
-        final t3 = DateTime.utc(2026, 11, 30, 5, 0);
-        final t4 = DateTime.utc(2026, 11, 30, 6, 0);
-        var currentTime = t1;
+    test('PT-04: khi 2 section cùng lỗi lúc refresh, retry thành công 1 section chưa xóa refreshFailure hay tăng lastUpdated cho tới khi section còn lại cũng OK', () async {
+      final t1 = DateTime.utc(2026, 11, 30, 3, 0);
+      final t2 = DateTime.utc(2026, 11, 30, 4, 0);
+      final t3 = DateTime.utc(2026, 11, 30, 5, 0);
+      final t4 = DateTime.utc(2026, 11, 30, 6, 0);
+      var currentTime = t1;
 
-        final bloc = build(clock: () => currentTime);
-        bloc.add(const ParentHomeStarted(studentId: 'stu-1', classroomId: 'cls-1'));
-        await Future<void>.delayed(const Duration(milliseconds: 20));
-        expect(bloc.state.lastUpdated, t1);
+      final bloc = build(clock: () => currentTime);
+      bloc.add(const ParentHomeStarted(studentId: 'stu-1', classroomId: 'cls-1'));
+      await Future<void>.delayed(const Duration(milliseconds: 20));
+      expect(bloc.state.lastUpdated, t1);
 
-        // Refresh ở t2: cả tuition và menu đều lỗi.
-        currentTime = t2;
-        when(
-          () => repo.getTuitionDue(
-            studentId: 'stu-1',
-            cancellation: any(named: 'cancellation'),
-          ),
-        ).thenAnswer((_) async => const Result.failure(ServerFailure()));
-        when(
-          () => repo.getTodayMenu(
-            classroomId: any(named: 'classroomId'),
-            today: any(named: 'today'),
-            cancellation: any(named: 'cancellation'),
-          ),
-        ).thenAnswer((_) async => const Result.failure(NetworkFailure()));
-        bloc.add(const ParentHomeRefreshed());
-        await Future<void>.delayed(const Duration(milliseconds: 20));
+      // Refresh ở t2: cả tuition và menu đều lỗi.
+      currentTime = t2;
+      when(
+        () => repo.getTuitionDue(
+          studentId: 'stu-1',
+          cancellation: any(named: 'cancellation'),
+        ),
+      ).thenAnswer((_) async => const Result.failure(ServerFailure()));
+      when(
+        () => repo.getTodayMenu(
+          classroomId: any(named: 'classroomId'),
+          today: any(named: 'today'),
+          cancellation: any(named: 'cancellation'),
+        ),
+      ).thenAnswer((_) async => const Result.failure(NetworkFailure()));
+      bloc.add(const ParentHomeRefreshed());
+      await Future<void>.delayed(const Duration(milliseconds: 20));
 
-        expect(bloc.state.attendance.updatedAt, t2);
-        expect(bloc.state.tuition.updatedAt, t1);
-        expect(bloc.state.menu.updatedAt, t1);
-        expect(bloc.state.lastUpdated, t1);
-        expect(bloc.state.refreshFailure, isNotNull);
+      expect(bloc.state.attendance.updatedAt, t2);
+      expect(bloc.state.tuition.updatedAt, t1);
+      expect(bloc.state.menu.updatedAt, t1);
+      expect(bloc.state.lastUpdated, t1);
+      expect(bloc.state.refreshFailure, isNotNull);
 
-        // Retry tuition thành công ở t3 (menu vẫn lỗi) -> chưa xóa refreshFailure, chưa tăng lastUpdated!
-        currentTime = t3;
-        when(
-          () => repo.getTuitionDue(
-            studentId: 'stu-1',
-            cancellation: any(named: 'cancellation'),
-          ),
-        ).thenAnswer((_) async => const Result.success(_tuition));
-        bloc.add(const ParentHomeSectionRetried(ParentHomeSection.tuition));
-        await Future<void>.delayed(const Duration(milliseconds: 20));
+      // Retry tuition thành công ở t3 (menu vẫn lỗi) -> chưa xóa refreshFailure, chưa tăng lastUpdated!
+      currentTime = t3;
+      when(
+        () => repo.getTuitionDue(
+          studentId: 'stu-1',
+          cancellation: any(named: 'cancellation'),
+        ),
+      ).thenAnswer((_) async => const Result.success(_tuition));
+      bloc.add(const ParentHomeSectionRetried(ParentHomeSection.tuition));
+      await Future<void>.delayed(const Duration(milliseconds: 20));
 
-        expect(bloc.state.tuition.updatedAt, t3);
-        expect(bloc.state.tuition.failure, isNull);
-        expect(bloc.state.menu.failure, const NetworkFailure());
-        expect(bloc.state.refreshFailure, const NetworkFailure());
-        expect(bloc.state.lastUpdated, t1);
+      expect(bloc.state.tuition.updatedAt, t3);
+      expect(bloc.state.tuition.failure, isNull);
+      expect(bloc.state.menu.failure, const NetworkFailure());
+      expect(bloc.state.refreshFailure, const NetworkFailure());
+      expect(bloc.state.lastUpdated, t1);
 
-        // Retry menu thành công ở t4 -> mọi section đều sạch lỗi -> xóa refreshFailure và tăng lastUpdated = t4!
-        currentTime = t4;
-        when(
-          () => repo.getTodayMenu(
-            classroomId: any(named: 'classroomId'),
-            today: any(named: 'today'),
-            cancellation: any(named: 'cancellation'),
-          ),
-        ).thenAnswer((_) async => const Result.success(_menu));
-        bloc.add(const ParentHomeSectionRetried(ParentHomeSection.menu));
-        await Future<void>.delayed(const Duration(milliseconds: 20));
+      // Retry menu thành công ở t4 -> mọi section đều sạch lỗi -> xóa refreshFailure và tăng lastUpdated = t4!
+      currentTime = t4;
+      when(
+        () => repo.getTodayMenu(
+          classroomId: any(named: 'classroomId'),
+          today: any(named: 'today'),
+          cancellation: any(named: 'cancellation'),
+        ),
+      ).thenAnswer((_) async => const Result.success(_menu));
+      bloc.add(const ParentHomeSectionRetried(ParentHomeSection.menu));
+      await Future<void>.delayed(const Duration(milliseconds: 20));
 
-        expect(bloc.state.menu.updatedAt, t4);
-        expect(bloc.state.refreshFailure, isNull);
-        expect(bloc.state.lastUpdated, t4);
-        await bloc.close();
-      },
-    );
+      expect(bloc.state.menu.updatedAt, t4);
+      expect(bloc.state.refreshFailure, isNull);
+      expect(bloc.state.lastUpdated, t4);
+      await bloc.close();
+    });
   });
 }

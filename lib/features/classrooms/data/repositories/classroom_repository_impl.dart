@@ -1,5 +1,6 @@
 import '../../../../core/errors/app_exception.dart';
 import '../../../../core/errors/failure.dart';
+import '../../../../core/network/allergy_safety_parser.dart';
 import '../../../../core/network/api_client.dart';
 import '../../../../core/network/api_endpoints.dart';
 import '../../../../core/network/api_response.dart';
@@ -53,8 +54,7 @@ class ClassroomRepositoryImpl implements ClassroomRepository {
     final rows = requireStrictDataList(body);
     final result = <String, ClassroomStudentDietFlag>{};
     for (final json in rows) {
-      final studentId = (json.id('studentId') ?? json.id('_id') ?? '').trim();
-      if (studentId.isEmpty) continue;
+      final studentId = AllergySafetyParser.requireStudentId(json, context: 'classroom dietary alert');
       final allergens = _extractAllergens(json['allergies']);
       final hasMedical = _hasMedicalNote(json);
       final flag = ClassroomStudentDietFlag(allergensSummary: allergens.join(', '), hasMedicalNote: hasMedical);
@@ -64,36 +64,27 @@ class ClassroomRepositoryImpl implements ClassroomRepository {
   }
 
   static List<String> _extractAllergens(Object? raw) {
-    if (raw == null) return const [];
-    if (raw is! List<Object?>) {
-      throw const AppException(MalformedResponseFailure(message: 'Expected list for classroom dietary allergies'));
-    }
+    final entries = AllergySafetyParser.parseStrictAllergyEntries(raw, fieldName: 'classroom dietary allergies');
     final seen = <String>{};
-    final out = <String>[];
-    for (final entry in raw) {
-      final label = _allergenLabel(entry);
-      if (label.isNotEmpty && seen.add(label)) out.add(label);
-    }
-    return out;
-  }
-
-  static String _allergenLabel(Object? entry) {
-    if (entry is String) return entry.trim();
-    if (entry is Map<String, Object?>) {
-      return (entry.str('allergen') ?? entry.str('name') ?? entry.str('note') ?? '').trim();
-    }
-    throw const AppException(MalformedResponseFailure(message: 'Corrupted allergy item in classroom dietary alerts'));
+    return [
+      for (final entry in entries)
+        if (seen.add(entry.allergen)) entry.allergen,
+    ];
   }
 
   static bool _hasMedicalNote(JsonMap json) {
-    if (json.strOr('medicalNote').trim().isNotEmpty) return true;
-    if (json.strOr('diseaseNote').trim().isNotEmpty) return true;
-    final disease = json['disease'];
-    if (disease is String) return disease.trim().isNotEmpty;
-    if (disease is List<Object?>) return disease.any((e) => e is String && e.trim().isNotEmpty);
-    if (disease is Map<String, Object?>) {
-      return const ['name', 'description', 'medication', 'note'].any((k) => disease.strOr(k).trim().isNotEmpty);
+    final medicalNote =
+        AllergySafetyParser.strictOptionalString(json, 'medicalNote', context: 'classroom dietary alert') ?? '';
+    final diseaseNote =
+        AllergySafetyParser.strictOptionalString(json, 'diseaseNote', context: 'classroom dietary alert') ?? '';
+    final hasDisease = json['disease'] is List
+        ? AllergySafetyParser.parseStrictAllergenStrings(json, 'disease').isNotEmpty
+        : AllergySafetyParser.hasStrictMedicalNote(json);
+    if (json['disease'] is List && json['medicalNotes'] != null) {
+      final notes =
+          AllergySafetyParser.strictOptionalString(json, 'medicalNotes', context: 'classroom dietary alert') ?? '';
+      if (notes.isNotEmpty) return true;
     }
-    return false;
+    return medicalNote.isNotEmpty || diseaseNote.isNotEmpty || hasDisease;
   }
 }

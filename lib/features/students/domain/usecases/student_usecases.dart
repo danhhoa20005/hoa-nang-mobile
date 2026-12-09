@@ -21,11 +21,13 @@ class GetClassStudents {
     required String classroomId,
     String search = '',
     int page = 1,
+    int limit = 50,
     Cancellation? cancellation,
   }) => _repository.getClassStudents(
     classroomId: classroomId,
     search: search.trim(),
     page: page,
+    limit: limit,
     cancellation: cancellation,
   );
 }

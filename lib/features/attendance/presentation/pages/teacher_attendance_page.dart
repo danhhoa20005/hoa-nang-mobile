@@ -11,6 +11,7 @@ import '../../../../core/localization/l10n.dart';
 import '../../../../core/widgets/app_dialogs.dart';
 import '../../../../core/widgets/app_inputs.dart';
 import '../../../../core/widgets/app_states.dart';
+import '../../../../core/widgets/app_status_chip.dart';
 import '../../../../core/widgets/async_content.dart';
 import '../../../../core/widgets/lucian_morph_action_button.dart';
 import '../../domain/entities/attendance_entities.dart';
@@ -65,8 +66,48 @@ class TeacherAttendancePage extends StatelessWidget {
   }
 }
 
-class TeacherAttendanceView extends StatelessWidget {
-  const TeacherAttendanceView({super.key});
+class TeacherAttendanceView extends StatefulWidget {
+  const TeacherAttendanceView({super.key, this.clock});
+
+  final DateTime Function()? clock;
+
+  @override
+  State<TeacherAttendanceView> createState() => _TeacherAttendanceViewState();
+}
+
+class _TeacherAttendanceViewState extends State<TeacherAttendanceView> with WidgetsBindingObserver {
+  String _observedTodayKey = '';
+  bool _crossedMidnight = false;
+
+  DateTime _nowInstant() => (widget.clock ?? DateTime.now)();
+
+  String _todayKey() => SchoolTime.todayKey(_nowInstant());
+
+  @override
+  void initState() {
+    super.initState();
+    _observedTodayKey = _todayKey();
+    WidgetsBinding.instance.addObserver(this);
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed && mounted) {
+      final nextToday = _todayKey();
+      if (nextToday != _observedTodayKey) {
+        setState(() {
+          _observedTodayKey = nextToday;
+          _crossedMidnight = true;
+        });
+      }
+    }
+  }
+
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -117,6 +158,9 @@ class TeacherAttendanceView extends StatelessWidget {
 
   Widget _buildBody(BuildContext context, _ScaffoldShellSlice shell) {
     if (!shell.hasClassroom) return const ClassScopeFallback();
+    final nowSchool = SchoolTime.now(_nowInstant());
+    final todayDate = DateTime(nowSchool.year, nowSchool.month, nowSchool.day);
+    final currentTodayKey = SchoolTime.dateKey(todayDate);
     if (!shell.hasContent) {
       return BlocBuilder<TeacherAttendanceBloc, TeacherAttendanceState>(
         builder: (context, state) {
@@ -124,7 +168,7 @@ class TeacherAttendanceView extends StatelessWidget {
           final bloc = context.read<TeacherAttendanceBloc>();
           return Column(
             children: [
-              _HeadingAndDateBar(state: state),
+              _HeadingAndDateBar(state: state, today: todayDate),
               Expanded(
                 child: AsyncContent(
                   status: state.status,
@@ -154,10 +198,24 @@ class TeacherAttendanceView extends StatelessWidget {
               builder: (context, state) {
                 final l10n = context.l10n;
                 final bloc = context.read<TeacherAttendanceBloc>();
+                final showStaleMidnightNotice =
+                    _crossedMidnight && state.dateKey != null && state.dateKey != currentTodayKey;
                 return Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    _HeadingAndDateBar(state: state),
+                    _HeadingAndDateBar(state: state, today: todayDate),
+                    if (showStaleMidnightNotice)
+                      Padding(
+                        padding: EdgeInsets.fromLTRB(gutter, AppSpacing.xs, gutter, 0),
+                        child: AppNoticeBanner(
+                          tone: StatusTone.warning,
+                          icon: Icons.history_rounded,
+                          title: l10n.attendanceReviewDate(Formatters.dateKeyDisplay(state.dateKey)),
+                          message: l10n.commonStaleData,
+                          actionLabel: l10n.commonToday,
+                          onAction: () => _onDateChanged(context, state, todayDate),
+                        ),
+                      ),
                     if (state.lastOutcome?.hasUnknown ?? false)
                       AppUnknownWriteState(
                         title: l10n.attendanceUnknownSaveTitle,
@@ -244,14 +302,13 @@ class TeacherAttendanceView extends StatelessWidget {
 }
 
 class _HeadingAndDateBar extends StatelessWidget {
-  const _HeadingAndDateBar({required this.state});
+  const _HeadingAndDateBar({required this.state, required this.today});
 
   final TeacherAttendanceState state;
+  final DateTime today;
 
   @override
   Widget build(BuildContext context) {
-    final now = SchoolTime.now();
-    final today = DateTime(now.year, now.month, now.day);
     final selectedDate = SchoolTime.parseDateKey(state.dateKey) ?? today;
     final gutter = AppSpacing.screenGutter(MediaQuery.sizeOf(context).width);
     return Column(

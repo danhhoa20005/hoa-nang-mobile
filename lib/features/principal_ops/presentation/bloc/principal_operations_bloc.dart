@@ -13,83 +13,10 @@ export 'principal_operations_event_state.dart';
 /// BLoC Điều hành trường: Lớp & Học sinh, Phụ huynh & Hồ sơ, An ninh cổng.
 class PrincipalOperationsBloc extends Bloc<PrincipalOperationsEvent, PrincipalOperationsState> {
   PrincipalOperationsBloc(this._repository) : super(const PrincipalOperationsState()) {
-    on<OperationsStarted>(_onStarted, transformer: restartable());
-    on<OperationsRefreshed>(_onRefreshed, transformer: restartable());
-    on<OperationsSegmentChanged>(_onSegmentChanged, transformer: restartable());
+    on<OperationsLoadScopeEvent>(_onLoadScope, transformer: restartable());
     on<OperationsStudentFilterChanged>(_onFilterChanged, transformer: restartable());
-
-    on<ClassroomCreated>(
-      (e, emit) => _runMutation(
-        () => _repository.createClassroom(
-          name: e.name,
-          ageGroup: e.ageGroup,
-          maxSize: e.maxSize,
-          schoolYear: e.schoolYear,
-          fullName: e.fullName,
-          campus: e.campus,
-        ),
-        emit,
-      ),
-      transformer: sequential(),
-    );
-    on<HomeroomTeacherAssigned>(
-      (e, emit) => _runMutation(
-        () => _repository.assignHomeroomTeacher(classroomId: e.classroomId, teacherId: e.teacherId),
-        emit,
-      ),
-      transformer: sequential(),
-    );
-    on<StudentStatusChanged>(
-      (e, emit) => _runMutation(
-        () => _repository.changeStudentStatus(studentId: e.studentId, status: e.status, reason: e.reason),
-        emit,
-      ),
-      transformer: sequential(),
-    );
-    on<StudentTransferred>(
-      (e, emit) => _runMutation(
-        () => _repository.transferStudent(
-          studentId: e.studentId,
-          toClassroomId: e.toClassroomId,
-          reason: e.reason,
-          idempotencyKey: e.idempotencyKey,
-        ),
-        emit,
-      ),
-      transformer: sequential(),
-    );
-    on<OpsStudentLeaveReviewed>(
-      (e, emit) => _runMutation(
-        () => _repository.reviewStudentLeave(id: e.id, decision: e.decision, reviewNote: e.reviewNote),
-        emit,
-      ),
-      transformer: sequential(),
-    );
-    on<OpsFeedbackResponded>(
-      (e, emit) =>
-          _runMutation(() => _repository.respondParentFeedback(id: e.id, response: e.response, status: e.status), emit),
-      transformer: sequential(),
-    );
-    on<OpsProfileChangeReviewed>(
-      (e, emit) => _runMutation(
-        () => _repository.reviewProfileChangeRequest(id: e.id, decision: e.decision, reviewNote: e.reviewNote),
-        emit,
-      ),
-      transformer: sequential(),
-    );
-    on<SecurityIncidentAcknowledged>(
-      (e, emit) => _runMutation(() => _repository.acknowledgeIncident(e.id), emit),
-      transformer: sequential(),
-    );
-    on<SecurityIncidentClosed>(
-      (e, emit) => _runMutation(() => _repository.closeIncident(id: e.id, resolutionNote: e.resolutionNote), emit),
-      transformer: sequential(),
-    );
-    on<OpsEmergencyResolved>(
-      (e, emit) =>
-          _runMutation(() => _repository.resolveEmergencyMode(id: e.id, resolutionNote: e.resolutionNote), emit),
-      transformer: sequential(),
-    );
+    on<OpsClassStudentWriteEvent>(_onClassStudentWrite, transformer: sequential());
+    on<OpsReviewAndSecurityWriteEvent>(_onReviewAndSecurityWrite, transformer: sequential());
   }
 
   final PrincipalOpsRepository _repository;
@@ -104,21 +31,84 @@ class PrincipalOperationsBloc extends Bloc<PrincipalOperationsEvent, PrincipalOp
     return super.close();
   }
 
-  Future<void> _onStarted(OperationsStarted event, Emitter<PrincipalOperationsState> emit) async {
-    emit(state.copyWith(status: LoadStatus.loading, clearFailure: true, clearPartialFailure: true));
+  Future<void> _onLoadScope(OperationsLoadScopeEvent event, Emitter<PrincipalOperationsState> emit) async {
+    final nextState = switch (event) {
+      OperationsStarted() => state.copyWith(status: LoadStatus.loading, clearFailure: true, clearPartialFailure: true),
+      OperationsRefreshed() => state.copyWith(
+        status: LoadStatus.refreshing,
+        clearFailure: true,
+        clearPartialFailure: true,
+      ),
+      OperationsSegmentChanged(:final segment) => state.copyWith(
+        segment: segment,
+        status: LoadStatus.loading,
+        clearFailure: true,
+        clearPartialFailure: true,
+      ),
+    };
+    emit(nextState);
     await _loadActive(emit);
   }
 
-  Future<void> _onRefreshed(OperationsRefreshed event, Emitter<PrincipalOperationsState> emit) async {
-    emit(state.copyWith(status: LoadStatus.refreshing, clearFailure: true, clearPartialFailure: true));
-    await _loadActive(emit);
-  }
-
-  Future<void> _onSegmentChanged(OperationsSegmentChanged event, Emitter<PrincipalOperationsState> emit) async {
-    emit(
-      state.copyWith(segment: event.segment, status: LoadStatus.loading, clearFailure: true, clearPartialFailure: true),
+  Future<void> _onClassStudentWrite(OpsClassStudentWriteEvent event, Emitter<PrincipalOperationsState> emit) {
+    return _runMutation(
+      () => switch (event) {
+        ClassroomCreated() => _repository.createClassroom(
+          name: event.name,
+          ageGroup: event.ageGroup,
+          maxSize: event.maxSize,
+          schoolYear: event.schoolYear,
+          fullName: event.fullName,
+          campus: event.campus,
+        ),
+        HomeroomTeacherAssigned(:final classroomId, :final teacherId) => _repository.assignHomeroomTeacher(
+          classroomId: classroomId,
+          teacherId: teacherId,
+        ),
+        StudentStatusChanged(:final studentId, :final status, :final reason) => _repository.changeStudentStatus(
+          studentId: studentId,
+          status: status,
+          reason: reason,
+        ),
+        StudentTransferred(:final studentId, :final toClassroomId, :final reason, :final idempotencyKey) =>
+          _repository.transferStudent(
+            studentId: studentId,
+            toClassroomId: toClassroomId,
+            reason: reason,
+            idempotencyKey: idempotencyKey,
+          ),
+      },
+      emit,
     );
-    await _loadActive(emit);
+  }
+
+  Future<void> _onReviewAndSecurityWrite(OpsReviewAndSecurityWriteEvent event, Emitter<PrincipalOperationsState> emit) {
+    return _runMutation(
+      () => switch (event) {
+        OpsStudentLeaveReviewed(:final id, :final decision, :final reviewNote) => _repository.reviewStudentLeave(
+          id: id,
+          decision: decision,
+          reviewNote: reviewNote,
+        ),
+        OpsFeedbackResponded(:final id, :final response, :final status) => _repository.respondParentFeedback(
+          id: id,
+          response: response,
+          status: status,
+        ),
+        OpsProfileChangeReviewed(:final id, :final decision, :final reviewNote) =>
+          _repository.reviewProfileChangeRequest(id: id, decision: decision, reviewNote: reviewNote),
+        SecurityIncidentAcknowledged(:final id) => _repository.acknowledgeIncident(id),
+        SecurityIncidentClosed(:final id, :final resolutionNote) => _repository.closeIncident(
+          id: id,
+          resolutionNote: resolutionNote,
+        ),
+        OpsEmergencyResolved(:final id, :final resolutionNote) => _repository.resolveEmergencyMode(
+          id: id,
+          resolutionNote: resolutionNote,
+        ),
+      },
+      emit,
+    );
   }
 
   Future<void> _onFilterChanged(OperationsStudentFilterChanged event, Emitter<PrincipalOperationsState> emit) async {

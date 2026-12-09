@@ -34,9 +34,8 @@ void main() {
 
   setUp(() {
     repo = _MockRepo();
-    when(
-      () => repo.getMyTimekeeping(cancellation: any(named: 'cancellation')),
-    ).thenAnswer((_) async => const Result.success(MyTimekeepingData()));
+    when(() => repo.getMyTimekeeping(cancellation: any(named: 'cancellation')))
+        .thenAnswer((_) async => const Result.success(MyTimekeepingData()));
   });
 
   test('P1-10: InternalNoticesBloc bỏ qua LoadMore khi đang refreshing và khử trùng ID', () async {
@@ -112,9 +111,8 @@ void main() {
   });
 
   testWidgets('P2-19: CorrectionRequestSheet giữ mở và giữ dữ liệu nhập khi gửi lỗi', (tester) async {
-    when(
-      () => repo.submitCorrection(any(), cancellation: any(named: 'cancellation')),
-    ).thenAnswer((_) async => const Result.failure(ConflictFailure(message: 'Đã có phiếu điều chỉnh ngày này')));
+    when(() => repo.submitCorrection(any(), cancellation: any(named: 'cancellation')))
+        .thenAnswer((_) async => const Result.failure(ConflictFailure(message: 'Đã có phiếu điều chỉnh ngày này')));
     final bloc = MyTimekeepingBloc(
       getMyTimekeeping: GetMyTimekeeping(repo),
       submitCorrection: SubmitTimekeepingCorrection(repo),

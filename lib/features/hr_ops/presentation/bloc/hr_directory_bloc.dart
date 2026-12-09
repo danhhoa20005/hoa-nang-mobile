@@ -18,27 +18,8 @@ export 'hr_directory_state.dart';
 /// BLoC quản lý Hồ sơ nhân sự & Tài khoản nội bộ (Tab 1 của shell HR).
 class HrDirectoryBloc extends Bloc<HrDirectoryEvent, HrDirectoryState> {
   HrDirectoryBloc(this._repo) : super(const HrDirectoryState()) {
-    on<HrDirectoryStarted>(_onLoad, transformer: restartable());
-    on<HrDirectoryRefreshed>(_onRefresh, transformer: restartable());
-    on<HrDirectorySegmentChanged>((e, emit) => emit(state.copyWith(segment: e.segment)));
-    on<HrDirectorySearchChanged>(
-      (e, emit) => emit(
-        e.resetFilters
-            ? state.copyWith(searchQuery: '', statusFilter: 'all', clearDepartmentFilter: true)
-            : state.copyWith(searchQuery: e.query),
-      ),
-    );
-    on<HrDirectoryStatusFilterChanged>((e, emit) => emit(state.copyWith(statusFilter: e.status)));
-    on<HrDirectoryDepartmentFilterChanged>(
-      (e, emit) => emit(
-        state.copyWith(
-          departmentFilter: e.departmentId,
-          clearDepartmentFilter: e.departmentId == null || e.departmentId!.isEmpty,
-        ),
-      ),
-    );
-    on<HrDirectoryPrivacyToggled>((_, emit) => emit(state.copyWith(privacyRevealed: !state.privacyRevealed)));
-    on<HrDirectoryPrivacyHidden>((_, emit) => emit(state.copyWith(privacyRevealed: false)));
+    on<HrDirectoryLoadEvent>(_onLoadScope, transformer: restartable());
+    on<HrDirectoryUiStateEvent>(_onUiStateChanged);
     on<HrEmployeeSaved>(_onEmployeeSaved, transformer: sequential());
     on<HrEmployeeResigned>(_onEmployeeResigned, transformer: sequential());
     on<HrEmployeeHistoryRequested>(_onHistoryRequested, transformer: restartable());
@@ -47,10 +28,6 @@ class HrDirectoryBloc extends Bloc<HrDirectoryEvent, HrDirectoryState> {
     on<HrAccountUpdated>(_onAccountUpdated, transformer: sequential());
     on<HrAccountRoleChanged>(_onAccountRoleChanged, transformer: sequential());
     on<HrAccountDeactivated>(_onAccountDeactivated, transformer: sequential());
-    on<HrDirectoryFeedbackCleared>(
-      (_, emit) =>
-          emit(state.copyWith(submitStatus: SubmitStatus.idle, clearActionFailure: true, clearActionMessage: true)),
-    );
   }
 
   final HrOpsRepository _repo;
@@ -65,10 +42,35 @@ class HrDirectoryBloc extends Bloc<HrDirectoryEvent, HrDirectoryState> {
     return super.close();
   }
 
-  Future<void> _onLoad(HrDirectoryStarted event, Emitter<HrDirectoryState> emit) => _fetchAll(emit, refreshing: false);
+  Future<void> _onLoadScope(HrDirectoryLoadEvent event, Emitter<HrDirectoryState> emit) {
+    return switch (event) {
+      HrDirectoryStarted() => _fetchAll(emit, refreshing: false),
+      HrDirectoryRefreshed() => _fetchAll(emit, refreshing: true),
+    };
+  }
 
-  Future<void> _onRefresh(HrDirectoryRefreshed event, Emitter<HrDirectoryState> emit) =>
-      _fetchAll(emit, refreshing: true);
+  void _onUiStateChanged(HrDirectoryUiStateEvent event, Emitter<HrDirectoryState> emit) {
+    final nextState = switch (event) {
+      HrDirectorySegmentChanged(:final segment) => state.copyWith(segment: segment),
+      HrDirectorySearchChanged(:final query, :final resetFilters) =>
+        resetFilters
+            ? state.copyWith(searchQuery: '', statusFilter: 'all', clearDepartmentFilter: true)
+            : state.copyWith(searchQuery: query),
+      HrDirectoryStatusFilterChanged(:final status) => state.copyWith(statusFilter: status),
+      HrDirectoryDepartmentFilterChanged(:final departmentId) => state.copyWith(
+        departmentFilter: departmentId,
+        clearDepartmentFilter: departmentId == null || departmentId.isEmpty,
+      ),
+      HrDirectoryPrivacyToggled() => state.copyWith(privacyRevealed: !state.privacyRevealed),
+      HrDirectoryPrivacyHidden() => state.copyWith(privacyRevealed: false),
+      HrDirectoryFeedbackCleared() => state.copyWith(
+        submitStatus: SubmitStatus.idle,
+        clearActionFailure: true,
+        clearActionMessage: true,
+      ),
+    };
+    emit(nextState);
+  }
 
   Future<void> _fetchAll(Emitter<HrDirectoryState> emit, {required bool refreshing}) async {
     final gen = ++_loadGen;

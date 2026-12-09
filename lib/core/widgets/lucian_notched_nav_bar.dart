@@ -231,8 +231,10 @@ class _NavTabSlotState extends State<_NavTabSlot> {
 
     return Semantics(
       button: true,
+      enabled: true,
       selected: widget.selected,
       label: semanticLabel,
+      onTap: widget.onTap,
       excludeSemantics: true,
       child: Tooltip(
         message: widget.item.label,
@@ -313,17 +315,17 @@ class _NavTabSlotState extends State<_NavTabSlot> {
                         duration: duration,
                         style:
                             theme.textTheme.labelSmall?.copyWith(
-                              fontSize: 11.5,
+                              fontSize: 12,
                               height: 1.18,
                               fontWeight: widget.selected ? FontWeight.w800 : FontWeight.w600,
                               color: widget.selected ? widget.activeColor : widget.idleColor,
                             ) ??
-                            TextStyle(color: widget.activeColor, fontSize: 11.5),
+                            TextStyle(color: widget.activeColor, fontSize: 12),
                         child: AppReadableText(
                           widget.item.label,
                           textAlign: TextAlign.center,
                           preferSingleLine: true,
-                          minSingleLineScale: 0.76,
+                          minSingleLineScale: 0.88,
                         ),
                       ),
                     ],

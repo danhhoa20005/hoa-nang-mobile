@@ -94,9 +94,8 @@ void main() {
             cancellation: any(named: 'cancellation'),
           ),
         ).thenAnswer((_) async => const Result.success([_req]));
-        when(
-          () => studentRepo.getStudentDetail('s1', cancellation: any(named: 'cancellation')),
-        ).thenAnswer((_) async => const Result.success(_baseline));
+        when(() => studentRepo.getStudentDetail('s1', cancellation: any(named: 'cancellation')))
+            .thenAnswer((_) async => const Result.success(_baseline));
       },
       build: () => ProfileRequestsBloc(
         GetProfileChangeRequests(profileRepo),
@@ -218,12 +217,10 @@ void main() {
           cancellation: any(named: 'cancellation'),
         ),
       ).thenAnswer((_) => submitCompleter.future);
-      when(
-        () => studentRepo.getStudentDetail('s2', cancellation: any(named: 'cancellation')),
-      ).thenAnswer((_) async => const Result.success(_baselineB));
-      when(
-        () => studentRepo.getStudentDetail('s1', cancellation: any(named: 'cancellation')),
-      ).thenAnswer((_) async => const Result.success(_baseline));
+      when(() => studentRepo.getStudentDetail('s2', cancellation: any(named: 'cancellation')))
+          .thenAnswer((_) async => const Result.success(_baselineB));
+      when(() => studentRepo.getStudentDetail('s1', cancellation: any(named: 'cancellation')))
+          .thenAnswer((_) async => const Result.success(_baseline));
 
       final bloc = build();
       bloc.add(const ProfileRequestFormStarted('s1'));

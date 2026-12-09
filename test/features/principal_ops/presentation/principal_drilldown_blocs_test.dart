@@ -128,9 +128,8 @@ void main() {
             IncidentManagementNote(authorName: 'Cô Thảo', authorRole: 'principal', note: 'Tăng cường trực cổng'),
           ],
         );
-        when(
-          () => drilldownRepo.addIncidentInstruction(id: 'inc-1', note: 'Tăng cường trực cổng'),
-        ).thenAnswer((_) async => const Result.success(updated));
+        when(() => drilldownRepo.addIncidentInstruction(id: 'inc-1', note: 'Tăng cường trực cổng'))
+            .thenAnswer((_) async => const Result.success(updated));
         return PrincipalIncidentDetailBloc(
           initialIncident: _sampleIncident,
           opsRepository: opsRepo,
@@ -152,9 +151,8 @@ void main() {
     blocTest<PrincipalIncidentDetailBloc, PrincipalIncidentDetailState>(
       'acknowledges incident and reloads refreshed item from security incidents list',
       build: () {
-        when(
-          () => opsRepo.acknowledgeIncident('inc-1'),
-        ).thenAnswer((_) async => const Result.success('Đã tiếp nhận sự cố'));
+        when(() => opsRepo.acknowledgeIncident('inc-1'))
+            .thenAnswer((_) async => const Result.success('Đã tiếp nhận sự cố'));
         when(() => opsRepo.getSecurityIncidents()).thenAnswer(
           (_) async => Result.success([
             SecurityIncidentItem(
@@ -228,9 +226,8 @@ void main() {
             ),
           ),
         );
-        when(
-          () => drilldownRepo.getFinanceDebts(period: '12-2026'),
-        ).thenAnswer((_) async => const Result.failure(ServerFailure(message: 'Lỗi công nợ')));
+        when(() => drilldownRepo.getFinanceDebts(period: '12-2026'))
+            .thenAnswer((_) async => const Result.failure(ServerFailure(message: 'Lỗi công nợ')));
         return PrincipalModuleDrilldownBloc(opsRepository: opsRepo, drilldownRepository: drilldownRepo);
       },
       act: (bloc) => bloc.add(const FinanceDrilldownLoaded(month: '2026-12', isVicePrincipal: false)),
@@ -286,9 +283,8 @@ void main() {
             ),
           ),
         );
-        when(
-          () => drilldownRepo.getDailyTimekeeping(date: '2026-12-03'),
-        ).thenAnswer((_) async => const Result.failure(NetworkFailure(message: 'Mất mạng chấm công')));
+        when(() => drilldownRepo.getDailyTimekeeping(date: '2026-12-03'))
+            .thenAnswer((_) async => const Result.failure(NetworkFailure(message: 'Mất mạng chấm công')));
         return PrincipalModuleDrilldownBloc(opsRepository: opsRepo, drilldownRepository: drilldownRepo);
       },
       act: (bloc) => bloc.add(const HrDrilldownLoaded(date: '2026-12-03')),
@@ -316,9 +312,8 @@ void main() {
             ),
           ),
         );
-        when(
-          () => drilldownRepo.getMealServingOperations(date: '2026-12-03'),
-        ).thenAnswer((_) async => const Result.success([]));
+        when(() => drilldownRepo.getMealServingOperations(date: '2026-12-03'))
+            .thenAnswer((_) async => const Result.success([]));
         when(() => drilldownRepo.getKitchenReconciliation(date: '2026-12-03')).thenAnswer(
           (_) async => const Result.success(
             KitchenReconciliationReport(
@@ -332,9 +327,8 @@ void main() {
             ),
           ),
         );
-        when(
-          () => drilldownRepo.getInventoryAlerts(),
-        ).thenAnswer((_) async => const Result.success(InventoryAlertsReport()));
+        when(() => drilldownRepo.getInventoryAlerts())
+            .thenAnswer((_) async => const Result.success(InventoryAlertsReport()));
         return PrincipalModuleDrilldownBloc(opsRepository: opsRepo, drilldownRepository: drilldownRepo);
       },
       act: (bloc) => bloc.add(const KitchenDrilldownLoaded(date: '2026-12-03')),

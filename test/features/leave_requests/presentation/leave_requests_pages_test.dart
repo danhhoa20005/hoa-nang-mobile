@@ -84,9 +84,8 @@ void main() {
     classBloc = _MockClassSelectorBloc();
     listBloc = _MockLeaveListBloc();
     formBloc = _MockLeaveFormBloc();
-    when(
-      () => childBloc.state,
-    ).thenReturn(const ChildSelectorState(status: LoadStatus.success, children: [_child], selectedId: 'stu-1'));
+    when(() => childBloc.state)
+        .thenReturn(const ChildSelectorState(status: LoadStatus.success, children: [_child], selectedId: 'stu-1'));
     when(
       () => classBloc.state,
     ).thenReturn(const ClassSelectorState(status: LoadStatus.success, classrooms: [_classroom], selectedId: 'cls-1'));

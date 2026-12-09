@@ -125,9 +125,7 @@ class _ScheduleWeekHeader extends StatelessWidget {
     final selectedKey = SchoolTime.dateKey(normalized);
     final shortDayFmt = DateFormat('EEE', locale);
 
-    final isCompactHeader =
-        MediaQuery.sizeOf(context).width < AppBreakpoints.compactMax ||
-        MediaQuery.textScalerOf(context).scale(1) >= 1.4;
+    final isCompactHeader = MediaQuery.sizeOf(context).width < 520 || MediaQuery.textScalerOf(context).scale(1) >= 1.3;
     final prevBtn = TextButton.icon(
       style: TextButton.styleFrom(minimumSize: const Size(AppSizes.minTouch, AppSizes.minTouch)),
       onPressed: () => onDateSelected(normalized.subtract(const Duration(days: 7))),
@@ -252,24 +250,30 @@ class _ScheduleBody extends StatelessWidget {
               padding: const EdgeInsets.only(bottom: AppSpacing.sm),
               child: AppCard(
                 onTap: () => showScheduleShiftDetailSheet(context, date: selectedDate, shift: shift),
-                child: Row(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Icon(Icons.schedule_rounded, color: theme.colorScheme.primary),
-                    const SizedBox(width: AppSpacing.sm),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(shift.name, style: theme.textTheme.titleSmall),
-                          Text('${shift.startTime} – ${shift.endTime}', style: theme.textTheme.bodyMedium),
-                          if (shift.validFrom.isNotEmpty && shift.validUntil.isNotEmpty)
-                            Text(
-                              '${Formatters.dateKeyDisplay(shift.validFrom)} → ${Formatters.dateKeyDisplay(shift.validUntil)}',
-                              style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant),
-                            ),
-                        ],
-                      ),
+                    Row(
+                      children: [
+                        Icon(Icons.schedule_rounded, color: theme.colorScheme.primary),
+                        const SizedBox(width: AppSpacing.sm),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(shift.name, style: theme.textTheme.titleSmall),
+                              Text('${shift.startTime} – ${shift.endTime}', style: theme.textTheme.bodyMedium),
+                              if (shift.validFrom.isNotEmpty && shift.validUntil.isNotEmpty)
+                                Text(
+                                  '${Formatters.dateKeyDisplay(shift.validFrom)} → ${Formatters.dateKeyDisplay(shift.validUntil)}',
+                                  style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant),
+                                ),
+                            ],
+                          ),
+                        ),
+                      ],
                     ),
+                    const SizedBox(height: AppSpacing.xs),
                     AppStatusChip(label: l10n.rdTkScheduleMainBadge, tone: StatusTone.primary, dense: true),
                   ],
                 ),
@@ -286,13 +290,14 @@ class _ScheduleBody extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Row(
+                    Wrap(
+                      spacing: AppSpacing.xs,
+                      runSpacing: AppSpacing.xxs,
+                      crossAxisAlignment: WrapCrossAlignment.center,
                       children: [
-                        Expanded(
-                          child: Text(
-                            rep.targetName.isEmpty ? Formatters.dateKeyDisplay(rep.date) : rep.targetName,
-                            style: theme.textTheme.titleSmall,
-                          ),
+                        Text(
+                          rep.targetName.isEmpty ? Formatters.dateKeyDisplay(rep.date) : rep.targetName,
+                          style: theme.textTheme.titleSmall,
                         ),
                         AppStatusChip(
                           label: l10n.rdTkScheduleSubBadge,
@@ -357,9 +362,7 @@ class _ClassroomCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final theme = Theme.of(context);
-    final isCompact =
-        MediaQuery.sizeOf(context).width < AppBreakpoints.compactMax ||
-        MediaQuery.textScalerOf(context).scale(1) >= 1.4;
+    final isCompact = MediaQuery.sizeOf(context).width < 520 || MediaQuery.textScalerOf(context).scale(1) >= 1.3;
     final (quotaLabel, quotaTone) = switch (item.quotaStatus) {
       'shortage' => (l10n.timekeepingQuotaShortage, StatusTone.warning),
       'surplus' => (l10n.timekeepingQuotaSurplus, StatusTone.info),

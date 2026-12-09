@@ -45,21 +45,16 @@ void main() {
     blocTest<PrincipalApprovalsBloc, PrincipalApprovalsState>(
       'loads finance queues for principal and confirms payroll without optimistic update',
       build: () {
-        when(
-          () => repo.getPayrolls(month: 12, year: 2026, cancellation: any(named: 'cancellation')),
-        ).thenAnswer((_) async => const Result.success([_samplePayroll]));
-        when(
-          () => repo.getOperatingExpenseRequests(cancellation: any(named: 'cancellation')),
-        ).thenAnswer((_) async => const Result.success([]));
-        when(
-          () => repo.getRefundRequests(cancellation: any(named: 'cancellation')),
-        ).thenAnswer((_) async => const Result.success([]));
-        when(
-          () => repo.getAccountingPeriod('2026-12', cancellation: any(named: 'cancellation')),
-        ).thenAnswer((_) async => const Result.success(AccountingPeriodInfo(month: '2026-12', status: 'open')));
-        when(
-          () => repo.confirmPayroll('pay-1'),
-        ).thenAnswer((_) async => const Result.success('Đã xác nhận bảng lương'));
+        when(() => repo.getPayrolls(month: 12, year: 2026, cancellation: any(named: 'cancellation')))
+            .thenAnswer((_) async => const Result.success([_samplePayroll]));
+        when(() => repo.getOperatingExpenseRequests(cancellation: any(named: 'cancellation')))
+            .thenAnswer((_) async => const Result.success([]));
+        when(() => repo.getRefundRequests(cancellation: any(named: 'cancellation')))
+            .thenAnswer((_) async => const Result.success([]));
+        when(() => repo.getAccountingPeriod('2026-12', cancellation: any(named: 'cancellation')))
+            .thenAnswer((_) async => const Result.success(AccountingPeriodInfo(month: '2026-12', status: 'open')));
+        when(() => repo.confirmPayroll('pay-1'))
+            .thenAnswer((_) async => const Result.success('Đã xác nhận bảng lương'));
         return PrincipalApprovalsBloc(repo);
       },
       act: (bloc) async {
@@ -90,18 +85,14 @@ void main() {
         when(() => repo.confirmPayroll('pay-self')).thenAnswer(
           (_) async => const Result.failure(ForbiddenFailure(message: 'Không được tự duyệt phiếu lương của mình.')),
         );
-        when(
-          () => repo.getPayrolls(month: 12, year: 2026, cancellation: any(named: 'cancellation')),
-        ).thenAnswer((_) async => const Result.success([]));
-        when(
-          () => repo.getOperatingExpenseRequests(cancellation: any(named: 'cancellation')),
-        ).thenAnswer((_) async => const Result.success([]));
-        when(
-          () => repo.getRefundRequests(cancellation: any(named: 'cancellation')),
-        ).thenAnswer((_) async => const Result.success([]));
-        when(
-          () => repo.getAccountingPeriod('2026-12', cancellation: any(named: 'cancellation')),
-        ).thenAnswer((_) async => const Result.success(AccountingPeriodInfo(month: '2026-12', status: 'open')));
+        when(() => repo.getPayrolls(month: 12, year: 2026, cancellation: any(named: 'cancellation')))
+            .thenAnswer((_) async => const Result.success([]));
+        when(() => repo.getOperatingExpenseRequests(cancellation: any(named: 'cancellation')))
+            .thenAnswer((_) async => const Result.success([]));
+        when(() => repo.getRefundRequests(cancellation: any(named: 'cancellation')))
+            .thenAnswer((_) async => const Result.success([]));
+        when(() => repo.getAccountingPeriod('2026-12', cancellation: any(named: 'cancellation')))
+            .thenAnswer((_) async => const Result.success(AccountingPeriodInfo(month: '2026-12', status: 'open')));
         return PrincipalApprovalsBloc(repo);
       },
       seed: () => const PrincipalApprovalsState(status: LoadStatus.success, month: '2026-12'),
@@ -121,9 +112,8 @@ void main() {
     blocTest<PrincipalApprovalsBloc, PrincipalApprovalsState>(
       'strictly gates vice_principal away from finance/payroll endpoints and mutations',
       build: () {
-        when(
-          () => repo.getPendingMenus(cancellation: any(named: 'cancellation')),
-        ).thenAnswer((_) async => const Result.success([_sampleMenu]));
+        when(() => repo.getPendingMenus(cancellation: any(named: 'cancellation')))
+            .thenAnswer((_) async => const Result.success([_sampleMenu]));
         return PrincipalApprovalsBloc(repo);
       },
       act: (bloc) async {
@@ -163,12 +153,10 @@ void main() {
         when(() => repo.approveTimekeepingCorrection(id: 'tc1', version: 2, reviewNote: '')).thenAnswer(
           (_) async => const Result.failure(ConflictFailure(message: 'Phiếu đã thay đổi, vui lòng tải lại')),
         );
-        when(
-          () => repo.getStaffLeaveRequests(cancellation: any(named: 'cancellation')),
-        ).thenAnswer((_) async => const Result.success([]));
-        when(
-          () => repo.getPendingTimekeepingCorrections(cancellation: any(named: 'cancellation')),
-        ).thenAnswer((_) async => const Result.success([]));
+        when(() => repo.getStaffLeaveRequests(cancellation: any(named: 'cancellation')))
+            .thenAnswer((_) async => const Result.success([]));
+        when(() => repo.getPendingTimekeepingCorrections(cancellation: any(named: 'cancellation')))
+            .thenAnswer((_) async => const Result.success([]));
         return PrincipalApprovalsBloc(repo);
       },
       seed: () =>
@@ -192,12 +180,10 @@ void main() {
     blocTest<PrincipalApprovalsBloc, PrincipalApprovalsState>(
       'clears persistent writeRecoveryFailure when user triggers ApprovalsRefreshed',
       build: () {
-        when(
-          () => repo.getStaffLeaveRequests(cancellation: any(named: 'cancellation')),
-        ).thenAnswer((_) async => const Result.success([]));
-        when(
-          () => repo.getPendingTimekeepingCorrections(cancellation: any(named: 'cancellation')),
-        ).thenAnswer((_) async => const Result.success([]));
+        when(() => repo.getStaffLeaveRequests(cancellation: any(named: 'cancellation')))
+            .thenAnswer((_) async => const Result.success([]));
+        when(() => repo.getPendingTimekeepingCorrections(cancellation: any(named: 'cancellation')))
+            .thenAnswer((_) async => const Result.success([]));
         return PrincipalApprovalsBloc(repo);
       },
       seed: () => const PrincipalApprovalsState(

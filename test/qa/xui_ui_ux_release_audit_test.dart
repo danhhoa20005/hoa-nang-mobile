@@ -431,9 +431,8 @@ void main() {
           6,
           (i) => StudentSummary(id: 's$i', fullName: 'Bé Nguyễn Minh Khôi ${i + 1}', className: 'Lớp Lá ${i + 1}'),
         );
-        when(
-          () => childBloc.state,
-        ).thenReturn(ChildSelectorState(status: LoadStatus.success, children: manyChildren, selectedId: 's0'));
+        when(() => childBloc.state)
+            .thenReturn(ChildSelectorState(status: LoadStatus.success, children: manyChildren, selectedId: 's0'));
 
         await tester.pumpWidget(
           _testApp(

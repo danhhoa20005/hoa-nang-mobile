@@ -63,6 +63,9 @@ final class ChatThreadState extends Equatable {
     this.unarchivedTick = 0,
     this.markReadTick = 0,
     this.initialFirstUnreadId,
+    this.isConversationBlocked = false,
+    this.reportSubmittedTick = 0,
+    this.blockUpdatedTick = 0,
   });
 
   final String conversationId;
@@ -89,6 +92,11 @@ final class ChatThreadState extends Equatable {
 
   /// ID tin nhắn đến chưa đọc đầu tiên tại thời điểm vừa mở cuộc trò chuyện (hiển thị vạch "Tin nhắn chưa đọc").
   final String? initialFirstUnreadId;
+
+  /// `true` khi cuộc trò chuyện 1:1 đang bị khóa gửi tin do thiết lập chặn an toàn (`/chat/blocks`).
+  final bool isConversationBlocked;
+  final int reportSubmittedTick;
+  final int blockUpdatedTick;
 
   bool get isSending => items.any((i) => i.delivery == DeliveryState.sending);
 
@@ -130,6 +138,9 @@ final class ChatThreadState extends Equatable {
     int? markReadTick,
     String? initialFirstUnreadId,
     bool clearInitialFirstUnreadId = false,
+    bool? isConversationBlocked,
+    int? reportSubmittedTick,
+    int? blockUpdatedTick,
   }) {
     return ChatThreadState(
       conversationId: conversationId ?? this.conversationId,
@@ -148,6 +159,9 @@ final class ChatThreadState extends Equatable {
       unarchivedTick: unarchivedTick ?? this.unarchivedTick,
       markReadTick: markReadTick ?? this.markReadTick,
       initialFirstUnreadId: clearInitialFirstUnreadId ? null : (initialFirstUnreadId ?? this.initialFirstUnreadId),
+      isConversationBlocked: isConversationBlocked ?? this.isConversationBlocked,
+      reportSubmittedTick: reportSubmittedTick ?? this.reportSubmittedTick,
+      blockUpdatedTick: blockUpdatedTick ?? this.blockUpdatedTick,
     );
   }
 
@@ -169,5 +183,8 @@ final class ChatThreadState extends Equatable {
     unarchivedTick,
     markReadTick,
     initialFirstUnreadId,
+    isConversationBlocked,
+    reportSubmittedTick,
+    blockUpdatedTick,
   ];
 }

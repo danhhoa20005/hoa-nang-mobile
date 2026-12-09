@@ -115,9 +115,8 @@ void main() {
     final careBloc = _MockTeacherCareBloc();
     final personalBloc = _MockStudentDailyReportBloc();
 
-    when(
-      () => classBloc.state,
-    ).thenReturn(const ClassSelectorState(status: LoadStatus.success, classrooms: [_classroom], selectedId: 'c1'));
+    when(() => classBloc.state)
+        .thenReturn(const ClassSelectorState(status: LoadStatus.success, classrooms: [_classroom], selectedId: 'c1'));
     when(() => careBloc.state).thenReturn(
       const TeacherCareState(
         classroomId: 'c1',
@@ -199,9 +198,8 @@ void main() {
     (tester) async {
       final childBloc = _MockChildSelectorBloc();
       final careBloc = _MockParentCareBloc();
-      when(
-        () => childBloc.state,
-      ).thenReturn(const ChildSelectorState(status: LoadStatus.success, children: [_student], selectedId: 's1'));
+      when(() => childBloc.state)
+          .thenReturn(const ChildSelectorState(status: LoadStatus.success, children: [_student], selectedId: 's1'));
       when(() => careBloc.state).thenReturn(
         ParentCareState(
           studentId: 's1',

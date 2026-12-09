@@ -47,14 +47,12 @@ void main() {
       );
       expect((await opsRepo.getPrincipalAlerts()).isSuccess, isTrue);
 
-      when(
-        () => api.get('/guard/emergency-mode', cancellation: any(named: 'cancellation')),
-      ).thenAnswer((_) async => {'data': null});
+      when(() => api.get('/guard/emergency-mode', cancellation: any(named: 'cancellation')))
+          .thenAnswer((_) async => {'data': null});
       expect((await opsRepo.getActiveEmergencyMode()).valueOrNull, isNull);
 
-      when(
-        () => api.patch('/guard/emergency-mode/em-1/resolve', body: {'resolutionNote': 'Đã an toàn'}),
-      ).thenAnswer((_) async => {'message': 'Đã kết thúc khẩn cấp'});
+      when(() => api.patch('/guard/emergency-mode/em-1/resolve', body: {'resolutionNote': 'Đã an toàn'}))
+          .thenAnswer((_) async => {'message': 'Đã kết thúc khẩn cấp'});
       expect((await opsRepo.resolveEmergencyMode(id: 'em-1', resolutionNote: 'Đã an toàn')).isSuccess, isTrue);
 
       when(() => api.post('/hr/internal/announcements', body: any(named: 'body'))).thenAnswer((inv) async {
@@ -93,14 +91,12 @@ void main() {
       );
       expect((await opsRepo.getPayrolls(month: 12, year: 2026)).valueOrNull?.single.netSalary, 9500000);
 
-      when(
-        () => api.patch('/hr/payroll/p1/status', body: {'status': 'confirmed'}),
-      ).thenAnswer((_) async => {'message': 'Đã chốt lương'});
+      when(() => api.patch('/hr/payroll/p1/status', body: {'status': 'confirmed'}))
+          .thenAnswer((_) async => {'message': 'Đã chốt lương'});
       expect((await opsRepo.confirmPayroll('p1')).isSuccess, isTrue);
 
-      when(
-        () => api.patch('/hr/payroll/p1/reopen', body: {'reason': 'Điều chỉnh phụ cấp'}),
-      ).thenAnswer((_) async => {'message': 'Đã mở lại'});
+      when(() => api.patch('/hr/payroll/p1/reopen', body: {'reason': 'Điều chỉnh phụ cấp'}))
+          .thenAnswer((_) async => {'message': 'Đã mở lại'});
       expect((await opsRepo.reopenPayroll(id: 'p1', reason: 'Điều chỉnh phụ cấp')).isSuccess, isTrue);
 
       when(
@@ -156,14 +152,12 @@ void main() {
       );
       expect((await opsRepo.getAccountingPeriod('2026-12')).valueOrNull?.status, 'open');
 
-      when(
-        () => api.post('/finance/accounting-period/2026-12/close', body: {'reason': 'Chốt sổ tháng'}),
-      ).thenAnswer((_) async => {'message': 'Closed'});
+      when(() => api.post('/finance/accounting-period/2026-12/close', body: {'reason': 'Chốt sổ tháng'}))
+          .thenAnswer((_) async => {'message': 'Closed'});
       expect((await opsRepo.closeAccountingPeriod(month: '2026-12', reason: 'Chốt sổ tháng')).isSuccess, isTrue);
 
-      when(
-        () => api.post('/finance/accounting-period/2026-12/reopen', body: {'reason': 'Bổ sung hóa đơn'}),
-      ).thenAnswer((_) async => {'message': 'Reopened'});
+      when(() => api.post('/finance/accounting-period/2026-12/reopen', body: {'reason': 'Bổ sung hóa đơn'}))
+          .thenAnswer((_) async => {'message': 'Reopened'});
       expect((await opsRepo.reopenAccountingPeriod(month: '2026-12', reason: 'Bổ sung hóa đơn')).isSuccess, isTrue);
 
       // HR, Menu & Procurement approvals
@@ -202,17 +196,15 @@ void main() {
       );
       expect((await opsRepo.getPendingTimekeepingCorrections()).valueOrNull?.single.version, 3);
 
-      when(
-        () => api.patch('/timekeeping/corrections/tc1/approve', body: {'version': 3, 'reviewNote': 'Đúng camera'}),
-      ).thenAnswer((_) async => {'message': 'Approved'});
+      when(() => api.patch('/timekeeping/corrections/tc1/approve', body: {'version': 3, 'reviewNote': 'Đúng camera'}))
+          .thenAnswer((_) async => {'message': 'Approved'});
       expect(
         (await opsRepo.approveTimekeepingCorrection(id: 'tc1', version: 3, reviewNote: 'Đúng camera')).isSuccess,
         isTrue,
       );
 
-      when(
-        () => api.patch('/timekeeping/corrections/tc1/reject', body: {'version': 3, 'reviewNote': 'Sai giờ'}),
-      ).thenAnswer((_) async => {'message': 'Rejected'});
+      when(() => api.patch('/timekeeping/corrections/tc1/reject', body: {'version': 3, 'reviewNote': 'Sai giờ'}))
+          .thenAnswer((_) async => {'message': 'Rejected'});
       expect(
         (await opsRepo.rejectTimekeepingCorrection(id: 'tc1', version: 3, reviewNote: 'Sai giờ')).isSuccess,
         isTrue,
@@ -233,14 +225,12 @@ void main() {
       );
       expect((await opsRepo.getPendingMenus()).valueOrNull?.single.id, 'm1');
 
-      when(
-        () => api.post('/nutrition/menus/m1/approve', body: {'note': 'Thực đơn cân đối'}),
-      ).thenAnswer((_) async => {'message': 'Approved'});
+      when(() => api.post('/nutrition/menus/m1/approve', body: {'note': 'Thực đơn cân đối'}))
+          .thenAnswer((_) async => {'message': 'Approved'});
       expect((await opsRepo.approveMenu(id: 'm1', note: 'Thực đơn cân đối')).isSuccess, isTrue);
 
-      when(
-        () => api.post('/nutrition/menus/m1/return', body: {'reason': 'Giảm đường bữa xế'}),
-      ).thenAnswer((_) async => {'message': 'Returned'});
+      when(() => api.post('/nutrition/menus/m1/return', body: {'reason': 'Giảm đường bữa xế'}))
+          .thenAnswer((_) async => {'message': 'Returned'});
       expect((await opsRepo.returnMenu(id: 'm1', reason: 'Giảm đường bữa xế')).isSuccess, isTrue);
 
       when(
@@ -258,9 +248,8 @@ void main() {
       );
       expect((await opsRepo.getKitchenRequests()).valueOrNull?.single.id, 'kr1');
 
-      when(
-        () => api.put('/nutrition/requests/kr1/approve', body: {'status': 'approved', 'approvalNotes': 'OK'}),
-      ).thenAnswer((_) async => {'message': 'OK'});
+      when(() => api.put('/nutrition/requests/kr1/approve', body: {'status': 'approved', 'approvalNotes': 'OK'}))
+          .thenAnswer((_) async => {'message': 'OK'});
       expect(
         (await opsRepo.reviewKitchenRequest(id: 'kr1', status: 'approved', approvalNotes: 'OK')).isSuccess,
         isTrue,
@@ -277,9 +266,8 @@ void main() {
       // Chỉ giữ hồ sơ pending hoặc approved_l1 trong hàng đợi duyệt
       expect((await opsRepo.getProcurementRequests()).valueOrNull?.map((e) => e.id).toList(), ['pr1']);
 
-      when(
-        () => api.put('/procurement/requests/pr1/approve', body: {'level': 2}),
-      ).thenAnswer((_) async => {'message': 'Duyệt cấp 2'});
+      when(() => api.put('/procurement/requests/pr1/approve', body: {'level': 2}))
+          .thenAnswer((_) async => {'message': 'Duyệt cấp 2'});
       expect((await opsRepo.reviewProcurementRequest(id: 'pr1', status: 'approved')).isSuccess, isTrue);
 
       when(
@@ -330,9 +318,8 @@ void main() {
       );
       expect((await opsRepo.getTeacherCandidates()).valueOrNull?.length, 1);
 
-      when(
-        () => api.put('/classrooms/c1/homeroom-teacher', body: {'teacherId': 't1'}),
-      ).thenAnswer((_) async => {'message': 'Đã phân công'});
+      when(() => api.put('/classrooms/c1/homeroom-teacher', body: {'teacherId': 't1'}))
+          .thenAnswer((_) async => {'message': 'Đã phân công'});
       expect((await opsRepo.assignHomeroomTeacher(classroomId: 'c1', teacherId: 't1')).isSuccess, isTrue);
 
       when(
@@ -350,9 +337,8 @@ void main() {
       );
       expect((await opsRepo.getStudents(classroomId: 'c1', search: 'An')).valueOrNull?.single.id, 's1');
 
-      when(
-        () => api.patch('/students/s1/status', body: {'status': 'reserved', 'reason': 'Bảo lưu 1 tháng'}),
-      ).thenAnswer((_) async => {'message': 'OK'});
+      when(() => api.patch('/students/s1/status', body: {'status': 'reserved', 'reason': 'Bảo lưu 1 tháng'}))
+          .thenAnswer((_) async => {'message': 'OK'});
       expect(
         (await opsRepo.changeStudentStatus(studentId: 's1', status: 'reserved', reason: 'Bảo lưu 1 tháng')).isSuccess,
         isTrue,
@@ -436,17 +422,15 @@ void main() {
       );
       expect((await opsRepo.getGuardDashboard()).isSuccess, isTrue);
 
-      when(
-        () => api.get('/guard/incidents', cancellation: any(named: 'cancellation')),
-      ).thenAnswer((_) async => {'data': const <Object?>[]});
+      when(() => api.get('/guard/incidents', cancellation: any(named: 'cancellation')))
+          .thenAnswer((_) async => {'data': const <Object?>[]});
       expect((await opsRepo.getSecurityIncidents()).isSuccess, isTrue);
 
       when(() => api.patch('/guard/incidents/inc1/acknowledge')).thenAnswer((_) async => {'message': 'Đã tiếp nhận'});
       expect((await opsRepo.acknowledgeIncident('inc1')).isSuccess, isTrue);
 
-      when(
-        () => api.patch('/guard/incidents/inc1', body: {'status': 'closed', 'resolutionNote': 'Đã khắc phục'}),
-      ).thenAnswer((_) async => {'message': 'Đã đóng'});
+      when(() => api.patch('/guard/incidents/inc1', body: {'status': 'closed', 'resolutionNote': 'Đã khắc phục'}))
+          .thenAnswer((_) async => {'message': 'Đã đóng'});
       expect((await opsRepo.closeIncident(id: 'inc1', resolutionNote: 'Đã khắc phục')).isSuccess, isTrue);
 
       // Reports (Tab 4)
@@ -650,13 +634,12 @@ void main() {
       );
       expect((await drillRepo.getPrincipalDecisions(limit: 20)).valueOrNull?.single.id, 'dec1');
 
-      when(
-        () => api.patch('/guard/incidents/inc1/management-instruction', body: {'note': 'Kiểm tra khóa cổng phụ'}),
-      ).thenAnswer(
-        (_) async => {
-          'data': {'_id': 'inc1', 'status': 'in_progress'},
-        },
-      );
+      when(() => api.patch('/guard/incidents/inc1/management-instruction', body: {'note': 'Kiểm tra khóa cổng phụ'}))
+          .thenAnswer(
+            (_) async => {
+              'data': {'_id': 'inc1', 'status': 'in_progress'},
+            },
+          );
       expect((await drillRepo.addIncidentInstruction(id: 'inc1', note: 'Kiểm tra khóa cổng phụ')).isSuccess, isTrue);
 
       when(() => api.get('/reports/class/c1', query: {'date': '2026-12-08'})).thenAnswer(
@@ -708,9 +691,8 @@ void main() {
       );
       expect((await drillRepo.getFinanceDebts(period: '12-2026')).isSuccess, isTrue);
 
-      when(
-        () => api.get('/nutrition/servings/operations', query: {'date': '2026-12-08'}),
-      ).thenAnswer((_) async => {'data': const <Object?>[]});
+      when(() => api.get('/nutrition/servings/operations', query: {'date': '2026-12-08'}))
+          .thenAnswer((_) async => {'data': const <Object?>[]});
       expect((await drillRepo.getMealServingOperations(date: '2026-12-08')).isSuccess, isTrue);
 
       when(() => api.get('/nutrition/servings/reconciliation', query: {'date': '2026-12-08'})).thenAnswer(
@@ -723,9 +705,8 @@ void main() {
       when(() => api.get('/nutrition/inventory/alerts')).thenAnswer((_) async => {'data': const <String, Object?>{}});
       expect((await drillRepo.getInventoryAlerts()).isSuccess, isTrue);
 
-      when(
-        () => api.get('/reports', query: {'limit': 30, 'reportType': 'monthly'}),
-      ).thenAnswer((_) async => {'data': const <Object?>[]});
+      when(() => api.get('/reports', query: {'limit': 30, 'reportType': 'monthly'}))
+          .thenAnswer((_) async => {'data': const <Object?>[]});
       expect((await drillRepo.getSavedReports(reportType: 'monthly')).isSuccess, isTrue);
 
       when(() => api.get('/reports/rep1')).thenAnswer(

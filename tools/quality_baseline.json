@@ -12,35 +12,5 @@
     "maxClassMethods": 18,
     "maxRelativeParentClimbs": 4
   },
-  "entries": {
-    "bloc-handler-count::lib/features/accounting_ops/presentation/bloc/accountant_tuition_bloc.dart": 19,
-    "bloc-handler-count::lib/features/guard_ops/presentation/bloc/guard_gate_pickup_bloc.dart": 15,
-    "bloc-handler-count::lib/features/hr_ops/presentation/bloc/hr_directory_bloc.dart": 17,
-    "bloc-handler-count::lib/features/hr_ops/presentation/bloc/hr_staffing_bloc.dart": 14,
-    "bloc-handler-count::lib/features/kitchen_ops/presentation/bloc/chef_safety_inventory_bloc.dart": 16,
-    "bloc-handler-count::lib/features/principal_ops/presentation/bloc/principal_approvals_bloc.dart": 18,
-    "bloc-handler-count::lib/features/principal_ops/presentation/bloc/principal_operations_bloc.dart": 14,
-    "god-class-methods::lib/features/accounting_ops/data/repositories/accounting_ops_repository_impl.dart::AccountingOpsRepositoryImpl": 31,
-    "god-class-methods::lib/features/accounting_ops/presentation/bloc/accountant_tuition_bloc.dart::AccountantTuitionBloc": 26,
-    "god-class-methods::lib/features/guard_ops/data/repositories/guard_logs_safety_ops_mixin.dart::GuardLogsSafetyOpsMixin": 25,
-    "god-class-methods::lib/features/hr_ops/data/repositories/hr_ops_repository_impl.dart::HrOpsRepositoryImpl": 26,
-    "god-class-methods::lib/features/kitchen_ops/data/repositories/kitchen_daily_menu_ops_mixin.dart::KitchenDailyMenuOpsMixin": 23,
-    "god-class-methods::lib/features/kitchen_ops/presentation/bloc/chef_safety_inventory_bloc.dart::ChefSafetyInventoryBloc": 19,
-    "god-class-methods::lib/features/principal_ops/data/repositories/principal_core_remote_source.dart::PrincipalCoreRemoteSource": 36,
-    "god-class-methods::lib/features/principal_ops/data/repositories/principal_modules_remote_source.dart::PrincipalModulesRemoteSource": 30,
-    "god-class-methods::lib/features/principal_ops/data/repositories/principal_ops_repository_impl.dart::PrincipalOpsRepositoryImpl": 34,
-    "god-class-methods::lib/features/principal_ops/presentation/bloc/principal_operations_bloc.dart::PrincipalOperationsBloc": 20,
-    "positional-params::lib/core/widgets/lucian_day_night_toggle.dart::_drawSparkle": 4,
-    "positional-params::lib/features/attendance/presentation/pages/teacher_attendance_page.dart::_buildRowCard": 4,
-    "positional-params::lib/features/daily_care/presentation/pages/parent_care_book_page.dart::_reportCard": 7,
-    "positional-params::lib/features/daily_care/presentation/pages/teacher_care_page.dart::_buildScroll": 4,
-    "positional-params::lib/features/health/presentation/widgets/growth_chart_card.dart::_drawText": 5,
-    "positional-params::lib/features/kitchen_ops/data/repositories/kitchen_daily_menu_ops_mixin.dart::_dishBody": 9,
-    "positional-params::lib/features/nutrition/presentation/widgets/menu_content_view.dart::_isToday": 4,
-    "positional-params::lib/features/pickups/presentation/pages/teacher_pickup_page.dart::_buildRosterBody": 5,
-    "positional-params::lib/features/principal_ops/presentation/pages/principal_home_page.dart::_buildHeroCard": 4,
-    "positional-params::lib/features/principal_ops/presentation/pages/principal_home_page.dart::_buildStatStrip": 4,
-    "positional-params::lib/features/principal_ops/presentation/pages/principal_operations_page.dart::_buildSegment": 4,
-    "positional-params::lib/features/settings/presentation/pages/account_page.dart::_act": 4
-  }
+  "entries": {}
 }

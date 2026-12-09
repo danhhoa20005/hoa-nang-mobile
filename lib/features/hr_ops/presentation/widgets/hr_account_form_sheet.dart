@@ -312,9 +312,8 @@ class _ChangeAccountRoleSheetState extends State<_ChangeAccountRoleSheet> {
           const SizedBox(height: AppSpacing.md),
           AppButton(
             label: l10n.hrOpsAccFormConfirmRole,
-            onPressed: () => Navigator.of(
-              context,
-            ).pop(AccountRoleChangeResult(role: _role, position: _position, releaseClassrooms: _releaseClassrooms)),
+            onPressed: () => Navigator.of(context)
+                .pop(AccountRoleChangeResult(role: _role, position: _position, releaseClassrooms: _releaseClassrooms)),
           ),
         ],
       ),

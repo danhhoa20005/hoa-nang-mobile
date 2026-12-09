@@ -177,9 +177,8 @@ void main() {
 
     const selectedState = ChildSelectorState(status: LoadStatus.success, children: [_s1], selectedId: 's1');
     when(() => childBloc.state).thenReturn(selectedState);
-    when(
-      () => parentBloc.state,
-    ).thenReturn(ParentAttendanceState(studentId: 's1', month: DateTime(2026, 12), status: LoadStatus.success));
+    when(() => parentBloc.state)
+        .thenReturn(ParentAttendanceState(studentId: 's1', month: DateTime(2026, 12), status: LoadStatus.success));
     childController.add(selectedState);
     await tester.pumpAndSettle();
 
@@ -229,9 +228,8 @@ void main() {
     final childBloc = _MockChildBloc();
     final parentBloc = _MockParentAttendanceBloc();
     final authBloc = _MockAuthBloc();
-    when(
-      () => childBloc.state,
-    ).thenReturn(const ChildSelectorState(status: LoadStatus.success, children: [_s1], selectedId: 's1'));
+    when(() => childBloc.state)
+        .thenReturn(const ChildSelectorState(status: LoadStatus.success, children: [_s1], selectedId: 's1'));
     final today = SchoolTime.now();
     final pastMonth = DateTime(today.year, today.month - 1);
     final pastDayKey = SchoolTime.dateKey(DateTime(pastMonth.year, pastMonth.month, 3));
@@ -325,9 +323,8 @@ void main() {
     final parentBloc = _MockParentAttendanceBloc();
     final childBloc = _MockChildBloc();
     final authBloc = _MockAuthBloc();
-    when(
-      () => childBloc.state,
-    ).thenReturn(const ChildSelectorState(status: LoadStatus.success, children: [_s1], selectedId: 's1'));
+    when(() => childBloc.state)
+        .thenReturn(const ChildSelectorState(status: LoadStatus.success, children: [_s1], selectedId: 's1'));
     final today = SchoolTime.now();
     final pastMonth = DateTime(today.year, today.month - 1);
     final pastDayKey = SchoolTime.dateKey(DateTime(pastMonth.year, pastMonth.month, 3));

@@ -351,9 +351,8 @@ void main() {
         await tester.pump();
         await tester.tap(find.byTooltip('Lưu'));
         await tester.pump();
-        verify(
-          () => threadBloc.add(const ChatMessageEdited('m-mine', 'Nhờ cô theo dõi bé sáng và trưa nay ạ')),
-        ).called(1);
+        verify(() => threadBloc.add(const ChatMessageEdited('m-mine', 'Nhờ cô theo dõi bé sáng và trưa nay ạ')))
+            .called(1);
       },
     );
 

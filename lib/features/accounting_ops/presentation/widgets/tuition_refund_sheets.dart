@@ -64,9 +64,8 @@ class _CreateRefundFormState extends State<_CreateRefundForm> {
       setState(() => _error = l10n.acctErrRefundReasonMinLen);
       return;
     }
-    Navigator.of(
-      context,
-    ).pop(CreateRefundInput(invoiceId: _invoiceId, amount: amount, reason: _reasonCtrl.text.trim()));
+    Navigator.of(context)
+        .pop(CreateRefundInput(invoiceId: _invoiceId, amount: amount, reason: _reasonCtrl.text.trim()));
   }
 
   @override

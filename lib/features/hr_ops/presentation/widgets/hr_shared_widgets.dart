@@ -99,7 +99,7 @@ class _HrKpiTile extends StatelessWidget {
                   item.label,
                   style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant),
                   preferSingleLine: true,
-                  minSingleLineScale: 0.76,
+                  minSingleLineScale: 0.88,
                 ),
               ],
             ),

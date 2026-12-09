@@ -56,9 +56,8 @@ void main() {
         final menusCompleter = Completer<Result<List<KitchenWeeklyMenu>>>();
         final alertsCompleter = Completer<Result<ClassroomAllergySummary>>();
 
-        when(
-          () => repo.getKitchenClassrooms(cancellation: any(named: 'cancellation')),
-        ).thenAnswer((_) => classesCompleter.future);
+        when(() => repo.getKitchenClassrooms(cancellation: any(named: 'cancellation')))
+            .thenAnswer((_) => classesCompleter.future);
         when(
           () => repo.getDishes(
             search: any(named: 'search'),
@@ -133,36 +132,26 @@ void main() {
           cancellation: any(named: 'cancellation'),
         ),
       ).thenAnswer((_) => safetyCompleter.future);
-      when(
-        () => repo.getFoodSamples(cancellation: any(named: 'cancellation')),
-      ).thenAnswer((_) async => const Result.success([]));
-      when(
-        () => repo.getInventoryAlerts(cancellation: any(named: 'cancellation')),
-      ).thenAnswer((_) async => const Result.success(KitchenInventoryAlerts()));
-      when(
-        () => repo.getInventory(cancellation: any(named: 'cancellation')),
-      ).thenAnswer((_) async => const Result.success([]));
-      when(
-        () => repo.getInventoryTransactions(cancellation: any(named: 'cancellation')),
-      ).thenAnswer((_) async => const Result.success([]));
-      when(
-        () => repo.getIngredients(cancellation: any(named: 'cancellation')),
-      ).thenAnswer((_) async => const Result.success([]));
-      when(
-        () => repo.getKitchenRequests(cancellation: any(named: 'cancellation')),
-      ).thenAnswer((_) async => const Result.success([]));
-      when(
-        () => repo.getProcurementItems(cancellation: any(named: 'cancellation')),
-      ).thenAnswer((_) async => const Result.success([]));
-      when(
-        () => repo.getProcurementRequests(cancellation: any(named: 'cancellation')),
-      ).thenAnswer((_) async => const Result.success([]));
-      when(
-        () => repo.getSuppliers(cancellation: any(named: 'cancellation')),
-      ).thenAnswer((_) async => const Result.success([]));
-      when(
-        () => repo.getEquipments(cancellation: any(named: 'cancellation')),
-      ).thenAnswer((_) async => const Result.success([]));
+      when(() => repo.getFoodSamples(cancellation: any(named: 'cancellation')))
+          .thenAnswer((_) async => const Result.success([]));
+      when(() => repo.getInventoryAlerts(cancellation: any(named: 'cancellation')))
+          .thenAnswer((_) async => const Result.success(KitchenInventoryAlerts()));
+      when(() => repo.getInventory(cancellation: any(named: 'cancellation')))
+          .thenAnswer((_) async => const Result.success([]));
+      when(() => repo.getInventoryTransactions(cancellation: any(named: 'cancellation')))
+          .thenAnswer((_) async => const Result.success([]));
+      when(() => repo.getIngredients(cancellation: any(named: 'cancellation')))
+          .thenAnswer((_) async => const Result.success([]));
+      when(() => repo.getKitchenRequests(cancellation: any(named: 'cancellation')))
+          .thenAnswer((_) async => const Result.success([]));
+      when(() => repo.getProcurementItems(cancellation: any(named: 'cancellation')))
+          .thenAnswer((_) async => const Result.success([]));
+      when(() => repo.getProcurementRequests(cancellation: any(named: 'cancellation')))
+          .thenAnswer((_) async => const Result.success([]));
+      when(() => repo.getSuppliers(cancellation: any(named: 'cancellation')))
+          .thenAnswer((_) async => const Result.success([]));
+      when(() => repo.getEquipments(cancellation: any(named: 'cancellation')))
+          .thenAnswer((_) async => const Result.success([]));
       when(
         () => repo.recordCooked(
           classroomId: any(named: 'classroomId'),

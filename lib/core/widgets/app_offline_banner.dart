@@ -23,7 +23,7 @@ class AppOfflineBanner extends StatelessWidget {
         final online = snapshot.data ?? true;
         final reducedMotion = MediaQuery.disableAnimationsOf(context);
         return AnimatedSize(
-          duration: reducedMotion ? Duration.zero : AppDurations.medium,
+          duration: reducedMotion ? const Duration(milliseconds: 1) : AppDurations.medium,
           child: online
               ? const SizedBox(width: double.infinity)
               : Semantics(
@@ -42,10 +42,8 @@ class AppOfflineBanner extends StatelessWidget {
                             Expanded(
                               child: Text(
                                 context.l10n.commonOffline,
-                                style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                                  color: context.semantic.warning,
-                                  fontWeight: FontWeight.w600,
-                                ),
+                                style: Theme.of(context).textTheme.bodyMedium
+                                    ?.copyWith(color: context.semantic.warning, fontWeight: FontWeight.w600),
                               ),
                             ),
                           ],

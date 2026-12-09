@@ -195,9 +195,8 @@ void main() {
           ],
         },
       );
-      when(
-        () => client.get(ApiEndpoints.financeExpenseOrders, cancellation: any(named: 'cancellation')),
-      ).thenAnswer((_) async => {'success': true, 'data': <Object?>[]});
+      when(() => client.get(ApiEndpoints.financeExpenseOrders, cancellation: any(named: 'cancellation')))
+          .thenAnswer((_) async => {'success': true, 'data': <Object?>[]});
       when(
         () => client.get(
           ApiEndpoints.financeProcurementOverview,
@@ -223,9 +222,8 @@ void main() {
     });
 
     test('lỗi 403 không bị nuốt thành danh sách rỗng giả', () async {
-      when(
-        () => client.get(ApiEndpoints.financeClassrooms, cancellation: any(named: 'cancellation')),
-      ).thenThrow(const AppException(ForbiddenFailure()));
+      when(() => client.get(ApiEndpoints.financeClassrooms, cancellation: any(named: 'cancellation')))
+          .thenThrow(const AppException(ForbiddenFailure()));
 
       final res = await repository.getFinanceClassrooms();
       expect(res.failureOrNull, const ForbiddenFailure());
@@ -286,25 +284,24 @@ void main() {
 
     test('AC03/AC04/AC12 AccountingDetailRepository gọi đúng endpoint chuẩn và không nuốt 403', () async {
       final detailRepo = AccountingDetailRepositoryImpl(client);
-      when(
-        () => client.get(ApiEndpoints.tuitionByStudent('stu-1'), cancellation: any(named: 'cancellation')),
-      ).thenAnswer(
-        (_) async => {
-          'data': [
-            {
-              '_id': 'inv-1',
-              'studentId': 'stu-1',
-              'studentName': 'Bé Gia Hân',
-              'classroomId': 'cls-1',
-              'className': 'Mầm 1',
-              'period': '12-2026',
-              'totalAmount': 4300000,
-              'paidAmount': 0,
-              'status': 'unpaid',
+      when(() => client.get(ApiEndpoints.tuitionByStudent('stu-1'), cancellation: any(named: 'cancellation')))
+          .thenAnswer(
+            (_) async => {
+              'data': [
+                {
+                  '_id': 'inv-1',
+                  'studentId': 'stu-1',
+                  'studentName': 'Bé Gia Hân',
+                  'classroomId': 'cls-1',
+                  'className': 'Mầm 1',
+                  'period': '12-2026',
+                  'totalAmount': 4300000,
+                  'paidAmount': 0,
+                  'status': 'unpaid',
+                },
+              ],
             },
-          ],
-        },
-      );
+          );
       when(
         () => client.get(ApiEndpoints.invoiceAdjustments('inv-1'), cancellation: any(named: 'cancellation')),
       ).thenAnswer(
@@ -336,9 +333,8 @@ void main() {
           ],
         },
       );
-      when(
-        () => client.get(ApiEndpoints.report('rep-1'), cancellation: any(named: 'cancellation')),
-      ).thenThrow(const AppException(ForbiddenFailure()));
+      when(() => client.get(ApiEndpoints.report('rep-1'), cancellation: any(named: 'cancellation')))
+          .thenThrow(const AppException(ForbiddenFailure()));
 
       expect((await detailRepo.getStudentTuition('stu-1')).valueOrNull, hasLength(1));
       expect((await detailRepo.getInvoiceAdjustments('inv-1')).valueOrNull?.single.amount, 300000);

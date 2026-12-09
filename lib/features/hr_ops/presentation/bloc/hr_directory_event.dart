@@ -12,15 +12,25 @@ sealed class HrDirectoryEvent extends Equatable {
   List<Object?> get props => const [];
 }
 
-final class HrDirectoryStarted extends HrDirectoryEvent {
+/// Nhóm sự kiện tải hoặc làm mới toàn bộ danh mục nhân sự & tài khoản (`restartable` chung).
+sealed class HrDirectoryLoadEvent extends HrDirectoryEvent {
+  const HrDirectoryLoadEvent();
+}
+
+final class HrDirectoryStarted extends HrDirectoryLoadEvent {
   const HrDirectoryStarted();
 }
 
-final class HrDirectoryRefreshed extends HrDirectoryEvent {
+final class HrDirectoryRefreshed extends HrDirectoryLoadEvent {
   const HrDirectoryRefreshed();
 }
 
-final class HrDirectorySegmentChanged extends HrDirectoryEvent {
+/// Nhóm sự kiện cập nhật bộ lọc, tab, chế độ ẩn/hiện PII và xóa thông báo đồng bộ.
+sealed class HrDirectoryUiStateEvent extends HrDirectoryEvent {
+  const HrDirectoryUiStateEvent();
+}
+
+final class HrDirectorySegmentChanged extends HrDirectoryUiStateEvent {
   const HrDirectorySegmentChanged(this.segment);
 
   final HrDirectorySegment segment;
@@ -29,7 +39,7 @@ final class HrDirectorySegmentChanged extends HrDirectoryEvent {
   List<Object?> get props => [segment];
 }
 
-final class HrDirectorySearchChanged extends HrDirectoryEvent {
+final class HrDirectorySearchChanged extends HrDirectoryUiStateEvent {
   const HrDirectorySearchChanged(this.query, {this.resetFilters = false});
 
   final String query;
@@ -39,7 +49,7 @@ final class HrDirectorySearchChanged extends HrDirectoryEvent {
   List<Object?> get props => [query, resetFilters];
 }
 
-final class HrDirectoryStatusFilterChanged extends HrDirectoryEvent {
+final class HrDirectoryStatusFilterChanged extends HrDirectoryUiStateEvent {
   const HrDirectoryStatusFilterChanged(this.status);
 
   final String status;
@@ -48,7 +58,7 @@ final class HrDirectoryStatusFilterChanged extends HrDirectoryEvent {
   List<Object?> get props => [status];
 }
 
-final class HrDirectoryDepartmentFilterChanged extends HrDirectoryEvent {
+final class HrDirectoryDepartmentFilterChanged extends HrDirectoryUiStateEvent {
   const HrDirectoryDepartmentFilterChanged(this.departmentId);
 
   final String? departmentId;
@@ -57,11 +67,11 @@ final class HrDirectoryDepartmentFilterChanged extends HrDirectoryEvent {
   List<Object?> get props => [departmentId];
 }
 
-final class HrDirectoryPrivacyToggled extends HrDirectoryEvent {
+final class HrDirectoryPrivacyToggled extends HrDirectoryUiStateEvent {
   const HrDirectoryPrivacyToggled();
 }
 
-final class HrDirectoryPrivacyHidden extends HrDirectoryEvent {
+final class HrDirectoryPrivacyHidden extends HrDirectoryUiStateEvent {
   const HrDirectoryPrivacyHidden();
 }
 
@@ -149,6 +159,6 @@ final class HrAccountDeactivated extends HrDirectoryEvent {
   List<Object?> get props => [account, currentUserId];
 }
 
-final class HrDirectoryFeedbackCleared extends HrDirectoryEvent {
+final class HrDirectoryFeedbackCleared extends HrDirectoryUiStateEvent {
   const HrDirectoryFeedbackCleared();
 }

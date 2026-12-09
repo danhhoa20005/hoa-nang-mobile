@@ -28,9 +28,8 @@ void main() {
       final ok = await repo.getMyTimekeeping();
       expect(ok.isSuccess, isTrue);
 
-      when(
-        () => client.get(ApiEndpoints.myTimekeeping, cancellation: any(named: 'cancellation')),
-      ).thenThrow(const AppException(ServerFailure()));
+      when(() => client.get(ApiEndpoints.myTimekeeping, cancellation: any(named: 'cancellation')))
+          .thenThrow(const AppException(ServerFailure()));
       final err = await repo.getMyTimekeeping();
       expect(err.failureOrNull, isA<ServerFailure>());
     });

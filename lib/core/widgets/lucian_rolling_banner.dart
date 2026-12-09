@@ -184,7 +184,7 @@ class _LucianRollingBannerState extends State<LucianRollingBanner> {
                             style: theme.textTheme.labelSmall?.copyWith(
                               color: Colors.white,
                               fontWeight: FontWeight.w800,
-                              fontSize: 11,
+                              fontSize: 12,
                               letterSpacing: 0.5,
                             ),
                           ),

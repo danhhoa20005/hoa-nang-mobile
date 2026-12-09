@@ -29,21 +29,25 @@ class GuardGatePickupBloc extends Bloc<GuardGatePickupEvent, GuardGatePickupStat
       super(const GuardGatePickupState()) {
     on<GuardGateStarted>(_onStarted, transformer: restartable());
     on<GuardGateRefreshed>(_onRefreshed, transformer: droppable());
-    on<GuardGateSegmentChanged>((e, emit) => emit(state.copyWith(segment: e.segment)));
+    on<GuardGateUiStateEvent>(
+      (e, emit) => emit(switch (e) {
+        GuardGateSegmentChanged(:final segment) => state.copyWith(segment: segment),
+        GuardGateQrCleared() => state.copyWith(clearQrResult: true),
+        GuardGateOtpReset() => state.copyWith(clearOtpChallenge: true, clearVerifiedOtpPickup: true),
+        GuardGateFeedbackCleared() => state.copyWith(
+          submitStatus: SubmitStatus.idle,
+          clearSubmitFailure: true,
+          clearFeedback: true,
+        ),
+      }),
+    );
     on<GuardGateClassroomSelected>(_onClassroomSelected, transformer: restartable());
     on<GuardGateStudentSearchChanged>(_onSearchChanged, transformer: restartable());
     on<GuardGateArrivalRecorded>(_onArrivalRecorded, transformer: droppable());
-    on<GuardGatePickupConfirmed>(_handlePickupConfirmed, transformer: droppable());
-    on<GuardGateDirectHandoverSubmitted>(_handleDirectHandover, transformer: droppable());
-    on<GuardGateUndoHandoverSubmitted>(_handleUndoHandover, transformer: droppable());
+    on<GuardGateHandoverWriteEvent>(_handleHandoverWrite, transformer: droppable());
     on<GuardGateQrResolved>(_handleQrResolved, transformer: droppable());
-    on<GuardGateQrCleared>((_, emit) => emit(state.copyWith(clearQrResult: true)));
     on<GuardGateOtpRequested>(_handleOtpRequested, transformer: droppable());
     on<GuardGateOtpVerified>(_handleOtpVerified, transformer: droppable());
-    on<GuardGateOtpReset>((_, emit) => emit(state.copyWith(clearOtpChallenge: true, clearVerifiedOtpPickup: true)));
-    on<GuardGateFeedbackCleared>(
-      (_, emit) => emit(state.copyWith(submitStatus: SubmitStatus.idle, clearSubmitFailure: true, clearFeedback: true)),
-    );
   }
 
   static const int _studentsPageSize = 10;

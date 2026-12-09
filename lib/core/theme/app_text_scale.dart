@@ -24,13 +24,14 @@ enum AppTextScale {
   final double factor;
 
   /// Tính ngưỡng thu nhỏ cục bộ tối thiểu cho một văn bản đã áp [textScaler] để kích thước
-  /// hiển thị cuối cùng không bao giờ nhỏ hơn cỡ [AppTextScale.small] (`baseFontSize * 0.88`).
+  /// hiển thị sau biến đổi luôn đạt tối thiểu `0.88` kích thước đã phóng theo hệ điều hành
+  /// (và không bao giờ thu nhỏ thêm khi đang ở [AppTextScale.small] `0.88x` — `HN9-011` / `FR-011`).
   static double minShrinkScaleFor(TextScaler textScaler, {double baseFontSize = 14.0}) {
     final safeBase = baseFontSize > 0 ? baseFontSize : 14.0;
     final currentScaled = textScaler.scale(safeBase);
     if (currentScaled <= 0) return minAllowedFactor;
-    final minAllowedPx = safeBase * minAllowedFactor;
-    return (minAllowedPx / currentScaled).clamp(0.1, 1.0);
+    final targetFloorPx = math.max(safeBase * minAllowedFactor, currentScaled * minAllowedFactor);
+    return (targetFloorPx / currentScaled).clamp(minAllowedFactor, 1.0);
   }
 
   /// Bảo toàn đường cong phi tuyến của [scaler] trong khi kẹp sàn tối thiểu ở mức [AppTextScale.small] (`AUD-13`).
@@ -47,9 +48,8 @@ enum AppTextScale {
     }
     final isLinear = (scale28 - 2.0 * scale14).abs() < 1e-6;
     if (isLinear) {
-      return TextScaler.linear(
-        osBodyFactor * effectiveExtra,
-      ).clamp(minScaleFactor: minAllowedFactor, maxScaleFactor: effectiveMax);
+      return TextScaler.linear(osBodyFactor * effectiveExtra)
+          .clamp(minScaleFactor: minAllowedFactor, maxScaleFactor: effectiveMax);
     }
     final effectiveMin = math.min(effectiveMax, math.max(minAllowedFactor, effectiveExtra));
     return scaler.clamp(minScaleFactor: effectiveMin, maxScaleFactor: effectiveMax);

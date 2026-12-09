@@ -14,9 +14,11 @@ Future<void> showSafeDiagnosticsSheet(
   String? channelOverride,
 }) {
   const envChannel = String.fromEnvironment('APP_CHANNEL', defaultValue: 'store');
+  final modalRouteName = ModalRoute.of(context)?.settings.name;
+  final fallbackModalRoute = (modalRouteName == null || modalRouteName == '/') ? null : modalRouteName;
   final summary = SafeDiagnosticSummary.fromContext(
     failure: failure,
-    rawRoute: rawRoute ?? ModalRoute.of(context)?.settings.name,
+    rawRoute: rawRoute ?? (failure != null ? modalRouteName : fallbackModalRoute),
     channel: channelOverride ?? envChannel,
   );
   return showModalBottomSheet<void>(

@@ -61,9 +61,9 @@ void main() {
 
     blocTest<AnnouncementsBloc, AnnouncementsState>(
       'danh sách rỗng → LoadStatus.empty',
-      setUp: () => when(
-        () => repo.getAnnouncements(classroomId: null, cancellation: any(named: 'cancellation')),
-      ).thenAnswer((_) async => const Result.success([])),
+      setUp: () =>
+          when(() => repo.getAnnouncements(classroomId: null, cancellation: any(named: 'cancellation')))
+              .thenAnswer((_) async => const Result.success([])),
       build: build,
       act: (b) => b.add(const AnnouncementsStarted()),
       verify: (b) => expect(b.state.status, LoadStatus.empty),
@@ -113,11 +113,12 @@ void main() {
 
     blocTest<AnnouncementFormBloc, AnnouncementFormState>(
       'bấm gửi liên tiếp chỉ gửi 1 request (droppable)',
-      setUp: () => when(() => repo.createAnnouncement(classroomId: 'cls1', title: 'Lịch nghỉ', content: 'Nghỉ lễ'))
-          .thenAnswer((_) async {
-            await Future<void>.delayed(const Duration(milliseconds: 25));
-            return const Result.success(_a1);
-          }),
+      setUp: () =>
+          when(() => repo.createAnnouncement(classroomId: 'cls1', title: 'Lịch nghỉ', content: 'Nghỉ lễ'))
+              .thenAnswer((_) async {
+                await Future<void>.delayed(const Duration(milliseconds: 25));
+                return const Result.success(_a1);
+              }),
       build: build,
       act: (b) {
         b

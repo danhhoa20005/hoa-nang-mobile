@@ -53,8 +53,8 @@ void main() {
 
     blocTest<MyPayrollBloc, MyPayrollState>(
       'có phiếu lương → success',
-      setUp: () =>
-          when(() => repo.getMyPayroll(month: 11, year: 2026, cancellation: any(named: 'cancellation'))).thenAnswer(
+      setUp: () => when(() => repo.getMyPayroll(month: 11, year: 2026, cancellation: any(named: 'cancellation')))
+          .thenAnswer(
             (_) async => const Result.success(MyPayrollData(employee: _emp, payroll: _slip, month: 11, year: 2026)),
           ),
       build: build,
@@ -74,9 +74,9 @@ void main() {
 
     blocTest<MyPayrollBloc, MyPayrollState>(
       'payroll == null → empty và giữ nguyên tháng/năm',
-      setUp: () => when(
-        () => repo.getMyPayroll(month: 4, year: 2026, cancellation: any(named: 'cancellation')),
-      ).thenAnswer((_) async => const Result.success(MyPayrollData(employee: _emp, month: 4, year: 2026))),
+      setUp: () =>
+          when(() => repo.getMyPayroll(month: 4, year: 2026, cancellation: any(named: 'cancellation')))
+              .thenAnswer((_) async => const Result.success(MyPayrollData(employee: _emp, month: 4, year: 2026))),
       build: build,
       act: (b) => b.add(const MyPayrollRequested(month: 4, year: 2026)),
       expect: () => [
@@ -89,9 +89,9 @@ void main() {
   group('StaffLeaveListBloc', () {
     blocTest<StaffLeaveListBloc, StaffLeaveListState>(
       'tải danh sách thành công',
-      setUp: () => when(
-        () => repo.getMyLeaveRequests(cancellation: any(named: 'cancellation')),
-      ).thenAnswer((_) async => const Result.success(MyStaffLeaveData(employee: _emp, requests: [_leaveReq]))),
+      setUp: () =>
+          when(() => repo.getMyLeaveRequests(cancellation: any(named: 'cancellation')))
+              .thenAnswer((_) async => const Result.success(MyStaffLeaveData(employee: _emp, requests: [_leaveReq]))),
       build: () => StaffLeaveListBloc(GetMyStaffLeaveRequests(repo), clock: () => _now),
       act: (b) => b.add(const StaffLeaveListLoaded()),
       expect: () => [
@@ -152,9 +152,8 @@ void main() {
       },
       wait: const Duration(milliseconds: 60),
       verify: (_) {
-        final captured = verify(
-          () => repo.createLeaveRequest(captureAny(), cancellation: any(named: 'cancellation')),
-        ).captured;
+        final captured = verify(() => repo.createLeaveRequest(captureAny(), cancellation: any(named: 'cancellation')))
+            .captured;
         expect(captured.length, 1);
         final input = captured.single as CreateStaffLeaveInput;
         expect(input.employeeId, 'emp1');

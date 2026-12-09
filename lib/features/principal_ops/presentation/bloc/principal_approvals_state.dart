@@ -2,6 +2,7 @@ import 'package:equatable/equatable.dart';
 
 import '../../../../core/bloc/load_status.dart';
 import '../../../../core/errors/failure.dart';
+import '../../../../core/session/tenant_modules.dart';
 import '../../domain/entities/principal_approval_entities.dart';
 import '../../domain/entities/principal_operations_entities.dart';
 
@@ -17,6 +18,8 @@ class PrincipalApprovalsState extends Equatable {
     this.status = LoadStatus.initial,
     this.isVicePrincipal = false,
     this.month = '',
+    this.enabledModules = const {},
+    this.moduleGateConfigured = false,
     this.principalSegment = PrincipalApprovalSegment.finance,
     this.vpSegment = VicePrincipalApprovalSegment.menus,
     this.payrolls = const [],
@@ -44,6 +47,8 @@ class PrincipalApprovalsState extends Equatable {
   final LoadStatus status;
   final bool isVicePrincipal;
   final String month;
+  final Set<String> enabledModules;
+  final bool moduleGateConfigured;
   final PrincipalApprovalSegment principalSegment;
   final VicePrincipalApprovalSegment vpSegment;
   final List<PayrollApprovalItem> payrolls;
@@ -67,10 +72,35 @@ class PrincipalApprovalsState extends Equatable {
   final String? feedbackMessage;
   final int actionTick;
 
+  /// Kiểm tra một phân hệ có đang được bật hay không (mặc định cho phép toàn bộ khi chưa cấu hình gate).
+  bool isModuleEnabled(String moduleKey) => !moduleGateConfigured || enabledModules.contains(moduleKey);
+
+  /// Danh sách phân mục phê duyệt hợp lệ của Hiệu trưởng theo các phân hệ trường đang bật (`HN9-010`).
+  List<PrincipalApprovalSegment> get allowedPrincipalSegments => [
+    if (isModuleEnabled(TenantModules.finance) || isModuleEnabled(TenantModules.hr)) PrincipalApprovalSegment.finance,
+    if (isModuleEnabled(TenantModules.hr) || isModuleEnabled(TenantModules.timekeeping)) PrincipalApprovalSegment.hr,
+    if (isModuleEnabled(TenantModules.nutrition) || isModuleEnabled(TenantModules.procurement))
+      PrincipalApprovalSegment.kitchen,
+  ];
+
+  /// Danh sách phân mục phê duyệt hợp lệ của Phó Hiệu trưởng theo các phân hệ trường đang bật (`HN9-010`).
+  List<VicePrincipalApprovalSegment> get allowedVpSegments => [
+    if (isModuleEnabled(TenantModules.nutrition)) VicePrincipalApprovalSegment.menus,
+    if (isModuleEnabled(TenantModules.hr) || isModuleEnabled(TenantModules.attendance))
+      VicePrincipalApprovalSegment.leaves,
+    if (isModuleEnabled(TenantModules.feedback) || isModuleEnabled(TenantModules.pickups))
+      VicePrincipalApprovalSegment.parents,
+  ];
+
+  /// Báo hiệu chức danh hiện tại không còn phân mục phê duyệt nào khả dụng trên trường này.
+  bool get hasNoEnabledSegments => isVicePrincipal ? allowedVpSegments.isEmpty : allowedPrincipalSegments.isEmpty;
+
   PrincipalApprovalsState copyWith({
     LoadStatus? status,
     bool? isVicePrincipal,
     String? month,
+    Set<String>? enabledModules,
+    bool? moduleGateConfigured,
     PrincipalApprovalSegment? principalSegment,
     VicePrincipalApprovalSegment? vpSegment,
     List<PayrollApprovalItem>? payrolls,
@@ -102,6 +132,8 @@ class PrincipalApprovalsState extends Equatable {
     status: status ?? this.status,
     isVicePrincipal: isVicePrincipal ?? this.isVicePrincipal,
     month: month ?? this.month,
+    enabledModules: enabledModules ?? this.enabledModules,
+    moduleGateConfigured: moduleGateConfigured ?? this.moduleGateConfigured,
     principalSegment: principalSegment ?? this.principalSegment,
     vpSegment: vpSegment ?? this.vpSegment,
     payrolls: payrolls ?? this.payrolls,
@@ -131,6 +163,8 @@ class PrincipalApprovalsState extends Equatable {
     status,
     isVicePrincipal,
     month,
+    enabledModules,
+    moduleGateConfigured,
     principalSegment,
     vpSegment,
     payrolls,

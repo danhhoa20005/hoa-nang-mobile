@@ -129,9 +129,9 @@ class _DashboardBody extends StatelessWidget {
     final gutter = AppSpacing.screenGutter(MediaQuery.sizeOf(context).width);
     return BlocConsumer<ParentHomeBloc, ParentHomeState>(
       listenWhen: (a, b) => b.refreshFailure != null && a.refreshFailure != b.refreshFailure && !b.isRefreshing,
-      listener: (context, state) => ScaffoldMessenger.of(
-        context,
-      ).showSnackBar(SnackBar(content: Text(failureMessage(l10n, state.refreshFailure!)))),
+      listener: (context, state) =>
+          ScaffoldMessenger.of(context)
+              .showSnackBar(SnackBar(content: Text(failureMessage(l10n, state.refreshFailure!)))),
       builder: (context, state) {
         final bloc = context.read<ParentHomeBloc>();
         final showAttendance = isTenantModuleEnabled(context, TenantModules.attendance);

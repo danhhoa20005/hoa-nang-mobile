@@ -28,9 +28,8 @@ void main() {
   });
 
   test('T-R04-01: writeToken lỗi PlatformException không làm bẩn cache và trả AppException(StorageFailure)', () async {
-    when(
-      () => raw.write(key: 'auth.jwt', value: 'jwt-bad'),
-    ).thenThrow(PlatformException(code: 'KEYSTORE_LOCKED', message: 'Keystore unavailable'));
+    when(() => raw.write(key: 'auth.jwt', value: 'jwt-bad'))
+        .thenThrow(PlatformException(code: 'KEYSTORE_LOCKED', message: 'Keystore unavailable'));
     when(() => raw.read(key: 'auth.jwt')).thenAnswer((_) async => null);
 
     await expectLater(
@@ -73,9 +72,8 @@ void main() {
   });
 
   test('T-R04-02: readToken lỗi PlatformException được bọc thành AppException(StorageFailure)', () async {
-    when(
-      () => raw.read(key: 'auth.jwt'),
-    ).thenThrow(PlatformException(code: 'DECRYPT_ERR', message: 'BadPaddingException'));
+    when(() => raw.read(key: 'auth.jwt'))
+        .thenThrow(PlatformException(code: 'DECRYPT_ERR', message: 'BadPaddingException'));
 
     await expectLater(
       storage.readToken(),

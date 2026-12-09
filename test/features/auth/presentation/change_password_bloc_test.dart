@@ -67,9 +67,9 @@ void main() {
 
   blocTest<ChangePasswordBloc, ChangePasswordState>(
     'hợp lệ → gọi repository và thành công',
-    setUp: () => when(
-      () => repo.changePassword(currentPassword: 'old12345', newPassword: 'new12345'),
-    ).thenAnswer((_) async => const Result.success(null)),
+    setUp: () =>
+        when(() => repo.changePassword(currentPassword: 'old12345', newPassword: 'new12345'))
+            .thenAnswer((_) async => const Result.success(null)),
     build: build,
     act: (b) => b.add(
       const ChangePasswordSubmitted(currentPassword: 'old12345', newPassword: 'new12345', confirmPassword: 'new12345'),

@@ -191,15 +191,13 @@ void main() {
     when(() => studentRepo.getMyChildren(cancellation: any(named: 'cancellation'))).thenAnswer(
       (_) async => const Result.success([StudentSummary(id: 's1', fullName: 'Bé Minh Anh', className: 'Mầm 1')]),
     );
-    when(
-      () => classroomRepo.getMyClassrooms(cancellation: any(named: 'cancellation')),
-    ).thenAnswer((_) async => const Result.success([]));
+    when(() => classroomRepo.getMyClassrooms(cancellation: any(named: 'cancellation')))
+        .thenAnswer((_) async => const Result.success([]));
     when(() => notifRepo.getNotifications(page: 1, limit: 1, cancellation: any(named: 'cancellation'))).thenAnswer(
       (_) async => const Result.success(NotificationPage(items: [], unreadCount: 0, page: 1, hasMore: false)),
     );
-    when(
-      () => chatRepo.getUnreadSnapshot(cancellation: any(named: 'cancellation')),
-    ).thenAnswer((_) async => const Result.success(UnreadChatSnapshot(total: 0)));
+    when(() => chatRepo.getUnreadSnapshot(cancellation: any(named: 'cancellation')))
+        .thenAnswer((_) async => const Result.success(UnreadChatSnapshot(total: 0)));
 
     sl
       ..registerSingleton<AuthBloc>(authBloc)
@@ -622,9 +620,8 @@ void main() {
       final childBloc = _MockChildSelectorBloc();
       final healthBloc = _MockStudentHealthBloc();
       const child = StudentSummary(id: 's1', fullName: 'Bé Minh Anh', className: 'Mầm 1');
-      when(
-        () => childBloc.state,
-      ).thenReturn(const ChildSelectorState(status: LoadStatus.success, children: [child], selectedId: 's1'));
+      when(() => childBloc.state)
+          .thenReturn(const ChildSelectorState(status: LoadStatus.success, children: [child], selectedId: 's1'));
       when(() => healthBloc.state).thenReturn(
         const StudentHealthState(
           status: LoadStatus.success,

@@ -91,9 +91,9 @@ void main() {
 
     blocTest<MyTimesheetsBloc, MyTimesheetsState>(
       'refresh thất bại giữ nguyên danh sách cũ',
-      setUp: () => when(
-        () => repo.getMyTimesheets(page: 1, cancellation: any(named: 'cancellation')),
-      ).thenAnswer((_) async => const Result.failure(NetworkFailure())),
+      setUp: () =>
+          when(() => repo.getMyTimesheets(page: 1, cancellation: any(named: 'cancellation')))
+              .thenAnswer((_) async => const Result.failure(NetworkFailure())),
       build: build,
       seed: () => const MyTimesheetsState(status: LoadStatus.success, items: [_ts1]),
       act: (b) => b.add(const MyTimesheetsRefreshed()),

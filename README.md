@@ -10,10 +10,10 @@
 
 ## Kiến trúc & Công nghệ
 
-- **Toolchain đã xác minh:** Flutter `3.44.4` (stable), Dart `3.12.2`, Android `compileSdk=36` / `targetSdk=36` / `minSdk=24` / NDK `28.2.13676358` (AGP `9.0.1`, Gradle `9.1.0`, hỗ trợ trang nhớ 16 KB ELF & edge-to-edge Android 15/16), Xcode `26.6` / iOS SDK `26.5` (`IPHONEOS_DEPLOYMENT_TARGET=13.0`, kèm `PrivacyInfo.xcprivacy`).
-- **Hệ thiết kế & Bản địa hóa:** Material Design 3, hệ token *Green & Sunshine*, font `Nunito` (5 trọng lượng, OFL), Light/Dark Mode, Tiếng Việt (mặc định) & Tiếng Anh (`5,238` khóa `vi`/`en` đồng bộ qua ARB fragments + `PureL10n`, 0 chuỗi tiếng Việt hardcode người dùng).
+- **Toolchain đã xác minh:** Flutter `3.47.9` (stable, vá `GHSA-frr6-h895-5pxp`), Dart `3.13.7`, Android `compileSdk=36` / `targetSdk=36` / `minSdk=24` / NDK `28.2.13676358` (AGP `9.0.1`, Gradle `9.1.0`, hỗ trợ trang nhớ 16 KB ELF & edge-to-edge Android 15/16), Xcode `26.6` / iOS SDK `26.5` (`IPHONEOS_DEPLOYMENT_TARGET=15.0`, kèm `PrivacyInfo.xcprivacy`).
+- **Hệ thiết kế & Bản địa hóa:** Material Design 3, hệ token *Green & Sunshine*, font `Nunito` (5 trọng lượng, OFL), Light/Dark Mode, Tiếng Việt (mặc định) & Tiếng Anh (`4,670` khóa `vi`/`en` đồng bộ qua ARB fragments + `PureL10n`, 0 chuỗi tiếng Việt hardcode người dùng).
 - **Feature-first Clean Architecture:** `domain` (Dart thuần) · `data` (DTO / mapper / datasource / repository) · `presentation` (Full BLoC Event/State, pages, widgets).
-- **Quy mô hiện tại:** **28 features**, **82 BLoCs / 0 Cubits** (cấm `Cubit` bằng cổng tĩnh), **68 pages**.
+- **Quy mô hiện tại:** **28 features**, **83 BLoCs / 0 Cubits** (cấm `Cubit` bằng cổng tĩnh), **68 pages**.
 - **DI & Điều hướng:** `get_it`, `go_router` (`StatefulShellRoute.indexedStack`), phân quyền & ẩn tab phân hệ tắt tập trung qua `RoleNavRegistry` + `RouteGuard` + `UnreadBadgesBloc` cô lập theo `SessionScope`.
 - **Mạng & Bảo mật:** `dio`, `flutter_secure_storage` (JWT lưu Keychain/Keystore theo hàng đợi tuần tự fail-closed), `connectivity_plus`, bắt buộc HTTPS trên `staging`/`prod`, cấm cleartext & Auto Backup Android, lá chắn riêng tư native (`FLAG_SECURE` Android & blur cover iOS), `RedactedLogger` che PII/secrets (`RAW_DEV_LOG` gate), chỉ retry `GET`, ghim `Idempotency-Key` theo phiên modal cho giao dịch trọng yếu, không lưu cục bộ hồ sơ trẻ em/sức khỏe/tài chính.
 
@@ -35,13 +35,15 @@
 │   │                   # staff_tasks, staff_timekeeping, students, teacher_home, tuition
 │   └── l10n/           # ARB fragments theo feature (`arb/fragments/`) + code gen (`gen/`)
 ├── android/            # targetSdk 36, 16 KB ELF, edge-to-edge (v35), fail-closed release signing
-├── ios/                # iOS 13+, Xcode 26 / SDK 26, PrivacyInfo.xcprivacy, SceneDelegate blur cover
+├── ios/                # iOS 15.0+, Xcode 26 / SDK 26, PrivacyInfo.xcprivacy, SceneDelegate blur cover
 ├── test/               # Unit, Mapper, Repository, BLoC, Widget, Architecture/Security & Golden tests
-├── integration_test/   # E2E theo vai trò
+├── integration_test/   # E2E 7 vai trò + subtype + benchmark 60Hz/120Hz
 ├── tools/              # merge_arb.dart, check_file_length.sh, check_architecture.dart,
-│                       # check_quality_metrics.dart, check_16kb_elf.py, asset_pipeline/
-├── docs/               # Tài liệu kiến trúc, hợp đồng API, kiểm thử & Release Readiness Pack
-├── dart_test.yaml      # Khai báo tag `golden` cho bộ test ảnh chuẩn macOS arm64
+│                       # check_quality_metrics.dart, verify_coverage_ratchet.py,
+│                       # verify_doc_inventory.py, verify_version_provenance.py,
+│                       # verify_supply_chain.py, scan_secrets.py, check_16kb_elf.py, asset_pipeline/
+├── docs/               # Tài liệu kiến trúc, hợp đồng API, kiểm thử, Release Readiness & hoa-nang-9-10/
+├── dart_test.yaml      # Khai báo tag `golden` (Linux FreeType `goldens/linux/` cho CI & macOS CoreText cục bộ)
 └── AGENTS.md           # Quy chuẩn kỹ thuật bắt buộc cho Developer & Agent
 ```
 
@@ -94,17 +96,22 @@ flutter analyze --fatal-infos --fatal-warnings
 dart run tools/check_architecture.dart --graph
 dart run tools/check_quality_metrics.dart
 
-# 3. Bộ test Unit / BLoC / Widget (non-golden) dưới TZ=UTC kèm LCOV coverage
+# 3. Bộ test Unit / BLoC / Widget (non-golden) dưới TZ=UTC kèm LCOV coverage ratchet 4 tầng + 28 features
 TZ=UTC flutter test --exclude-tags=golden --coverage -r compact
+python3 tools/verify_coverage_ratchet.py --lcov coverage/lcov.info --baseline tools/coverage_baseline.json
 
-# 4. Bộ test Golden chuẩn (chạy trên macOS arm64, ngưỡng 0.00% pixel diff)
+# 4. Bộ test Golden chuẩn (Linux FreeType canonical trên CI `ubuntu-24.04` & macOS arm64 cục bộ, ngưỡng 0.00% pixel diff)
 TZ=UTC flutter test --tags=golden -r compact
 
 # 5. Kiểm thử bất biến múi giờ (UTC / Asia/Ho_Chi_Minh / America/Los_Angeles)
 TZ=Asia/Ho_Chi_Minh flutter test test/core/formatting/formatters_timezone_test.dart -r compact
 TZ=America/Los_Angeles flutter test test/core/formatting/formatters_timezone_test.dart -r compact
 
-# 6. Cổng Asset Pipeline (offline, 0 API key ngoài)
+# 6. Cổng Bảo mật, Provenance, Supply-Chain, Đồng bộ Tài liệu & Asset Pipeline (offline, 0 API key ngoài)
+python3 tools/scan_secrets.py --self-test && python3 tools/scan_secrets.py
+python3 tools/verify_version_provenance.py --self-test && python3 tools/verify_version_provenance.py
+python3 tools/verify_supply_chain.py --self-test && python3 tools/verify_supply_chain.py
+python3 tools/verify_doc_inventory.py --self-test && python3 tools/verify_doc_inventory.py
 tools/asset_pipeline/.venv/bin/python tools/asset_pipeline/cli.py validate --all
 tools/asset_pipeline/.venv/bin/python tools/asset_pipeline/cli.py registry --check --strict-unused
 ```
@@ -139,7 +146,16 @@ plutil -lint ios/Runner/PrivacyInfo.xcprivacy ios/Runner/Info.plist
 
 ## Tài liệu chi tiết
 
-### Hồ sơ Kiểm định & Nâng cấp Chuyên sâu V2 (`docs/advanced_quality/` — Cập nhật `2026-12-04`)
+### Hồ sơ Nâng cấp Chuẩn 9–10/10 theo GitHub Spec Kit (`docs/quality/hoa-nang-9-10/` — Cập nhật `2026-12-09`)
+
+- [`docs/quality/hoa-nang-9-10/status.md`](docs/quality/hoa-nang-9-10/status.md) — Trạng thái chương trình nâng cấp `006-hoa-nang-9-10-upgrade` (`HN9-001`..`HN9-020`, `T01`..`T48`)
+- [`docs/quality/hoa-nang-9-10/traceability.csv`](docs/quality/hoa-nang-9-10/traceability.csv) — Ma trận truy vết đầy đủ từ Phát hiện → `C01..C20` → Backlog → `FR` → Task Spec Kit → Code/Test → Evidence
+- [`docs/quality/hoa-nang-9-10/scorecard.md`](docs/quality/hoa-nang-9-10/scorecard.md) — Bảng điểm `C01–C20` trước/sau nâng cấp kèm bằng chứng thực tế và ranh giới `BLOCKED_EXTERNAL` / `DEVICE_ONLY`
+- [`docs/quality/hoa-nang-9-10/verification.md`](docs/quality/hoa-nang-9-10/verification.md) — Nhật ký lệnh kiểm chứng, SHA snapshot, môi trường, mã thoát và kết quả
+- [`docs/quality/hoa-nang-9-10/blockers.md`](docs/quality/hoa-nang-9-10/blockers.md) — Danh mục phụ thuộc hạ tầng ngoài repo và bước mở chặn tối thiểu
+- [`docs/quality/hoa-nang-9-10/handoff.md`](docs/quality/hoa-nang-9-10/handoff.md) — Báo cáo bàn giao kỹ thuật tổng hợp
+
+### Hồ sơ Kiểm định & Nâng cấp Chuyên sâu V2 (`docs/advanced_quality/` — Lưu trữ mốc `2026-12-04`)
 
 - [`docs/advanced_quality/ISSUE_REGISTRY.md`](docs/advanced_quality/ISSUE_REGISTRY.md) — Sổ đăng ký toàn bộ 52 hạng mục kiểm định V2 (`CODE-01`, `STATE`, `DATA`, `NET`, `APP`, `UX`, `PERF`, `QA`)
 - [`docs/advanced_quality/FEATURE_COVERAGE_MATRIX.md`](docs/advanced_quality/FEATURE_COVERAGE_MATRIX.md) — Ma trận kiểm kê thực tế 27 features, 68 pages, 79 BLoCs, 107 sheets & LCOV từng feature

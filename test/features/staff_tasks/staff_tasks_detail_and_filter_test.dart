@@ -192,9 +192,8 @@ void main() {
     'DATA-03 & STATE-04: chip lọc trạng thái vẫn hiện khi danh sách rỗng và task unknown không có nút Tiếp nhận',
     (tester) async {
       final bloc = _MockStaffTasksBloc();
-      when(
-        () => bloc.state,
-      ).thenReturn(const StaffTasksState(status: LoadStatus.empty, statusFilter: PrincipalTaskStatus.completed));
+      when(() => bloc.state)
+          .thenReturn(const StaffTasksState(status: LoadStatus.empty, statusFilter: PrincipalTaskStatus.completed));
 
       await tester.pumpWidget(
         MaterialApp(

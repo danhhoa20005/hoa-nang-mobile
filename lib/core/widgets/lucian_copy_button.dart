@@ -65,7 +65,7 @@ class _LucianCopyButtonState extends State<LucianCopyButton> with SingleTickerPr
     if (MediaQuery.disableAnimationsOf(context)) {
       _checkController.value = 1.0;
     } else {
-      unawaited(_checkController.forward(from: 0));
+      _checkController.forward(from: 0);
     }
     widget.onCopied?.call();
     _resetTimer = Timer(widget.resetDelay, () {

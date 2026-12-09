@@ -1,13 +1,25 @@
+import '../../../../core/errors/app_exception.dart';
+import '../../../../core/errors/failure.dart';
 import '../../../../core/formatting/formatters.dart';
 import '../../../../core/network/api_response.dart';
 import '../../domain/entities/pickup_entities.dart';
 
 /// Mapper DTO đón trả trẻ — đối chiếu response thực tế từ `/pickups/*`.
 ///
-/// SECURITY: cố ý bỏ qua `pickupQrPayload` và `pickupCode` để không bao giờ rò
-/// rỉ hoặc hiển thị mã QR/OTP trên giao diện phụ huynh/giáo viên.
+/// SECURITY:
+/// - Cố ý bỏ qua `pickupQrPayload` và `pickupCode` để không bao giờ rò rỉ hoặc hiển thị mã QR/OTP.
+/// - Kiểm tra nghiêm ngặt phạm vi `(classroomId, pickupDate)`, `studentId` duy nhất và liên kết
+///   `scheduledPickup` / `confirmedPickup` theo hợp đồng fail-closed (`HN9-006`).
 abstract final class PickupMapper {
   static final RegExp _plainDatePattern = RegExp(r'^\d{4}-\d{2}-\d{2}$');
+
+  /// Kiểm tra khóa ngày nghiệp vụ chuẩn `yyyy-MM-dd` hợp lệ trên lịch thực.
+  static bool isValidDateKey(String? raw) {
+    final trimmed = raw?.trim();
+    if (trimmed == null || !_plainDatePattern.hasMatch(trimmed)) return false;
+    final parsed = SchoolTime.parseDateKey(trimmed);
+    return parsed != null && SchoolTime.dateKey(parsed) == trimmed;
+  }
 
   static PickerInfo pickerInfo(JsonMap? json) {
     if (json == null) return const PickerInfo();
@@ -37,8 +49,8 @@ abstract final class PickupMapper {
   }
 
   static PickupRecord record(JsonMap json, {String fallbackDate = ''}) => PickupRecord(
-    id: json.id('_id') ?? '',
-    studentId: json.id('studentId') ?? '',
+    id: (json.id('_id') ?? json.id('id') ?? '').trim(),
+    studentId: (json.id('studentId') ?? '').trim(),
     studentName: json.str('studentName') ?? json.obj('studentId')?.str('fullName') ?? '',
     className: json.str('className') ?? json.obj('classroomId')?.str('name') ?? '',
     pickupDate: _dateKey(json.str('pickupDate')) ?? fallbackDate,
@@ -61,11 +73,31 @@ abstract final class PickupMapper {
     relationship: json.strOr('relationship'),
   );
 
-  static PickupRosterItem rosterItem(JsonMap json, {required String pickupDate}) {
-    final scheduledJson = json.obj('scheduledPickup');
-    final confirmedJson = json.obj('confirmedPickup');
+  static PickupRosterItem rosterItem(JsonMap json, {required String pickupDate, String classroomId = ''}) {
+    final studentId = (json.id('studentId') ?? json.id('_id') ?? '').trim();
+    if (studentId.isEmpty) {
+      throw const AppException(MalformedResponseFailure(message: 'Missing studentId in pickup roster item'));
+    }
+    final scheduledPickup = _strictLinkedPickup(
+      json['scheduledPickup'],
+      fieldName: 'scheduledPickup',
+      expectedStudentId: studentId,
+      expectedPickupDate: pickupDate,
+      expectedClassroomId: classroomId,
+    );
+    final confirmedPickup = _strictLinkedPickup(
+      json['confirmedPickup'],
+      fieldName: 'confirmedPickup',
+      expectedStudentId: studentId,
+      expectedPickupDate: pickupDate,
+      expectedClassroomId: classroomId,
+    );
+    final explicitConfirmedId = (json.id('confirmedPickupId') ?? '').trim();
+    if (confirmedPickup != null && explicitConfirmedId.isNotEmpty && explicitConfirmedId != confirmedPickup.id) {
+      throw const AppException(MalformedResponseFailure(message: 'Mismatched confirmedPickupId in pickup roster item'));
+    }
     return PickupRosterItem(
-      studentId: json.id('studentId') ?? json.id('_id') ?? '',
+      studentId: studentId,
       studentCode: json.strOr('studentCode'),
       fullName: json.strOr('fullName'),
       className: json.strOr('className'),
@@ -77,9 +109,9 @@ abstract final class PickupMapper {
           .map(option)
           .where((o) => o.key.isNotEmpty || o.pickerId.isNotEmpty)
           .toList(growable: false),
-      scheduledPickup: scheduledJson == null ? null : record(scheduledJson, fallbackDate: pickupDate),
-      confirmedPickup: confirmedJson == null ? null : record(confirmedJson, fallbackDate: pickupDate),
-      confirmedPickupId: json.id('confirmedPickupId') ?? confirmedJson?.id('_id'),
+      scheduledPickup: scheduledPickup,
+      confirmedPickup: confirmedPickup,
+      confirmedPickupId: explicitConfirmedId.isNotEmpty ? explicitConfirmedId : confirmedPickup?.id,
       departed: json.boolOr('departed'),
       departedAt: json.dateTime('departedAt'),
       departedPickerName: json.strOr('departedPickerName'),
@@ -88,18 +120,86 @@ abstract final class PickupMapper {
     );
   }
 
-  static PickupClassRoster classRoster(JsonMap data, {String fallbackClassroomId = ''}) {
+  static PickupRecord? _strictLinkedPickup(
+    Object? raw, {
+    required String fieldName,
+    required String expectedStudentId,
+    required String expectedPickupDate,
+    required String expectedClassroomId,
+  }) {
+    if (raw == null) return null;
+    if (raw is! Map) {
+      throw AppException(MalformedResponseFailure(message: 'Expected JSON object for "$fieldName"'));
+    }
+    final subMap = raw.map((key, value) => MapEntry(key.toString(), value));
+    final pickupId = (subMap.id('_id') ?? subMap.id('id') ?? '').trim();
+    if (pickupId.isEmpty) {
+      throw AppException(MalformedResponseFailure(message: 'Missing _id in "$fieldName"'));
+    }
+    final subStudentId = (subMap.id('studentId') ?? '').trim();
+    if (subStudentId.isEmpty || subStudentId != expectedStudentId) {
+      throw AppException(MalformedResponseFailure(message: 'Mismatched studentId in "$fieldName"'));
+    }
+    if (subMap.containsKey('pickupDate') && subMap['pickupDate'] != null) {
+      final rawSubDate = subMap['pickupDate'];
+      final subDate = rawSubDate is String ? _dateKey(rawSubDate) : null;
+      if (subDate == null || (expectedPickupDate.isNotEmpty && subDate != expectedPickupDate)) {
+        throw AppException(MalformedResponseFailure(message: 'Mismatched pickupDate in "$fieldName"'));
+      }
+    }
+    if (subMap.containsKey('classroomId') && subMap['classroomId'] != null) {
+      final subClassId = (subMap.id('classroomId') ?? '').trim();
+      if (subClassId.isEmpty || (expectedClassroomId.isNotEmpty && subClassId != expectedClassroomId)) {
+        throw AppException(MalformedResponseFailure(message: 'Mismatched classroomId in "$fieldName"'));
+      }
+    }
+    return record(subMap, fallbackDate: expectedPickupDate);
+  }
+
+  static PickupClassRoster classRoster(JsonMap data, {String? expectedClassroomId, String? expectedPickupDate}) {
     final classroom = data.obj('classroom');
+    final classroomId = (classroom?.id('_id') ?? '').trim();
+    if (classroom == null || classroomId.isEmpty) {
+      throw const AppException(MalformedResponseFailure(message: 'Missing classroom._id in pickup roster'));
+    }
+    final targetClassId = expectedClassroomId?.trim() ?? '';
+    if (targetClassId.isNotEmpty && classroomId != targetClassId) {
+      throw const AppException(MalformedResponseFailure(message: 'Pickup roster classroomId mismatch'));
+    }
+
+    if (expectedPickupDate != null && !isValidDateKey(expectedPickupDate)) {
+      throw const AppException(MalformedResponseFailure(message: 'Invalid requested pickupDate'));
+    }
+    final rawPickupDate = data['pickupDate'];
+    if (rawPickupDate is! String || rawPickupDate.trim().isEmpty) {
+      throw const AppException(MalformedResponseFailure(message: 'Missing pickupDate in pickup roster'));
+    }
+    final pickupDate = _dateKey(rawPickupDate);
+    if (pickupDate == null) {
+      throw const AppException(MalformedResponseFailure(message: 'Unparseable pickupDate in pickup roster'));
+    }
+    if (expectedPickupDate != null && pickupDate != expectedPickupDate.trim()) {
+      throw const AppException(MalformedResponseFailure(message: 'Pickup roster pickupDate mismatch'));
+    }
+
+    if (!data.containsKey('roster') || data['roster'] is! List) {
+      throw const AppException(MalformedResponseFailure(message: 'Missing or invalid pickup roster list'));
+    }
+
+    final seenStudentIds = <String>{};
+    final items = <PickupRosterItem>[];
+    for (final rawItem in data.strictObjList('roster')) {
+      final item = rosterItem(rawItem, pickupDate: pickupDate, classroomId: classroomId);
+      if (!seenStudentIds.add(item.studentId)) {
+        throw const AppException(MalformedResponseFailure(message: 'Duplicate studentId in pickup roster'));
+      }
+      items.add(item);
+    }
+
     final summaryJson = data.obj('summary') ?? const <String, Object?>{};
-    final pickupDate = _dateKey(data.str('pickupDate')) ?? '';
-    final items = data
-        .strictObjList('roster')
-        .map((item) => rosterItem(item, pickupDate: pickupDate))
-        .where((i) => i.studentId.isNotEmpty)
-        .toList(growable: false);
     return PickupClassRoster(
-      classroomId: classroom?.id('_id') ?? fallbackClassroomId,
-      classroomName: classroom?.strOr('name') ?? '',
+      classroomId: classroomId,
+      classroomName: classroom.strOr('name'),
       pickupDate: pickupDate,
       summary: PickupRosterSummary(
         totalStudents: summaryJson.intOr('totalStudents', items.length),
@@ -107,7 +207,7 @@ abstract final class PickupMapper {
         departedCount: summaryJson.intOr('departedCount'),
         waitingCount: summaryJson.intOr('waitingCount'),
       ),
-      roster: items,
+      roster: List<PickupRosterItem>.unmodifiable(items),
     );
   }
 

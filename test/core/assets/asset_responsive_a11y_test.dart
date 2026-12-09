@@ -70,9 +70,8 @@ void main() {
     teacherHomeBloc = _MockTeacherHomeBloc();
 
     sl.registerFactory<ParentHomeBloc>(() => parentHomeBloc);
-    when(
-      () => childBloc.state,
-    ).thenReturn(const ChildSelectorState(status: LoadStatus.success, children: [_child], selectedId: 'stu-1'));
+    when(() => childBloc.state)
+        .thenReturn(const ChildSelectorState(status: LoadStatus.success, children: [_child], selectedId: 'stu-1'));
     when(() => parentHomeBloc.state).thenReturn(
       ParentHomeState(
         studentId: 'stu-1',
@@ -191,9 +190,8 @@ void main() {
   testWidgets(
     'A10, A11 & A12: TeacherHomeView không overflow ở 360x640..430x932; DPR 1..4; Light/Dark; Reduced Motion',
     (tester) async {
-      when(
-        () => authBloc.state,
-      ).thenReturn(const AuthState(status: AuthStatus.authenticated, session: _teacherSession));
+      when(() => authBloc.state)
+          .thenReturn(const AuthState(status: AuthStatus.authenticated, session: _teacherSession));
 
       const matrix = [
         (Size(360, 640), 1.0, Brightness.light, Locale('vi'), 1.0),

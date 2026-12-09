@@ -12,6 +12,7 @@ import '../../../../core/assets/app_kit_image.dart';
 import '../../../../core/assets/hoa_nang_kit_assets.dart';
 import '../../../../core/config/app_build_info.dart';
 import '../../../../core/localization/l10n.dart';
+import '../../../../core/platform/external_link_launcher.dart';
 import '../../../../core/widgets/app_button.dart';
 import '../../../../core/widgets/app_dialogs.dart';
 import '../../../../core/widgets/hn_quick_tile_grid.dart';
@@ -136,7 +137,7 @@ class _AccountPageState extends State<AccountPage> {
                         title: l10n.settingsSectionAccountSecurity,
                         expanded: _accountSecurityExpanded,
                         onToggle: () => setState(() => _accountSecurityExpanded = !_accountSecurityExpanded),
-                        child: HnGroupedCard(children: _accountSecurityRows(context)),
+                        child: HnGroupedCard(children: _accountSecurityRows(context, role)),
                       ),
                       FacebookExpandableSection(
                         icon: Icons.help_outline_rounded,
@@ -237,55 +238,94 @@ class _AccountPageState extends State<AccountPage> {
     );
   }
 
-  HnGroupedRow _act(IconData i, String? a, String t, VoidCallback onTap) =>
-      HnGroupedRow(icon: i, imageAsset: a, title: t, showChevron: true, onTap: onTap);
+  HnGroupedRow _act({
+    required IconData icon,
+    required String title,
+    required VoidCallback onTap,
+    String? imageAsset,
+    String? subtitle,
+    Key? key,
+  }) => HnGroupedRow(
+    key: key,
+    icon: icon,
+    imageAsset: imageAsset,
+    title: title,
+    subtitle: subtitle,
+    showChevron: true,
+    onTap: onTap,
+  );
 
-  List<Widget> _accountSecurityRows(BuildContext c) {
+  List<Widget> _accountSecurityRows(BuildContext c, UserRole role) {
     final l = c.l10n;
-    HnGroupedRow nav(IconData i, String a, String t, String p) => _act(i, a, t, () => c.push(p));
     return [
-      nav(Icons.account_circle_outlined, _K.moduleProfile, l.settingsPersonalProfile, AppPaths.personalProfile),
-      nav(Icons.key_outlined, _K.moduleSettings, l.passwordTitle, AppPaths.changePassword),
       _act(
-        Icons.devices_other_outlined,
-        _K.moduleDevicesLogout,
-        l.authLogoutAllDevices,
-        () => _confirmLogout(c, allDevices: true),
+        icon: Icons.account_circle_outlined,
+        imageAsset: _K.moduleProfile,
+        title: l.settingsPersonalProfile,
+        onTap: () => c.push(AppPaths.personalProfile),
+      ),
+      _act(
+        icon: Icons.key_outlined,
+        imageAsset: _K.moduleSettings,
+        title: l.passwordTitle,
+        onTap: () => c.push(AppPaths.changePassword),
+      ),
+      _act(
+        key: const ValueKey<String>('account.openDataRights'),
+        icon: Icons.manage_accounts_outlined,
+        imageAsset: _K.modulePrivacyLegal,
+        title: l.settingsDataRightsRowTitle,
+        subtitle: l.settingsDataRightsRowSubtitle,
+        onTap: () => c.push(SettingsPaths.privacyFor(role)),
+      ),
+      _act(
+        icon: Icons.devices_other_outlined,
+        imageAsset: _K.moduleDevicesLogout,
+        title: l.authLogoutAllDevices,
+        onTap: () => _confirmLogout(c, allDevices: true),
       ),
     ];
   }
 
   List<Widget> _supportLegalRows(BuildContext c, UserRole role, AuthSession? session) {
     final l = c.l10n;
-    HnGroupedRow nav(IconData i, String a, String t, String p) => _act(i, a, t, () => c.push(p));
     return [
       _act(
-        Icons.support_agent_outlined,
-        _K.moduleSupport,
-        l.settingsSupport,
-        () => _showSupportDialog(c, session?.tenant),
+        icon: Icons.support_agent_outlined,
+        imageAsset: _K.moduleSupport,
+        title: l.settingsSupport,
+        onTap: () => _showSupportDialog(c, session?.tenant),
       ),
       if (!sl.isRegistered<AppConfig>() || sl<AppConfig>().enableGitHubSelfUpdate)
         _act(
-          Icons.system_update_alt_rounded,
-          _K.moduleAppUpdate,
-          l.settingsCheckForUpdates,
-          () => _handleCheckForUpdates(c),
+          icon: Icons.system_update_alt_rounded,
+          imageAsset: _K.moduleAppUpdate,
+          title: l.settingsCheckForUpdates,
+          onTap: () => _handleCheckForUpdates(c),
         ),
-      HnGroupedRow(
+      _act(
         key: const ValueKey<String>('account.openDiagnostics'),
         icon: Icons.fact_check_outlined,
         imageAsset: _K.moduleDiagnostics,
         title: l.diagnosticsButtonLabel,
-        showChevron: true,
         onTap: () => showSafeDiagnosticsSheet(
           c,
           rawRoute: '/${role.name}/account',
           channelOverride: sl.isRegistered<AppConfig>() ? sl<AppConfig>().channel.name : 'store',
         ),
       ),
-      nav(Icons.privacy_tip_outlined, _K.modulePrivacyLegal, l.settingsPrivacy, SettingsPaths.privacyFor(role)),
-      nav(Icons.gavel_outlined, _K.stickerBook, l.settingsTerms, SettingsPaths.termsFor(role)),
+      _act(
+        icon: Icons.privacy_tip_outlined,
+        imageAsset: _K.modulePrivacyLegal,
+        title: l.settingsPrivacy,
+        onTap: () => c.push(SettingsPaths.privacyFor(role)),
+      ),
+      _act(
+        icon: Icons.gavel_outlined,
+        imageAsset: _K.stickerBook,
+        title: l.settingsTerms,
+        onTap: () => c.push(SettingsPaths.termsFor(role)),
+      ),
     ];
   }
 
@@ -305,9 +345,8 @@ class _AccountPageState extends State<AccountPage> {
           const SizedBox(height: AppSpacing.xs),
           Text(
             versionText,
-            style: Theme.of(
-              context,
-            ).textTheme.bodySmall?.copyWith(color: Theme.of(context).colorScheme.onSurfaceVariant),
+            style: Theme.of(context).textTheme.bodySmall
+                ?.copyWith(color: Theme.of(context).colorScheme.onSurfaceVariant),
           ),
         ],
       ),
@@ -354,13 +393,25 @@ class _AccountPageState extends State<AccountPage> {
                 Expanded(
                   child: SelectableText(
                     supportUrl,
-                    style: Theme.of(dialogCtx).textTheme.bodySmall?.copyWith(
-                      color: Theme.of(dialogCtx).colorScheme.primary,
-                      fontWeight: FontWeight.w600,
-                    ),
+                    style: Theme.of(dialogCtx).textTheme.bodySmall
+                        ?.copyWith(color: Theme.of(dialogCtx).colorScheme.primary, fontWeight: FontWeight.w600),
                   ),
                 ),
                 const SizedBox(width: AppSpacing.xs),
+                IconButton(
+                  key: const ValueKey<String>('account.openSupportLink'),
+                  tooltip: l.settingsOpenExternalLink,
+                  constraints: const BoxConstraints(minWidth: AppSizes.minTouch, minHeight: AppSizes.minTouch),
+                  onPressed: () async {
+                    final opened = await const ExternalLinkLauncher().open(supportUrl);
+                    if (!opened && dialogCtx.mounted) {
+                      ScaffoldMessenger.maybeOf(dialogCtx)
+                        ?..hideCurrentSnackBar()
+                        ..showSnackBar(SnackBar(content: Text(l.settingsExternalLinkOpenFailed)));
+                    }
+                  },
+                  icon: const Icon(Icons.open_in_new_rounded),
+                ),
                 LucianCopyButton(text: supportUrl),
               ],
             ),

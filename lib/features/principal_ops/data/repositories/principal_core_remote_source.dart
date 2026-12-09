@@ -120,9 +120,10 @@ mixin _PrincipalFinanceApprovalRemoteMixin {
         query: {'month': month, 'year': year},
         cancellation: cancellation,
       );
-      return requireDataMap(
-        body,
-      ).objList('payrolls').map(PrincipalApprovalMapper.payrollFromJson).toList(growable: false);
+      return requireDataMap(body)
+          .objList('payrolls')
+          .map(PrincipalApprovalMapper.payrollFromJson)
+          .toList(growable: false);
     });
   }
 

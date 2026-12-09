@@ -161,7 +161,7 @@ class _AttendanceHeroAndMeter extends StatelessWidget {
                               color: scheme.primary,
                               fontWeight: FontWeight.w800,
                               letterSpacing: 0.7,
-                              fontSize: 10.5,
+                              fontSize: 12,
                             ),
                             preferSingleLine: true,
                           ),

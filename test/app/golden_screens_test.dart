@@ -196,9 +196,8 @@ void main() {
               decoration: BoxDecoration(color: tone.container, borderRadius: BorderRadius.circular(999)),
               child: Text(
                 text,
-                style: Theme.of(
-                  context,
-                ).textTheme.labelMedium?.copyWith(color: tone.foreground, fontWeight: FontWeight.w700),
+                style: Theme.of(context).textTheme.labelMedium
+                    ?.copyWith(color: tone.foreground, fontWeight: FontWeight.w700),
               ),
             );
             return Padding(

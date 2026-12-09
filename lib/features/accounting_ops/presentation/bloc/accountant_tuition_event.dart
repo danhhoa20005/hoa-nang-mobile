@@ -11,7 +11,12 @@ sealed class AccountantTuitionEvent extends Equatable {
   List<Object?> get props => const [];
 }
 
-final class AccountantTuitionStarted extends AccountantTuitionEvent {
+/// Nhóm sự kiện khởi tạo hoặc chuyển kỳ kế toán (`restartable` chung).
+sealed class AccountantTuitionScopeLoadEvent extends AccountantTuitionEvent {
+  const AccountantTuitionScopeLoadEvent();
+}
+
+final class AccountantTuitionStarted extends AccountantTuitionScopeLoadEvent {
   const AccountantTuitionStarted({this.month});
 
   final AccountingMonth? month;
@@ -20,7 +25,7 @@ final class AccountantTuitionStarted extends AccountantTuitionEvent {
   List<Object?> get props => [month];
 }
 
-final class AccountantTuitionMonthChanged extends AccountantTuitionEvent {
+final class AccountantTuitionMonthChanged extends AccountantTuitionScopeLoadEvent {
   const AccountantTuitionMonthChanged(this.month);
 
   final AccountingMonth month;
@@ -29,7 +34,12 @@ final class AccountantTuitionMonthChanged extends AccountantTuitionEvent {
   List<Object?> get props => [month];
 }
 
-final class AccountantTuitionSegmentChanged extends AccountantTuitionEvent {
+/// Nhóm sự kiện cập nhật trạng thái giao diện đồng bộ của Tab Học phí.
+sealed class AccountantTuitionUiStateEvent extends AccountantTuitionEvent {
+  const AccountantTuitionUiStateEvent();
+}
+
+final class AccountantTuitionSegmentChanged extends AccountantTuitionUiStateEvent {
   const AccountantTuitionSegmentChanged(this.segment);
 
   final TuitionSegment segment;
@@ -57,7 +67,12 @@ final class AccountantTuitionClassroomChanged extends AccountantTuitionEvent {
   List<Object?> get props => [classroomId];
 }
 
-final class AccountantTuitionStatusFilterChanged extends AccountantTuitionEvent {
+/// Nhóm sự kiện lọc danh sách hóa đơn theo trạng thái hoặc từ khóa (`restartable` chung).
+sealed class AccountantTuitionInvoiceFilterEvent extends AccountantTuitionEvent {
+  const AccountantTuitionInvoiceFilterEvent();
+}
+
+final class AccountantTuitionStatusFilterChanged extends AccountantTuitionInvoiceFilterEvent {
   const AccountantTuitionStatusFilterChanged(this.statusFilter);
 
   final String? statusFilter;
@@ -66,7 +81,7 @@ final class AccountantTuitionStatusFilterChanged extends AccountantTuitionEvent 
   List<Object?> get props => [statusFilter];
 }
 
-final class AccountantTuitionSearchChanged extends AccountantTuitionEvent {
+final class AccountantTuitionSearchChanged extends AccountantTuitionInvoiceFilterEvent {
   const AccountantTuitionSearchChanged(this.query);
 
   final String query;
@@ -75,7 +90,12 @@ final class AccountantTuitionSearchChanged extends AccountantTuitionEvent {
   List<Object?> get props => [query];
 }
 
-final class AccountantTuitionPaymentRecorded extends AccountantTuitionEvent {
+/// Nhóm sự kiện ghi nhận thu phí, điều chỉnh, phát hành hàng loạt & nhắc nợ (`droppable` chung).
+sealed class AccountantTuitionInvoiceWriteEvent extends AccountantTuitionEvent {
+  const AccountantTuitionInvoiceWriteEvent();
+}
+
+final class AccountantTuitionPaymentRecorded extends AccountantTuitionInvoiceWriteEvent {
   const AccountantTuitionPaymentRecorded(this.input);
 
   final RecordPaymentInput input;
@@ -84,7 +104,7 @@ final class AccountantTuitionPaymentRecorded extends AccountantTuitionEvent {
   List<Object?> get props => [input];
 }
 
-final class AccountantTuitionAdjusted extends AccountantTuitionEvent {
+final class AccountantTuitionAdjusted extends AccountantTuitionInvoiceWriteEvent {
   const AccountantTuitionAdjusted(this.input);
 
   final InvoiceAdjustmentInput input;
@@ -102,7 +122,7 @@ final class AccountantTuitionBulkPreviewed extends AccountantTuitionEvent {
   List<Object?> get props => [input];
 }
 
-final class AccountantTuitionBulkCreated extends AccountantTuitionEvent {
+final class AccountantTuitionBulkCreated extends AccountantTuitionInvoiceWriteEvent {
   const AccountantTuitionBulkCreated(this.input);
 
   final BulkTuitionInput input;
@@ -111,11 +131,11 @@ final class AccountantTuitionBulkCreated extends AccountantTuitionEvent {
   List<Object?> get props => [input];
 }
 
-final class AccountantTuitionBulkPreviewCleared extends AccountantTuitionEvent {
+final class AccountantTuitionBulkPreviewCleared extends AccountantTuitionUiStateEvent {
   const AccountantTuitionBulkPreviewCleared();
 }
 
-final class AccountantTuitionDebtReminded extends AccountantTuitionEvent {
+final class AccountantTuitionDebtReminded extends AccountantTuitionInvoiceWriteEvent {
   const AccountantTuitionDebtReminded({this.overdueOnly = false});
 
   final bool overdueOnly;
@@ -124,7 +144,12 @@ final class AccountantTuitionDebtReminded extends AccountantTuitionEvent {
   List<Object?> get props => [overdueOnly];
 }
 
-final class AccountantTuitionFeeScheduleSaved extends AccountantTuitionEvent {
+/// Nhóm sự kiện lưu/xóa biểu phí (`droppable` chung).
+sealed class AccountantTuitionFeeScheduleWriteEvent extends AccountantTuitionEvent {
+  const AccountantTuitionFeeScheduleWriteEvent();
+}
+
+final class AccountantTuitionFeeScheduleSaved extends AccountantTuitionFeeScheduleWriteEvent {
   const AccountantTuitionFeeScheduleSaved(this.input);
 
   final FeeScheduleInput input;
@@ -133,7 +158,7 @@ final class AccountantTuitionFeeScheduleSaved extends AccountantTuitionEvent {
   List<Object?> get props => [input];
 }
 
-final class AccountantTuitionFeeScheduleDeleted extends AccountantTuitionEvent {
+final class AccountantTuitionFeeScheduleDeleted extends AccountantTuitionFeeScheduleWriteEvent {
   const AccountantTuitionFeeScheduleDeleted(this.scheduleId);
 
   final String scheduleId;
@@ -142,7 +167,12 @@ final class AccountantTuitionFeeScheduleDeleted extends AccountantTuitionEvent {
   List<Object?> get props => [scheduleId];
 }
 
-final class AccountantTuitionRefundCreated extends AccountantTuitionEvent {
+/// Nhóm sự kiện lập phiếu hoàn học phí & xác nhận chi hoàn (`droppable` chung).
+sealed class AccountantTuitionRefundWriteEvent extends AccountantTuitionEvent {
+  const AccountantTuitionRefundWriteEvent();
+}
+
+final class AccountantTuitionRefundCreated extends AccountantTuitionRefundWriteEvent {
   const AccountantTuitionRefundCreated(this.input);
 
   final CreateRefundInput input;
@@ -151,7 +181,7 @@ final class AccountantTuitionRefundCreated extends AccountantTuitionEvent {
   List<Object?> get props => [input];
 }
 
-final class AccountantTuitionRefundPaid extends AccountantTuitionEvent {
+final class AccountantTuitionRefundPaid extends AccountantTuitionRefundWriteEvent {
   const AccountantTuitionRefundPaid(this.input);
 
   final PayRefundInput input;

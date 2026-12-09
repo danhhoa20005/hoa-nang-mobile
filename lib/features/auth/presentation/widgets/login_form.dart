@@ -148,7 +148,7 @@ class _LoginFormState extends State<LoginForm> {
                   enabled: !submitting,
                 ),
                 AnimatedSize(
-                  duration: reducedMotion ? AppDurations.reducedMotion : AppDurations.standard,
+                  duration: reducedMotion ? const Duration(milliseconds: 1) : AppDurations.standard,
                   curve: Curves.easeOut,
                   child: needsCode
                       ? Padding(
@@ -250,9 +250,8 @@ class _ErrorBanner extends StatelessWidget {
               Expanded(
                 child: Text(
                   message,
-                  style: Theme.of(
-                    context,
-                  ).textTheme.bodyMedium?.copyWith(color: semantic.danger, fontWeight: FontWeight.w600),
+                  style: Theme.of(context).textTheme.bodyMedium
+                      ?.copyWith(color: semantic.danger, fontWeight: FontWeight.w600),
                 ),
               ),
             ],

@@ -1,7 +1,7 @@
 # 11. DANH SÁCH CHẶN NGOÀI & KẾ HOẠCH BÀN GIAO (EXTERNAL BLOCKERS HANDOVER)
 
-**Dự án:** Kindexa — Mobile App (`school_mobile` `0.2.0+2`)  
-**Ngày bàn giao:** `2026-12-07`  
+**Dự án:** Kindexa — Mobile App (`school_mobile` `0.2.5+7`, Flutter `3.47.9` / Dart `3.13.7`)  
+**Ngày bàn giao cập nhật:** `2026-12-09`  
 **Mục tiêu tài liệu:** Phân công rõ từng hạng mục chặn ngoài theo đúng **Owner chịu trách nhiệm** cùng **Tiêu chí thoát (Exit Criteria)** bắt buộc để chuyển quyết định phát hành từ **`NO_GO`** → **`SUBMISSION_READY`**.
 
 ---
@@ -74,6 +74,7 @@ Chỉ sau khi **Chặng 5** khép lại với đầy đủ bằng chứng cho **
 ## 6. Bổ sung Đợt Gia cố Vận hành Sản xuất (`OPS-01..OPS-12` — `2026-12-08`)
 
 - **`EXT-OPS-01` (P0 — Xác nhận Thu hồi Tài khoản Kiểm thử & Xử lý Lịch sử Git):** Mobile đã xóa toàn bộ thông tin xác thực kiểm thử văn bản thuần khỏi `docs/handoff/INTERNAL_RELEASE_HANDOFF.md` và kích hoạt bộ quét ẩn danh `tools/scan_secrets.py`. **Owner môi trường `KINDEXA-A` & Quản trị viên Repository** cần: (1) đổi mật khẩu + tăng `authVersion` trên các tài khoản kiểm thử từng lộ trong commit lịch sử `b661a45` / `ec1f37c`; (2) phê duyệt và thực thi phương án `git filter-repo` + bật GitHub Secret Scanning / Push Protection theo sổ tay [MOBILE_SECURITY_INCIDENT_AND_RELEASE_RUNBOOK.md](../operations/MOBILE_SECURITY_INCIDENT_AND_RELEASE_RUNBOOK.md).
+- **Cập nhật Chương trình Nâng cấp Full-Stack `006-hoa-nang-9-10-upgrade` (`0.2.5+7` — `2026-12-09`):** Hệ thống đã nâng cấp lên `Flutter 3.47.9 / Dart 3.13.7` (vá `GHSA-frr6-h895-5pxp`), xóa sạch nợ cấu trúc `quality_baseline.json` (`29 -> 0`), nâng độ phủ LCOV cả `28/28` phân hệ lên `>= 80.13%` (`critical_paths = 90.21%`), tích hợp `ExternalLinkLauncher` mở trực tiếp URL `https://` (`HN9-014`), triển khai khép kín trong monorepo (`backend/` + `mobile/`) khóa `Idempotency-Key` tạo học sinh (`POST /api/v1/students`), API liên kết/thu hồi thiết bị đẩy FID (`/api/v1/push/devices*` + `PushOutboxEvent` không PII) và API kiểm duyệt Chat UGC (`/api/v1/chat/reports`, `/api/v1/chat/blocks*`, `/api/v1/principal/chat-reports*`), chạy E2E 7 vai trò trực tiếp với máy chủ 2 trường thật trên cả `iPhone 17 Pro` (`iOS 26.5` Simulator) lẫn `Pixel_9` (`PAGE_SIZE=16384` Android ARM64 Emulator), và khóa cổng xác thực archive iOS ký thật trong `.github/workflows/mobile-release.yml` (`HN9-018`). Sổ theo dõi chặn ngoài chi tiết cho đợt nghiệm thu 9–10/10 được đồng bộ tại [docs/quality/hoa-nang-9-10/blockers.md](../quality/hoa-nang-9-10/blockers.md).
 - **Hồ sơ Vận hành Liên kết (`docs/operations/`):**
   1. [MOBILE_OPERATIONAL_HARDENING_REPORT.md](../operations/MOBILE_OPERATIONAL_HARDENING_REPORT.md)
   2. [MOBILE_COMPATIBILITY_AND_MIGRATION_MATRIX.md](../operations/MOBILE_COMPATIBILITY_AND_MIGRATION_MATRIX.md)

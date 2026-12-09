@@ -94,41 +94,92 @@ void main() {
       expect(resolveRedirect(accState, AppPaths.accountantAccount), isNull);
     });
 
-    test(
-      'APP-02 / HN-027-M3: HR tab Lương/Tin nội bộ yêu cầu module hr; /timesheets & /internal-notices dùng hrInternalAnyOf',
-      () {
-        final notifOnlyTenant = _tenant(enabledModules: const [TenantModules.notifications]);
-        final hrUser = _user(UserRole.hr);
-        final hrVisible = RoleNavRegistry.visibleDestinations(role: UserRole.hr, user: hrUser, tenant: notifOnlyTenant);
-        expect(hrVisible.map((d) => d.path).toList(), [AppPaths.hrAccount]);
+    test('HN9-010: tách biệt hiển thị tab Phê duyệt giữa Hiệu trưởng và Phó Hiệu trưởng theo phân hệ và hỗ trợ cờ chatEnabled', () {
+      final principal = _user(UserRole.principal, position: 'principal');
+      final vicePrincipal = _user(UserRole.principal, position: 'vice_principal');
 
-        final hrAuth = AuthState(
-          status: AuthStatus.authenticated,
-          session: AuthSession(user: hrUser, tenant: notifOnlyTenant),
-        );
-        expect(resolveRedirect(hrAuth, AppPaths.hrPayroll), AppPaths.hrAccount);
-        // APP-02: /timesheets và /internal-notices mở khi có notifications hoặc hr (khớp backend /hr/internal/*).
-        expect(resolveRedirect(hrAuth, StaffTimekeepingPaths.internalNoticesFor(UserRole.hr)), isNull);
-        expect(resolveRedirect(hrAuth, StaffTimekeepingPaths.timesheetsFor(UserRole.hr)), isNull);
+      // Trường chỉ bật finance + procurement: Hiệu trưởng thấy Phê duyệt, Phó Hiệu trưởng ẩn Phê duyệt.
+      final financeProcTenant = _tenant(enabledModules: const [TenantModules.finance, TenantModules.procurement]);
+      final prinVisible = RoleNavRegistry.visibleDestinations(
+        role: UserRole.principal,
+        user: principal,
+        tenant: financeProcTenant,
+      );
+      final vpVisible = RoleNavRegistry.visibleDestinations(
+        role: UserRole.principal,
+        user: vicePrincipal,
+        tenant: financeProcTenant,
+      );
+      expect(prinVisible.any((d) => d.path == AppPaths.principalApprovals), isTrue);
+      expect(vpVisible.any((d) => d.path == AppPaths.principalApprovals), isFalse);
 
-        // Chặn khi tắt cả hr lẫn notifications.
-        final lockedAuth = AuthState(
-          status: AuthStatus.authenticated,
-          session: AuthSession(
-            user: hrUser,
-            tenant: _tenant(enabledModules: const []),
-          ),
-        );
-        expect(
-          resolveRedirect(lockedAuth, StaffTimekeepingPaths.internalNoticesFor(UserRole.hr)),
-          AppPaths.moduleUnavailable,
-        );
-        expect(
-          resolveRedirect(lockedAuth, StaffTimekeepingPaths.timesheetsFor(UserRole.hr)),
-          AppPaths.moduleUnavailable,
-        );
-      },
-    );
+      final vpAuth = AuthState(
+        status: AuthStatus.authenticated,
+        session: AuthSession(user: vicePrincipal, tenant: financeProcTenant),
+      );
+      expect(resolveRedirect(vpAuth, AppPaths.principalApprovals), AppPaths.principalHome);
+
+      // Trường chỉ bật attendance + feedback: Phó Hiệu trưởng thấy Phê duyệt, Hiệu trưởng ẩn Phê duyệt.
+      final vpOnlyTenant = _tenant(enabledModules: const [TenantModules.attendance, TenantModules.feedback]);
+      final prinOnVpTenant = RoleNavRegistry.visibleDestinations(
+        role: UserRole.principal,
+        user: principal,
+        tenant: vpOnlyTenant,
+      );
+      final vpOnVpTenant = RoleNavRegistry.visibleDestinations(
+        role: UserRole.principal,
+        user: vicePrincipal,
+        tenant: vpOnlyTenant,
+      );
+      expect(prinOnVpTenant.any((d) => d.path == AppPaths.principalApprovals), isFalse);
+      expect(vpOnVpTenant.any((d) => d.path == AppPaths.principalApprovals), isTrue);
+
+      final prinAuth = AuthState(
+        status: AuthStatus.authenticated,
+        session: AuthSession(user: principal, tenant: vpOnlyTenant),
+      );
+      expect(resolveRedirect(prinAuth, AppPaths.principalApprovals), AppPaths.principalHome);
+
+      // Khi chatEnabled == false, tab Tin nhắn bị ẩn dù tenant bật module chat.
+      final chatTenant = _tenant(enabledModules: const [TenantModules.chat]);
+      final parentNoChat = RoleNavRegistry.visibleDestinations(
+        role: UserRole.parent,
+        user: _user(UserRole.parent),
+        tenant: chatTenant,
+        chatEnabled: false,
+      );
+      expect(parentNoChat.any((d) => d.path == AppPaths.parentMessages), isFalse);
+    });
+
+    test('APP-02 / HN-027-M3: HR tab Lương/Tin nội bộ yêu cầu module hr; /timesheets & /internal-notices dùng hrInternalAnyOf', () {
+      final notifOnlyTenant = _tenant(enabledModules: const [TenantModules.notifications]);
+      final hrUser = _user(UserRole.hr);
+      final hrVisible = RoleNavRegistry.visibleDestinations(role: UserRole.hr, user: hrUser, tenant: notifOnlyTenant);
+      expect(hrVisible.map((d) => d.path).toList(), [AppPaths.hrAccount]);
+
+      final hrAuth = AuthState(
+        status: AuthStatus.authenticated,
+        session: AuthSession(user: hrUser, tenant: notifOnlyTenant),
+      );
+      expect(resolveRedirect(hrAuth, AppPaths.hrPayroll), AppPaths.hrAccount);
+      // APP-02: /timesheets và /internal-notices mở khi có notifications hoặc hr (khớp backend /hr/internal/*).
+      expect(resolveRedirect(hrAuth, StaffTimekeepingPaths.internalNoticesFor(UserRole.hr)), isNull);
+      expect(resolveRedirect(hrAuth, StaffTimekeepingPaths.timesheetsFor(UserRole.hr)), isNull);
+
+      // Chặn khi tắt cả hr lẫn notifications.
+      final lockedAuth = AuthState(
+        status: AuthStatus.authenticated,
+        session: AuthSession(
+          user: hrUser,
+          tenant: _tenant(enabledModules: const []),
+        ),
+      );
+      expect(
+        resolveRedirect(lockedAuth, StaffTimekeepingPaths.internalNoticesFor(UserRole.hr)),
+        AppPaths.moduleUnavailable,
+      );
+      expect(resolveRedirect(lockedAuth, StaffTimekeepingPaths.timesheetsFor(UserRole.hr)), AppPaths.moduleUnavailable);
+    });
 
     testWidgets('Menu ẩn hoàn toàn lối tắt an ninh cổng với nhân viên hỗ trợ cả khi hiển thị lẫn khi tìm kiếm', (
       tester,
@@ -266,9 +317,8 @@ void main() {
         ).thenAnswer(
           (_) async => const Result.success(NotificationPage(items: [], unreadCount: 7, page: 1, hasMore: false)),
         );
-        when(
-          () => chatRepo.getUnreadCount(cancellation: any(named: 'cancellation')),
-        ).thenAnswer((_) async => const Result.success(4));
+        when(() => chatRepo.getUnreadCount(cancellation: any(named: 'cancellation')))
+            .thenAnswer((_) async => const Result.success(4));
       },
       build: () => UnreadBadgesBloc(notificationsRepository: notificationsRepo, chatRepository: chatRepo),
       act: (bloc) async {
@@ -312,9 +362,8 @@ void main() {
         (_) async =>
             Result.success(NotificationPage(items: const [], unreadCount: notifCount, page: 1, hasMore: false)),
       );
-      when(
-        () => chatRepo.getUnreadCount(cancellation: any(named: 'cancellation')),
-      ).thenAnswer((_) async => Result.success(chatCount));
+      when(() => chatRepo.getUnreadCount(cancellation: any(named: 'cancellation')))
+          .thenAnswer((_) async => Result.success(chatCount));
       sl
         ..registerFactory<ChildSelectorBloc>(() {
           final b = _MockChildSelectorBloc();

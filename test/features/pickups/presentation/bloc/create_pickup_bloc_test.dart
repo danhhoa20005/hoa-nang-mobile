@@ -56,9 +56,8 @@ void main() {
     blocTest<CreatePickupBloc, CreatePickupState>(
       'tải danh sách người đón và đăng ký thành công',
       setUp: () {
-        when(
-          () => studentRepo.getStudentDetail('s1', cancellation: any(named: 'cancellation')),
-        ).thenAnswer((_) async => const Result.success(_detail));
+        when(() => studentRepo.getStudentDetail('s1', cancellation: any(named: 'cancellation')))
+            .thenAnswer((_) async => const Result.success(_detail));
         when(() => pickupRepo.createPickup(any())).thenAnswer((_) async => const Result.success(_created));
       },
       build: build,
@@ -125,9 +124,8 @@ void main() {
 
     test('P1-08 & P2-18: isDirty đổi chính xác và đóng CreatePickupBloc giữa lúc gửi không ném StateError', () async {
       final submitCompleter = Completer<Result<PickupRecord>>();
-      when(
-        () => studentRepo.getStudentDetail('s1', cancellation: any(named: 'cancellation')),
-      ).thenAnswer((_) async => const Result.success(_detail));
+      when(() => studentRepo.getStudentDetail('s1', cancellation: any(named: 'cancellation')))
+          .thenAnswer((_) async => const Result.success(_detail));
       when(() => pickupRepo.createPickup(any())).thenAnswer((_) => submitCompleter.future);
 
       final bloc = build();
@@ -150,9 +148,8 @@ void main() {
       'STATE-03: khóa thay đổi người đón/ngày/giờ/ghi chú khi đang submitting và chặn gửi lại sau success',
       () async {
         final submitCompleter = Completer<Result<PickupRecord>>();
-        when(
-          () => studentRepo.getStudentDetail('s1', cancellation: any(named: 'cancellation')),
-        ).thenAnswer((_) async => const Result.success(_detail));
+        when(() => studentRepo.getStudentDetail('s1', cancellation: any(named: 'cancellation')))
+            .thenAnswer((_) async => const Result.success(_detail));
         when(() => pickupRepo.createPickup(any())).thenAnswer((_) => submitCompleter.future);
 
         final bloc = build();

@@ -148,9 +148,8 @@ void main() {
 
     test('ParentHomeBloc: thử lại độc lập từng section (8 nhánh) và chặn section có module bị tắt', () async {
       final homeRepo = _MockParentHomeRepo();
-      when(
-        () => homeRepo.getUnreadNotifications(cancellation: any(named: 'cancellation')),
-      ).thenAnswer((_) async => const Result.success(2));
+      when(() => homeRepo.getUnreadNotifications(cancellation: any(named: 'cancellation')))
+          .thenAnswer((_) async => const Result.success(2));
       when(
         () => homeRepo.getTodayAttendance(
           studentId: any(named: 'studentId'),

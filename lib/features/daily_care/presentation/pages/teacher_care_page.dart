@@ -187,9 +187,9 @@ class _TeacherCareViewState extends State<TeacherCareView> {
   Future<bool> _confirm(String title, String msg, {String? ok, bool danger = false}) =>
       showAppConfirmDialog(context, title: title, message: msg, confirmLabel: ok, destructive: danger);
 
-  void _snack(BuildContext ctx, String msg, {bool error = false}) => ScaffoldMessenger.of(
-    ctx,
-  ).showSnackBar(SnackBar(content: Text(msg), backgroundColor: error ? Theme.of(ctx).colorScheme.error : null));
+  void _snack(BuildContext ctx, String msg, {bool error = false}) =>
+      ScaffoldMessenger.of(ctx)
+          .showSnackBar(SnackBar(content: Text(msg), backgroundColor: error ? Theme.of(ctx).colorScheme.error : null));
 
   Future<void> _onClassSelected(Classroom room) async {
     if (_confirmingClassSwitch) return;
@@ -381,7 +381,7 @@ class _TeacherCareViewState extends State<TeacherCareView> {
                 bloc.add(const TeacherCareRefreshed());
                 await awaitBlocIdle(bloc, (s) => s.status.isBusy);
               },
-              builder: (ctx) => _buildScroll(ctx, room, today),
+              builder: (ctx) => _buildScroll(ctx, room: room, today: today),
             ),
           ),
         ),
@@ -429,7 +429,7 @@ class _TeacherCareViewState extends State<TeacherCareView> {
     );
   }
 
-  Widget _buildScroll(BuildContext ctx, Classroom room, DateTime today) {
+  Widget _buildScroll(BuildContext ctx, {required Classroom room, required DateTime today}) {
     final l10n = ctx.l10n;
     final gutter = AppSpacing.screenGutter(MediaQuery.sizeOf(ctx).width);
     final nutritionOn = isTenantModuleEnabled(ctx, TenantModules.nutrition);

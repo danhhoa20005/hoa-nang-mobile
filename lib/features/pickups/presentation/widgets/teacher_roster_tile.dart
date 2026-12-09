@@ -25,6 +25,7 @@ class TeacherRosterTile extends StatelessWidget {
     required this.onHandover,
     required this.onUndo,
     this.readOnly = false,
+    this.locked = false,
     this.onVerifyOtp,
   });
 
@@ -34,6 +35,7 @@ class TeacherRosterTile extends StatelessWidget {
   final VoidCallback onHandover;
   final VoidCallback onUndo;
   final bool readOnly;
+  final bool locked;
   final VoidCallback? onVerifyOtp;
 
   @override
@@ -67,7 +69,8 @@ class TeacherRosterTile extends StatelessWidget {
       attendance.chip(dense: true),
       if (item.departed) StatusPresentation.request(context, 'confirmed').chip(dense: true),
     ];
-    final cardOnTap = (!readOnly && !item.departed && !busy) ? onHandover : null;
+    final disabled = busy || locked;
+    final cardOnTap = (!readOnly && !item.departed && !disabled) ? onHandover : null;
     final canQuickOtp = !readOnly && !item.departed && onVerifyOtp != null;
     final showUndoRow = !readOnly && item.departed && allowUndo;
 
@@ -80,7 +83,7 @@ class TeacherRosterTile extends StatelessWidget {
                 label: l10n.pickupsHandoverAction,
                 variant: AppButtonVariant.tonal,
                 expand: stacked,
-                onPressed: busy ? null : onHandover,
+                onPressed: disabled ? null : onHandover,
               )
             : null;
         final undoRow = showUndoRow
@@ -93,7 +96,7 @@ class TeacherRosterTile extends StatelessWidget {
                     icon: Icons.undo_rounded,
                     variant: AppButtonVariant.outlined,
                     expand: false,
-                    onPressed: busy ? null : onUndo,
+                    onPressed: disabled ? null : onUndo,
                   ),
                 ),
               )
@@ -107,7 +110,7 @@ class TeacherRosterTile extends StatelessWidget {
                     IconButton(
                       tooltip: l10n.rdPickupVerifyOtpBtn,
                       constraints: const BoxConstraints(minWidth: AppSizes.minTouch, minHeight: AppSizes.minTouch),
-                      onPressed: busy ? null : onVerifyOtp,
+                      onPressed: disabled ? null : onVerifyOtp,
                       icon: const Icon(Icons.pin_outlined),
                     ),
                     const SizedBox(width: AppSpacing.xxs),
@@ -177,7 +180,7 @@ class TeacherRosterTile extends StatelessWidget {
                       IconButton(
                         tooltip: l10n.rdPickupVerifyOtpBtn,
                         constraints: const BoxConstraints(minWidth: AppSizes.minTouch, minHeight: AppSizes.minTouch),
-                        onPressed: busy ? null : onVerifyOtp,
+                        onPressed: disabled ? null : onVerifyOtp,
                         icon: const Icon(Icons.pin_outlined),
                       ),
                       const SizedBox(width: AppSpacing.xxs),
@@ -190,7 +193,7 @@ class TeacherRosterTile extends StatelessWidget {
               if (stacked && canQuickOtp) ...[
                 const SizedBox(height: AppSpacing.xxs),
                 TextButton.icon(
-                  onPressed: busy ? null : onVerifyOtp,
+                  onPressed: disabled ? null : onVerifyOtp,
                   icon: const Icon(Icons.pin_outlined, size: AppSizes.iconSm),
                   label: Text(l10n.rdPickupVerifyOtpBtn),
                 ),

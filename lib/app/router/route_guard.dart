@@ -125,7 +125,13 @@ bool _isRoleAllowedForSubpath(UserRole role, AuthUser? user, String suffix) {
 /// ở cả trạng thái trước và sau đăng nhập (HN-007/HN-008), chuyển hướng tab shell đang ẩn về
 /// tab khả dụng đầu tiên (cuối cùng là `/<role>/account` Menu — HN-019) và chặn route độc lập
 /// thuộc phân hệ tắt sang `/module-unavailable`. Đây chỉ là lớp UI; backend vẫn kiểm quyền từng request.
-String? resolveRedirect(AuthState auth, String location, {bool needsOnboarding = false, bool debugMode = kDebugMode}) {
+String? resolveRedirect(
+  AuthState auth,
+  String location, {
+  bool needsOnboarding = false,
+  bool debugMode = kDebugMode,
+  bool chatEnabled = true,
+}) {
   final cleanPath = _normalizeLocationPath(location);
   final atSplash = cleanPath == AppPaths.splash;
   final atLogin = cleanPath == AppPaths.login;
@@ -149,7 +155,12 @@ String? resolveRedirect(AuthState auth, String location, {bool needsOnboarding =
       }
       final user = auth.session?.user;
       final tenant = auth.session?.tenant;
-      final firstVisible = RoleNavRegistry.firstVisiblePath(role: role, user: user, tenant: tenant);
+      final firstVisible = RoleNavRegistry.firstVisiblePath(
+        role: role,
+        user: user,
+        tenant: tenant,
+        chatEnabled: chatEnabled,
+      );
       if (atSplash || atLogin || cleanPath == AppPaths.unsupportedRole) return firstVisible;
       if (atOnboarding ||
           atBrandKit ||
@@ -164,16 +175,22 @@ String? resolveRedirect(AuthState auth, String location, {bool needsOnboarding =
       final isOwn = cleanPath == ownPrefix || cleanPath.startsWith('$ownPrefix/');
       if (!isOwn) return firstVisible;
 
-      // HN-019: Tab shell ẩn theo `enabledModules` hoặc chức danh phụ → chuyển về tab hiển thị đầu tiên.
+      // HN-019 / HN9-013: Tab shell ẩn theo `enabledModules`, `chatEnabled` hoặc chức danh phụ → chuyển về tab đầu tiên.
       final shellDest = RoleNavRegistry.destinationForPath(role, cleanPath, user: user);
       if (shellDest != null) {
-        return shellDest.isVisible(user: user, tenant: tenant) ? null : firstVisible;
+        return shellDest.isVisible(user: user, tenant: tenant, chatEnabled: chatEnabled) ? null : firstVisible;
       }
 
       // SEC-03: Chặn chéo các đường dẫn con đặc thù không thuộc quyền vai trò/chức danh hiện tại.
       final suffix = _stripRolePrefix(cleanPath.toLowerCase());
       if (!_isRoleAllowedForSubpath(role, user, suffix)) {
         return firstVisible;
+      }
+
+      // HN9-013: Khóa cứng các route con `/chat*`, `/contacts`, `/messages/*` khi bản dựng đặt `CHAT_ENABLED=false`.
+      if (!chatEnabled &&
+          (_matches(suffix, '/chat') || _matches(suffix, '/contacts') || suffix.startsWith('/messages'))) {
+        return AppPaths.moduleUnavailable;
       }
 
       final requiredModules = requiredModulesForPath(cleanPath);

@@ -104,7 +104,7 @@ void main() {
             'studentId': 's1',
             'studentName': 'Bé Gia Hân',
             'allergies': [
-              {'allergen': 'Đậu phộng', 'severity': 'high', 'note': 'Nặng'},
+              {'allergen': 'Đậu phộng', 'severity': 'severe', 'note': 'Nặng'},
               'Sữa bò',
             ],
             'medicalNote': 'Hen nhẹ',
@@ -369,9 +369,8 @@ void main() {
     });
 
     test('lỗi API trả Result.failure đúng loại (không nuốt thành rỗng)', () async {
-      when(
-        () => client.get(ApiEndpoints.classReport('c2'), cancellation: any(named: 'cancellation')),
-      ).thenThrow(const AppException(ForbiddenFailure(message: 'Ngoài phạm vi')));
+      when(() => client.get(ApiEndpoints.classReport('c2'), cancellation: any(named: 'cancellation')))
+          .thenThrow(const AppException(ForbiddenFailure(message: 'Ngoài phạm vi')));
 
       final res = await repo.getClassOverview('c2');
       expect(res.failureOrNull, isA<ForbiddenFailure>());

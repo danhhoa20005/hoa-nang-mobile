@@ -131,22 +131,21 @@ void main() {
       );
       expect((await repo.getKitchenClassrooms()).valueOrNull?.single.id, 'c1');
 
-      when(
-        () => api.get('/nutrition/classrooms/c1/dietary-alerts', cancellation: any(named: 'cancellation')),
-      ).thenAnswer(
-        (_) async => {
-          'classroomName': 'Mầm 1',
-          'count': 1,
-          'blockedAllergens': ['Tôm'],
-          'data': [
-            {
-              'studentId': 's1',
-              'studentName': 'Bé An',
-              'allergies': ['Tôm'],
+      when(() => api.get('/nutrition/classrooms/c1/dietary-alerts', cancellation: any(named: 'cancellation')))
+          .thenAnswer(
+            (_) async => {
+              'classroomName': 'Mầm 1',
+              'count': 1,
+              'blockedAllergens': ['Tôm'],
+              'data': [
+                {
+                  'studentId': 's1',
+                  'studentName': 'Bé An',
+                  'allergies': ['Tôm'],
+                },
+              ],
             },
-          ],
-        },
-      );
+          );
       final alerts = await repo.getClassroomDietaryAlerts(classroomId: 'c1');
       expect(alerts.valueOrNull?.count, 1);
 
@@ -359,13 +358,12 @@ void main() {
       );
       expect(createdSample.valueOrNull?.id, 'fs2');
 
-      when(
-        () => api.put('/nutrition/food-samples/fs2/dispose', body: {'status': 'disposed_normal', 'notes': 'Đủ 24h'}),
-      ).thenAnswer(
-        (_) async => {
-          'data': {'_id': 'fs2', 'sampleCode': 'LM-02', 'status': 'disposed_normal'},
-        },
-      );
+      when(() => api.put('/nutrition/food-samples/fs2/dispose', body: {'status': 'disposed_normal', 'notes': 'Đủ 24h'}))
+          .thenAnswer(
+            (_) async => {
+              'data': {'_id': 'fs2', 'sampleCode': 'LM-02', 'status': 'disposed_normal'},
+            },
+          );
       expect(
         (await repo.disposeFoodSample(sampleId: 'fs2', status: 'disposed_normal', notes: ' Đủ 24h ')).isSuccess,
         isTrue,

@@ -214,24 +214,18 @@ void main() {
 
   group('F-23 P0-5 PrincipalApprovalsBloc races, partialFailure, stale month clearing, and mutation guards', () {
     test('month change clears prior month payrolls and periodInfo and surfaces partialFailure', () async {
-      when(
-        () => repo.getPayrolls(month: 11, year: 2026, cancellation: any(named: 'cancellation')),
-      ).thenAnswer((_) async => const Result.success([_novPayroll]));
-      when(
-        () => repo.getPayrolls(month: 12, year: 2026, cancellation: any(named: 'cancellation')),
-      ).thenAnswer((_) async => const Result.failure(NetworkFailure(message: 'Lỗi tải lương T12')));
-      when(
-        () => repo.getOperatingExpenseRequests(cancellation: any(named: 'cancellation')),
-      ).thenAnswer((_) async => const Result.success([]));
-      when(
-        () => repo.getRefundRequests(cancellation: any(named: 'cancellation')),
-      ).thenAnswer((_) async => const Result.success([]));
-      when(
-        () => repo.getAccountingPeriod('2026-11', cancellation: any(named: 'cancellation')),
-      ).thenAnswer((_) async => const Result.success(AccountingPeriodInfo(month: '2026-11', status: 'open')));
-      when(
-        () => repo.getAccountingPeriod('2026-12', cancellation: any(named: 'cancellation')),
-      ).thenAnswer((_) async => const Result.failure(ServerFailure(message: 'Lỗi tải kỳ T12')));
+      when(() => repo.getPayrolls(month: 11, year: 2026, cancellation: any(named: 'cancellation')))
+          .thenAnswer((_) async => const Result.success([_novPayroll]));
+      when(() => repo.getPayrolls(month: 12, year: 2026, cancellation: any(named: 'cancellation')))
+          .thenAnswer((_) async => const Result.failure(NetworkFailure(message: 'Lỗi tải lương T12')));
+      when(() => repo.getOperatingExpenseRequests(cancellation: any(named: 'cancellation')))
+          .thenAnswer((_) async => const Result.success([]));
+      when(() => repo.getRefundRequests(cancellation: any(named: 'cancellation')))
+          .thenAnswer((_) async => const Result.success([]));
+      when(() => repo.getAccountingPeriod('2026-11', cancellation: any(named: 'cancellation')))
+          .thenAnswer((_) async => const Result.success(AccountingPeriodInfo(month: '2026-11', status: 'open')));
+      when(() => repo.getAccountingPeriod('2026-12', cancellation: any(named: 'cancellation')))
+          .thenAnswer((_) async => const Result.failure(ServerFailure(message: 'Lỗi tải kỳ T12')));
 
       final bloc = PrincipalApprovalsBloc(repo);
       bloc.add(const ApprovalsStarted(isVicePrincipal: false, month: '2026-11'));
@@ -251,50 +245,42 @@ void main() {
       await bloc.close();
     });
 
-    test(
-      'cross-bucket race: late ApprovalsStarted(2026-11) is cancelled and does not overwrite ApprovalsMonthChanged(2026-12)',
-      () async {
-        final novPayrollsC = Completer<Result<List<PayrollApprovalItem>>>();
-        Cancellation? novToken;
-        when(() => repo.getPayrolls(month: 11, year: 2026, cancellation: any(named: 'cancellation'))).thenAnswer((inv) {
-          novToken = inv.namedArguments[#cancellation] as Cancellation?;
-          return novPayrollsC.future;
-        });
-        when(
-          () => repo.getPayrolls(month: 12, year: 2026, cancellation: any(named: 'cancellation')),
-        ).thenAnswer((_) async => const Result.success([_decPayroll]));
-        when(
-          () => repo.getOperatingExpenseRequests(cancellation: any(named: 'cancellation')),
-        ).thenAnswer((_) async => const Result.success([]));
-        when(
-          () => repo.getRefundRequests(cancellation: any(named: 'cancellation')),
-        ).thenAnswer((_) async => const Result.success([]));
-        when(
-          () => repo.getAccountingPeriod('2026-11', cancellation: any(named: 'cancellation')),
-        ).thenAnswer((_) async => const Result.success(AccountingPeriodInfo(month: '2026-11', status: 'closed')));
-        when(
-          () => repo.getAccountingPeriod('2026-12', cancellation: any(named: 'cancellation')),
-        ).thenAnswer((_) async => const Result.success(AccountingPeriodInfo(month: '2026-12', status: 'open')));
+    test('cross-bucket race: late ApprovalsStarted(2026-11) is cancelled and does not overwrite ApprovalsMonthChanged(2026-12)', () async {
+      final novPayrollsC = Completer<Result<List<PayrollApprovalItem>>>();
+      Cancellation? novToken;
+      when(() => repo.getPayrolls(month: 11, year: 2026, cancellation: any(named: 'cancellation'))).thenAnswer((inv) {
+        novToken = inv.namedArguments[#cancellation] as Cancellation?;
+        return novPayrollsC.future;
+      });
+      when(() => repo.getPayrolls(month: 12, year: 2026, cancellation: any(named: 'cancellation')))
+          .thenAnswer((_) async => const Result.success([_decPayroll]));
+      when(() => repo.getOperatingExpenseRequests(cancellation: any(named: 'cancellation')))
+          .thenAnswer((_) async => const Result.success([]));
+      when(() => repo.getRefundRequests(cancellation: any(named: 'cancellation')))
+          .thenAnswer((_) async => const Result.success([]));
+      when(() => repo.getAccountingPeriod('2026-11', cancellation: any(named: 'cancellation')))
+          .thenAnswer((_) async => const Result.success(AccountingPeriodInfo(month: '2026-11', status: 'closed')));
+      when(() => repo.getAccountingPeriod('2026-12', cancellation: any(named: 'cancellation')))
+          .thenAnswer((_) async => const Result.success(AccountingPeriodInfo(month: '2026-12', status: 'open')));
 
-        final bloc = PrincipalApprovalsBloc(repo);
-        bloc.add(const ApprovalsStarted(isVicePrincipal: false, month: '2026-11'));
-        await Future<void>.delayed(Duration.zero);
+      final bloc = PrincipalApprovalsBloc(repo);
+      bloc.add(const ApprovalsStarted(isVicePrincipal: false, month: '2026-11'));
+      await Future<void>.delayed(Duration.zero);
 
-        bloc.add(const ApprovalsMonthChanged('2026-12'));
-        await Future<void>.delayed(const Duration(milliseconds: 20));
-        expect(novToken?.isCancelled, isTrue);
-        expect(bloc.state.payrolls, [_decPayroll]);
-        expect(bloc.state.accountingPeriod?.month, '2026-12');
+      bloc.add(const ApprovalsMonthChanged('2026-12'));
+      await Future<void>.delayed(const Duration(milliseconds: 20));
+      expect(novToken?.isCancelled, isTrue);
+      expect(bloc.state.payrolls, [_decPayroll]);
+      expect(bloc.state.accountingPeriod?.month, '2026-12');
 
-        novPayrollsC.complete(const Result.success([_novPayroll]));
-        await Future<void>.delayed(const Duration(milliseconds: 20));
+      novPayrollsC.complete(const Result.success([_novPayroll]));
+      await Future<void>.delayed(const Duration(milliseconds: 20));
 
-        expect(bloc.state.month, '2026-12');
-        expect(bloc.state.payrolls, [_decPayroll]);
-        expect(bloc.state.accountingPeriod?.month, '2026-12');
-        await bloc.close();
-      },
-    );
+      expect(bloc.state.month, '2026-12');
+      expect(bloc.state.payrolls, [_decPayroll]);
+      expect(bloc.state.accountingPeriod?.month, '2026-12');
+      await bloc.close();
+    });
 
     test('blocks concurrent cross-bucket mutations while submitStatus is submitting', () async {
       final confirmC = Completer<Result<String>>();
@@ -305,18 +291,14 @@ void main() {
           reason: any(named: 'reason'),
         ),
       ).thenAnswer((_) async => const Result.success('Đã khóa kỳ'));
-      when(
-        () => repo.getPayrolls(month: 12, year: 2026, cancellation: any(named: 'cancellation')),
-      ).thenAnswer((_) async => const Result.success([]));
-      when(
-        () => repo.getOperatingExpenseRequests(cancellation: any(named: 'cancellation')),
-      ).thenAnswer((_) async => const Result.success([]));
-      when(
-        () => repo.getRefundRequests(cancellation: any(named: 'cancellation')),
-      ).thenAnswer((_) async => const Result.success([]));
-      when(
-        () => repo.getAccountingPeriod('2026-12', cancellation: any(named: 'cancellation')),
-      ).thenAnswer((_) async => const Result.success(AccountingPeriodInfo(month: '2026-12', status: 'open')));
+      when(() => repo.getPayrolls(month: 12, year: 2026, cancellation: any(named: 'cancellation')))
+          .thenAnswer((_) async => const Result.success([]));
+      when(() => repo.getOperatingExpenseRequests(cancellation: any(named: 'cancellation')))
+          .thenAnswer((_) async => const Result.success([]));
+      when(() => repo.getRefundRequests(cancellation: any(named: 'cancellation')))
+          .thenAnswer((_) async => const Result.success([]));
+      when(() => repo.getAccountingPeriod('2026-12', cancellation: any(named: 'cancellation')))
+          .thenAnswer((_) async => const Result.success(AccountingPeriodInfo(month: '2026-12', status: 'open')));
 
       final bloc = PrincipalApprovalsBloc(repo);
       bloc.add(const ApprovalsStarted(isVicePrincipal: false, month: '2026-12'));
@@ -384,18 +366,14 @@ void main() {
             cancellation: any(named: 'cancellation'),
           ),
         ).thenAnswer((_) async => const Result.success([]));
-        when(
-          () => repo.getTeacherCandidates(cancellation: any(named: 'cancellation')),
-        ).thenAnswer((_) async => const Result.success([]));
-        when(
-          () => repo.getGuardDashboard(cancellation: any(named: 'cancellation')),
-        ).thenAnswer((_) async => const Result.success(_sampleGuardDashboard));
-        when(
-          () => repo.getSecurityIncidents(cancellation: any(named: 'cancellation')),
-        ).thenAnswer((_) async => const Result.failure(NetworkFailure(message: 'Lỗi tải sự cố')));
-        when(
-          () => repo.getActiveEmergencyMode(cancellation: any(named: 'cancellation')),
-        ).thenAnswer((_) async => const Result.success(null));
+        when(() => repo.getTeacherCandidates(cancellation: any(named: 'cancellation')))
+            .thenAnswer((_) async => const Result.success([]));
+        when(() => repo.getGuardDashboard(cancellation: any(named: 'cancellation')))
+            .thenAnswer((_) async => const Result.success(_sampleGuardDashboard));
+        when(() => repo.getSecurityIncidents(cancellation: any(named: 'cancellation')))
+            .thenAnswer((_) async => const Result.failure(NetworkFailure(message: 'Lỗi tải sự cố')));
+        when(() => repo.getActiveEmergencyMode(cancellation: any(named: 'cancellation')))
+            .thenAnswer((_) async => const Result.success(null));
 
         final bloc = PrincipalOperationsBloc(repo);
         bloc.add(const OperationsStarted());
@@ -511,18 +489,14 @@ void main() {
           unpaidCount: 0,
         );
 
-        when(
-          () => repo.getAccountingSummary('2026-11', cancellation: any(named: 'cancellation')),
-        ).thenAnswer((_) async => const Result.success(novAcc));
-        when(
-          () => repo.getFinanceReport('11-2026', cancellation: any(named: 'cancellation')),
-        ).thenAnswer((_) async => const Result.success(novFin));
-        when(
-          () => repo.getAccountingSummary('2026-12', cancellation: any(named: 'cancellation')),
-        ).thenAnswer((_) async => const Result.success(decAcc));
-        when(
-          () => repo.getFinanceReport('12-2026', cancellation: any(named: 'cancellation')),
-        ).thenAnswer((_) async => const Result.failure(ServerFailure(message: 'Lỗi tải báo cáo T12')));
+        when(() => repo.getAccountingSummary('2026-11', cancellation: any(named: 'cancellation')))
+            .thenAnswer((_) async => const Result.success(novAcc));
+        when(() => repo.getFinanceReport('11-2026', cancellation: any(named: 'cancellation')))
+            .thenAnswer((_) async => const Result.success(novFin));
+        when(() => repo.getAccountingSummary('2026-12', cancellation: any(named: 'cancellation')))
+            .thenAnswer((_) async => const Result.success(decAcc));
+        when(() => repo.getFinanceReport('12-2026', cancellation: any(named: 'cancellation')))
+            .thenAnswer((_) async => const Result.failure(ServerFailure(message: 'Lỗi tải báo cáo T12')));
 
         final bloc = PrincipalReportsBloc(repo);
         bloc.add(const ReportsStarted(isVicePrincipal: false, month: '2026-11'));
@@ -558,15 +532,12 @@ void main() {
           cancellation: any(named: 'cancellation'),
         ),
       ).thenAnswer((_) async => Result.success(_summaryForMonth('2026-12')));
-      when(
-        () => repo.getPrincipalWork(cancellation: any(named: 'cancellation')),
-      ).thenAnswer((_) async => const Result.success(PrincipalWorkCounts()));
-      when(
-        () => repo.getPrincipalAlerts(cancellation: any(named: 'cancellation')),
-      ).thenAnswer((_) async => const Result.success(PrincipalAlerts(date: '2026-12-04')));
-      when(
-        () => repo.getActiveEmergencyMode(cancellation: any(named: 'cancellation')),
-      ).thenAnswer((_) async => const Result.success(null));
+      when(() => repo.getPrincipalWork(cancellation: any(named: 'cancellation')))
+          .thenAnswer((_) async => const Result.success(PrincipalWorkCounts()));
+      when(() => repo.getPrincipalAlerts(cancellation: any(named: 'cancellation')))
+          .thenAnswer((_) async => const Result.success(PrincipalAlerts(date: '2026-12-04')));
+      when(() => repo.getActiveEmergencyMode(cancellation: any(named: 'cancellation')))
+          .thenAnswer((_) async => const Result.success(null));
 
       final bloc = PrincipalDashboardBloc(repo);
       bloc.add(const PrincipalDashboardLoaded(month: '2026-11'));
@@ -631,9 +602,8 @@ void main() {
     test('PrincipalOpsRepositoryImpl forwards pinned requestId in sendInternalAnnouncement body', () async {
       final client = _MockApiClient();
       const pinnedId = 'req-pinned-12345678';
-      when(
-        () => client.post(ApiEndpoints.hrInternalAnnouncements, body: any(named: 'body')),
-      ).thenAnswer((_) async => {'success': true, 'message': 'OK'});
+      when(() => client.post(ApiEndpoints.hrInternalAnnouncements, body: any(named: 'body')))
+          .thenAnswer((_) async => {'success': true, 'message': 'OK'});
 
       final impl = PrincipalOpsRepositoryImpl(client);
       await impl.sendInternalAnnouncement(

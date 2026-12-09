@@ -51,16 +51,14 @@ void main() {
     });
 
     test('429 đọc Retry-After', () {
-      final f =
-          mapDioException(
-                _bad(
-                  429,
-                  headers: {
-                    'retry-after': ['7'],
-                  },
-                ),
-              )
-              as RateLimitedFailure;
+      final f = mapDioException(
+        _bad(
+          429,
+          headers: {
+            'retry-after': ['7'],
+          },
+        ),
+      ) as RateLimitedFailure;
       expect(f.retryAfter, const Duration(seconds: 7));
     });
 

@@ -181,9 +181,8 @@ void main() {
 
   test('GuardDashboardBloc với supportStaffOnly=true chỉ gọi getEmergencyMode, không gọi API an ninh cổng', () async {
     final repo = _MockGuardOpsRepository();
-    when(
-      () => repo.getEmergencyMode(cancellation: any(named: 'cancellation')),
-    ).thenAnswer((_) async => const Result.success(null));
+    when(() => repo.getEmergencyMode(cancellation: any(named: 'cancellation')))
+        .thenAnswer((_) async => const Result.success(null));
 
     final bloc = GuardDashboardBloc(repo, clock: () => DateTime.utc(2026, 12, 3, 2, 0));
     bloc.add(const GuardDashboardLoaded(supportStaffOnly: true));

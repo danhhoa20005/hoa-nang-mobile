@@ -399,7 +399,13 @@ void main() {
       expect(gateway.upsertCalls, 0);
 
       final endpointsSource = File('lib/core/network/api_endpoints.dart').readAsStringSync();
-      expect(endpointsSource.contains('/push/devices'), isFalse);
+      expect(endpointsSource.contains('/push/devices/current'), isTrue);
+      final backendPushRouteFile = File('../backend/src/saas/routes/schoolPushRoutes.js');
+      if (backendPushRouteFile.existsSync()) {
+        final backendPushSource = backendPushRouteFile.readAsStringSync();
+        expect(backendPushSource.contains("'/devices/current'"), isTrue);
+        expect(backendPushSource.contains("'/devices/:bindingId'"), isTrue);
+      }
     });
 
     test('MTEST-08: Foreground push generic chỉ phát tín hiệu refresh REST, không tự cộng badge +1', () async {
@@ -940,21 +946,19 @@ void main() {
           ),
         );
         var fetchStep = 0;
-        when(
-          () => chatRepo.getMessages('c1', before: null, limit: 30, cancellation: any(named: 'cancellation')),
-        ).thenAnswer((_) async {
-          fetchStep++;
-          if (fetchStep == 1) return Result.success(MessageBatch(items: [m1], hasMore: false));
-          if (fetchStep <= 3) {
-            // Cố tình trả thứ tự lộn xộn và lặp ID để kiểm chứng khử trùng + sắp xếp thời gian (MTEST-20).
-            return Result.success(MessageBatch(items: [m3Reply, m1, m2Saved, m3Reply], hasMore: false));
-          }
-          return const Result.failure(NetworkFailure());
-        });
+        when(() => chatRepo.getMessages('c1', before: null, limit: 30, cancellation: any(named: 'cancellation')))
+            .thenAnswer((_) async {
+              fetchStep++;
+              if (fetchStep == 1) return Result.success(MessageBatch(items: [m1], hasMore: false));
+              if (fetchStep <= 3) {
+                // Cố tình trả thứ tự lộn xộn và lặp ID để kiểm chứng khử trùng + sắp xếp thời gian (MTEST-20).
+                return Result.success(MessageBatch(items: [m3Reply, m1, m2Saved, m3Reply], hasMore: false));
+              }
+              return const Result.failure(NetworkFailure());
+            });
         when(() => chatRepo.markRead('c1', upTo: any(named: 'upTo'))).thenAnswer((_) async => const Result.success(1));
-        when(
-          () => chatRepo.sendMessage('c1', m2Saved.body),
-        ).thenAnswer((_) async => const Result.failure(TimeoutFailure(isMutation: true)));
+        when(() => chatRepo.sendMessage('c1', m2Saved.body))
+            .thenAnswer((_) async => const Result.failure(TimeoutFailure(isMutation: true)));
 
         final threadBloc = ChatThreadBloc(
           getConversation: GetConversation(chatRepo),

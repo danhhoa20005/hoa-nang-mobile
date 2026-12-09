@@ -126,7 +126,7 @@ class LucianMorphActionButton extends StatelessWidget {
                                     label,
                                     style: theme.textTheme.labelLarge?.copyWith(color: fg, fontWeight: FontWeight.w800),
                                     preferSingleLine: true,
-                                    minSingleLineScale: 0.78,
+                                    minSingleLineScale: 0.88,
                                     textAlign: TextAlign.center,
                                   ),
                                 ),

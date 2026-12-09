@@ -108,7 +108,7 @@ class _LucianSegmentedMeterState extends State<LucianSegmentedMeter> {
                             fontFeatures: const [FontFeature.tabularFigures()],
                           ),
                           preferSingleLine: true,
-                          minSingleLineScale: 0.76,
+                          minSingleLineScale: 0.88,
                         )
                       : Row(
                           key: ValueKey('seg-${active.label}'),
@@ -132,7 +132,7 @@ class _LucianSegmentedMeterState extends State<LucianSegmentedMeter> {
                                   color: scheme.onSurface,
                                 ),
                                 preferSingleLine: true,
-                                minSingleLineScale: 0.76,
+                                minSingleLineScale: 0.88,
                               ),
                             ),
                           ],
@@ -270,7 +270,7 @@ class _LegendChip extends StatelessWidget {
                     fontWeight: active ? FontWeight.w800 : FontWeight.w600,
                   ),
                   preferSingleLine: true,
-                  minSingleLineScale: 0.76,
+                  minSingleLineScale: 0.88,
                 ),
               ),
             ],

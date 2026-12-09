@@ -55,9 +55,8 @@ void main() {
       final ok = await repo.createAnnouncement(classroomId: 'cls1', title: 'Lịch học', content: 'Nội dung');
       expect(ok.valueOrNull!.id, 'a2');
 
-      when(
-        () => client.post(ApiEndpoints.announcements, body: {'classroomId': 'cls2', 'title': 'A', 'content': 'B'}),
-      ).thenThrow(const AppException(ForbiddenFailure()));
+      when(() => client.post(ApiEndpoints.announcements, body: {'classroomId': 'cls2', 'title': 'A', 'content': 'B'}))
+          .thenThrow(const AppException(ForbiddenFailure()));
 
       final forbidden = await repo.createAnnouncement(classroomId: 'cls2', title: 'A', content: 'B');
       expect(forbidden.failureOrNull, const ForbiddenFailure());

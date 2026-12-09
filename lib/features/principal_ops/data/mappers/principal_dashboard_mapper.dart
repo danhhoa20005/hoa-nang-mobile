@@ -1,3 +1,4 @@
+import '../../../../core/network/allergy_safety_parser.dart';
 import '../../../../core/network/api_response.dart';
 import '../../../../l10n/gen/pure_l10n.dart';
 import '../../domain/entities/principal_dashboard_entities.dart';
@@ -138,13 +139,25 @@ abstract final class PrincipalDashboardMapper {
       nearExpiryCount: boarding.intOr('nearExpiryCount'),
       mealDiscrepancies: boarding.objList('mealDiscrepancies').map(_discrepancyFromJson).toList(growable: false),
       allergyStudents: boarding
-          .objList('allergyStudents')
+          .strictObjList('allergyStudents')
           .map(
             (e) => ExecutiveAllergyStudentItem(
-              studentId: e.id('studentId') ?? '',
-              studentName: e.strOr('studentName'),
-              className: e.strOr('className'),
-              allergens: e.strList('allergens'),
+              studentId: AllergySafetyParser.requireStudentId(e, context: 'principal boarding allergy student'),
+              studentName:
+                  AllergySafetyParser.strictOptionalString(
+                    e,
+                    'studentName',
+                    context: 'principal boarding allergy student',
+                  ) ??
+                  '',
+              className:
+                  AllergySafetyParser.strictOptionalString(
+                    e,
+                    'className',
+                    context: 'principal boarding allergy student',
+                  ) ??
+                  '',
+              allergens: AllergySafetyParser.parseStrictAllergenStrings(e, 'allergens', allowObjectElements: true),
             ),
           )
           .toList(growable: false),

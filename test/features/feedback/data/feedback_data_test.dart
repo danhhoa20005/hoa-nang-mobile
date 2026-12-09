@@ -86,23 +86,22 @@ void main() {
 
     test('getFeedback gọi đúng endpoint, query và trả danh sách', () async {
       final cancellation = Cancellation();
-      when(
-        () => client.get(ApiEndpoints.parentFeedback, query: {'studentId': 'stu-1'}, cancellation: cancellation),
-      ).thenAnswer(
-        (_) async => {
-          'success': true,
-          'data': [
-            {
-              '_id': 'fb-1',
-              'studentId': 'stu-1',
-              'category': 'general',
-              'subject': 'Tiêu đề',
-              'message': 'Nội dung góp ý đủ dài hợp lệ.',
-              'status': 'pending',
+      when(() => client.get(ApiEndpoints.parentFeedback, query: {'studentId': 'stu-1'}, cancellation: cancellation))
+          .thenAnswer(
+            (_) async => {
+              'success': true,
+              'data': [
+                {
+                  '_id': 'fb-1',
+                  'studentId': 'stu-1',
+                  'category': 'general',
+                  'subject': 'Tiêu đề',
+                  'message': 'Nội dung góp ý đủ dài hợp lệ.',
+                  'status': 'pending',
+                },
+              ],
             },
-          ],
-        },
-      );
+          );
 
       final result = await GetFeedback(repository)(studentId: 'stu-1', cancellation: cancellation);
       expect(result.isSuccess, isTrue);
@@ -169,9 +168,8 @@ void main() {
     });
 
     test('submitFeedback báo lỗi khi server trả AppException', () async {
-      when(
-        () => client.post(ApiEndpoints.parentFeedback, body: any(named: 'body')),
-      ).thenThrow(const AppException(ForbiddenFailure(message: 'Không có quyền')));
+      when(() => client.post(ApiEndpoints.parentFeedback, body: any(named: 'body')))
+          .thenThrow(const AppException(ForbiddenFailure(message: 'Không có quyền')));
 
       final result = await repository.submitFeedback(
         const FeedbackDraft(

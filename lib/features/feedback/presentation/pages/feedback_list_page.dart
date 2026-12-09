@@ -99,9 +99,9 @@ class _FeedbackListView extends StatelessWidget {
             Expanded(
               child: BlocConsumer<FeedbackListBloc, FeedbackListState>(
                 listenWhen: (a, b) => b.failure != null && a.failure != b.failure && b.status == LoadStatus.success,
-                listener: (context, state) => ScaffoldMessenger.of(
-                  context,
-                ).showSnackBar(SnackBar(content: Text(failureMessage(l10n, state.failure!)))),
+                listener: (context, state) =>
+                    ScaffoldMessenger.of(context)
+                        .showSnackBar(SnackBar(content: Text(failureMessage(l10n, state.failure!)))),
                 builder: (context, state) => AsyncContent(
                   status: state.status,
                   failure: state.failure,

@@ -209,7 +209,13 @@ class GrowthChartPainter extends CustomPainter {
       final y = topPad + chartHeight * ratio;
       canvas.drawLine(Offset(leftPad, y), Offset(leftPad + chartWidth, y), gridPaint);
       final axisVal = maxVal - range * ratio;
-      _drawText(canvas, axisVal.toStringAsFixed(0), Offset(0, y - 7), leftPad - 6, TextAlign.right);
+      _drawText(
+        canvas: canvas,
+        text: axisVal.toStringAsFixed(0),
+        offset: Offset(0, y - 7),
+        maxWidth: leftPad - 6,
+        align: TextAlign.right,
+      );
     }
 
     final offsets = <Offset>[];
@@ -242,12 +248,24 @@ class GrowthChartPainter extends CustomPainter {
         ..drawCircle(pt, 5, dotFill)
         ..drawCircle(pt, 2.2, dotCenter);
       if (i == 0 || i == offsets.length - 1 || offsets.length <= 5) {
-        _drawText(canvas, points[i].shortLabel, Offset(pt.dx - 22, topPad + chartHeight + 6), 44, TextAlign.center);
+        _drawText(
+          canvas: canvas,
+          text: points[i].shortLabel,
+          offset: Offset(pt.dx - 22, topPad + chartHeight + 6),
+          maxWidth: 44,
+          align: TextAlign.center,
+        );
       }
     }
   }
 
-  void _drawText(Canvas canvas, String text, Offset offset, double maxWidth, TextAlign align) {
+  void _drawText({
+    required Canvas canvas,
+    required String text,
+    required Offset offset,
+    required double maxWidth,
+    required TextAlign align,
+  }) {
     final tp = TextPainter(
       text: TextSpan(
         text: text,

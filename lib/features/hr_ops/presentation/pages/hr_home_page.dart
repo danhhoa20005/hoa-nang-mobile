@@ -175,12 +175,15 @@ class _HrDirectoryBody extends StatelessWidget {
               Row(
                 children: [
                   Expanded(child: LastUpdatedLabel(time: state.lastUpdated)),
-                  PrivacyRevealButton(
-                    revealed: state.privacyRevealed,
-                    onToggle: () => bloc.add(const HrDirectoryPrivacyToggled()),
-                    onAutoHide: () => bloc.add(const HrDirectoryPrivacyHidden()),
-                    showLabel: l10n.privacyShowSensitive,
-                    hideLabel: l10n.privacyHideSensitive,
+                  const SizedBox(width: AppSpacing.xs),
+                  Flexible(
+                    child: PrivacyRevealButton(
+                      revealed: state.privacyRevealed,
+                      onToggle: () => bloc.add(const HrDirectoryPrivacyToggled()),
+                      onAutoHide: () => bloc.add(const HrDirectoryPrivacyHidden()),
+                      showLabel: l10n.privacyShowSensitive,
+                      hideLabel: l10n.privacyHideSensitive,
+                    ),
                   ),
                 ],
               ),

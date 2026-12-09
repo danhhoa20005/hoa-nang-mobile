@@ -169,7 +169,7 @@ class HnCardActionBar extends StatelessWidget {
                                           : (action.color ?? scheme.onSurfaceVariant),
                                     ),
                                     preferSingleLine: true,
-                                    minSingleLineScale: 0.76,
+                                    minSingleLineScale: 0.88,
                                   ),
                                 ),
                               ],

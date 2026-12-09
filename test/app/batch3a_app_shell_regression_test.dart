@@ -74,9 +74,8 @@ void main() {
       final slowNotif = Completer<Result<NotificationPage>>();
       final slowChat = Completer<Result<int>>();
 
-      when(
-        () => notifRepo.getNotifications(page: 1, limit: 1, cancellation: any(named: 'cancellation')),
-      ).thenAnswer((_) => slowNotif.future);
+      when(() => notifRepo.getNotifications(page: 1, limit: 1, cancellation: any(named: 'cancellation')))
+          .thenAnswer((_) => slowNotif.future);
       when(() => chatRepo.getUnreadCount(cancellation: any(named: 'cancellation'))).thenAnswer((_) => slowChat.future);
 
       final bloc = UnreadBadgesBloc(notificationsRepository: notifRepo, chatRepository: chatRepo);

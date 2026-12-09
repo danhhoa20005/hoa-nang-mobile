@@ -1,6 +1,5 @@
-import '../../../../core/errors/app_exception.dart';
-import '../../../../core/errors/failure.dart';
 import '../../../../core/formatting/formatters.dart';
+import '../../../../core/network/allergy_safety_parser.dart';
 import '../../../../core/network/api_response.dart';
 import '../../domain/entities/teacher_home_entities.dart';
 
@@ -214,19 +213,10 @@ abstract final class TeacherHomeMapper {
   }
 
   /// `GET /nutrition/classrooms/:id/dietary-alerts` — `count`, `classroomName`,
-  /// `blockedAllergens` và `data` đều nằm ở top-level.
+  /// `blockedAllergens` và `data` đều nằm ở top-level (`HN9-004` fail-closed).
   static DietaryAlertsOverview dietaryAlerts(JsonMap body) {
-    final alerts = requireStrictDataList(body)
-        .map(
-          (json) => StudentDietaryAlert(
-            studentId: json.id('studentId') ?? json.id('_id') ?? '',
-            studentName: json.strOr('studentName'),
-            allergens: _parseAllergens(json['allergies']),
-            medicalNote: json.strOr('medicalNote'),
-          ),
-        )
-        .toList(growable: false);
-    final blockedAllergens = body.strList('blockedAllergens');
+    final alerts = requireStrictDataList(body).map(_studentDietaryAlert).toList(growable: false);
+    final blockedAllergens = AllergySafetyParser.parseStrictAllergenStrings(body, 'blockedAllergens');
     final rawCount = body.integer('count') ?? 0;
     final minEffective = alerts.isNotEmpty ? alerts.length : (blockedAllergens.isNotEmpty ? 1 : 0);
     return DietaryAlertsOverview(
@@ -234,6 +224,20 @@ abstract final class TeacherHomeMapper {
       count: rawCount >= minEffective ? rawCount : minEffective,
       blockedAllergens: blockedAllergens,
       alerts: alerts,
+    );
+  }
+
+  static StudentDietaryAlert _studentDietaryAlert(JsonMap json) {
+    if (json.containsKey('disease') || json.containsKey('medicalNotes')) {
+      AllergySafetyParser.hasStrictMedicalNote(json);
+    }
+    return StudentDietaryAlert(
+      studentId: AllergySafetyParser.requireStudentId(json, context: 'teacher dietary alert'),
+      studentName:
+          AllergySafetyParser.strictOptionalString(json, 'studentName', context: 'teacher dietary alert') ?? '',
+      allergens: _parseAllergens(json['allergies']),
+      medicalNote:
+          AllergySafetyParser.strictOptionalString(json, 'medicalNote', context: 'teacher dietary alert') ?? '',
     );
   }
 
@@ -256,24 +260,9 @@ abstract final class TeacherHomeMapper {
   }
 
   static List<String> _parseAllergens(Object? raw) {
-    if (raw == null) return const [];
-    if (raw is! List<Object?>) {
-      throw const AppException(MalformedResponseFailure(message: 'Invalid teacher dietary alert allergies field'));
-    }
-    return raw
-        .map(
-          (e) => switch (e) {
-            final String s => s.trim(),
-            final Map<String, Object?> m => [
-              m.str('allergen') ?? m.str('name'),
-              m.str('note'),
-            ].whereType<String>().where((s) => s.trim().isNotEmpty).join(' — '),
-            _ => throw const AppException(
-              MalformedResponseFailure(message: 'Corrupted teacher dietary alert allergy entry'),
-            ),
-          },
-        )
-        .where((s) => s.isNotEmpty)
-        .toList(growable: false);
+    final entries = AllergySafetyParser.parseStrictAllergyEntries(raw, fieldName: 'teacher dietary alert allergies');
+    return List<String>.unmodifiable([
+      for (final entry in entries) entry.note.isEmpty ? entry.allergen : '${entry.allergen} — ${entry.note}',
+    ]);
   }
 }

@@ -4,19 +4,22 @@ import '../../../../app/config/app_config.dart';
 import '../../../../app/di/injector.dart';
 import '../../../../app/theme/app_tokens.dart';
 import '../../../../core/localization/l10n.dart';
+import '../../../../core/platform/external_link_launcher.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/widgets/app_card.dart';
 import '../../../../core/widgets/hn_mascot.dart';
 import '../../../../core/widgets/lucian_copy_button.dart';
 
-/// Trang thông tin quyền riêng tư, quyền dữ liệu & xóa tài khoản trung thực (HN-007 / HN-008).
+/// Trang thông tin quyền riêng tư, quyền dữ liệu & xóa tài khoản trung thực (HN-007 / HN-008 / HN9-014).
 ///
 /// Truy cập được cả TRƯỚC đăng nhập (`/privacy`) và SAU đăng nhập (`/<role>/privacy`).
 class PrivacyPage extends StatelessWidget {
-  const PrivacyPage({super.key, this.configOverride});
+  const PrivacyPage({super.key, this.configOverride, this.linkLauncher = const ExternalLinkLauncher()});
 
   /// Tùy chọn truyền [AppConfig] trong kiểm thử widget mà không phụ thuộc GetIt.
   final AppConfig? configOverride;
+
+  final ExternalLinkLauncher linkLauncher;
 
   AppConfig? _resolveConfig() {
     if (configOverride != null) return configOverride;
@@ -39,6 +42,18 @@ class PrivacyPage extends StatelessWidget {
         act.emotion,
         l10n.settingsPrivacyDeletionTitle,
         l10n.settingsPrivacyDeletionBody,
+      ),
+      (
+        Icons.phonelink_lock_outlined,
+        act.attendance,
+        l10n.settingsPrivacyLockOutcomeTitle,
+        l10n.settingsPrivacyLockOutcomeBody,
+      ),
+      (
+        Icons.delete_outline_rounded,
+        act.care,
+        l10n.settingsPrivacyEraseOutcomeTitle,
+        l10n.settingsPrivacyEraseOutcomeBody,
       ),
       (Icons.support_agent_outlined, act.sleep, l10n.settingsPrivacyContactTitle, l10n.settingsPrivacyContactBody),
     ];
@@ -76,6 +91,7 @@ class PrivacyPage extends StatelessWidget {
                   title: l10n.settingsOfficialLinksTitle,
                   emptyNotice: l10n.settingsOfficialLinksNotConfigured,
                   links: configuredLinks,
+                  linkLauncher: linkLauncher,
                 ),
               ],
             ),
@@ -130,11 +146,26 @@ class _LegalInfoCard extends StatelessWidget {
 }
 
 class _OfficialLinksCard extends StatelessWidget {
-  const _OfficialLinksCard({required this.title, required this.emptyNotice, required this.links});
+  const _OfficialLinksCard({
+    required this.title,
+    required this.emptyNotice,
+    required this.links,
+    required this.linkLauncher,
+  });
 
   final String title;
   final String emptyNotice;
   final List<(String, String)> links;
+  final ExternalLinkLauncher linkLauncher;
+
+  Future<void> _openLink(BuildContext context, String url) async {
+    final opened = await linkLauncher.open(url);
+    if (!opened && context.mounted) {
+      ScaffoldMessenger.maybeOf(context)
+        ?..hideCurrentSnackBar()
+        ..showSnackBar(SnackBar(content: Text(context.l10n.settingsExternalLinkOpenFailed)));
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -187,6 +218,13 @@ class _OfficialLinksCard extends StatelessWidget {
                     ),
                   ),
                   const SizedBox(width: AppSpacing.xs),
+                  IconButton(
+                    key: ValueKey<String>('privacy.openLink.$i'),
+                    tooltip: context.l10n.settingsOpenExternalLink,
+                    constraints: const BoxConstraints(minWidth: AppSizes.minTouch, minHeight: AppSizes.minTouch),
+                    onPressed: () => _openLink(context, links[i].$2),
+                    icon: const Icon(Icons.open_in_new_rounded),
+                  ),
                   LucianCopyButton(text: links[i].$2),
                 ],
               ),

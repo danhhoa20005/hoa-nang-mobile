@@ -356,126 +356,123 @@ void main() {
       expect(annTarget?.path, '/parent/announcements');
     });
 
-    test(
-      'A06-T01..T03 & AUD-06b: Malformed/missing scope, exact expiry==now, unverified parent child scope & cold-start local route leak',
-      () async {
-        final now = DateTime.utc(2026, 12, 8, 4, 0, 0);
+    test('A06-T01..T03 & AUD-06b: Malformed/missing scope, exact expiry==now, unverified parent child scope & cold-start local route leak', () async {
+      final now = DateTime.utc(2026, 12, 8, 4, 0, 0);
 
-        // Malformed tenantId or studentId must be rejected (NOT silently turned into null).
-        expect(
-          PushPayloadParser.parse({
-            'v': '1',
-            'type': 'attendance.updated',
-            'eventId': 'evt_malformed_tenant',
-            'tenantId': '../../evil tenant',
-          }, now: now).status,
-          PushPayloadParseStatus.malformedScope,
-        );
-        expect(
-          PushPayloadParser.parse({
+      // Malformed tenantId or studentId must be rejected (NOT silently turned into null).
+      expect(
+        PushPayloadParser.parse({
+          'v': '1',
+          'type': 'attendance.updated',
+          'eventId': 'evt_malformed_tenant',
+          'tenantId': '../../evil tenant',
+        }, now: now).status,
+        PushPayloadParseStatus.malformedScope,
+      );
+      expect(
+        PushPayloadParser.parse({
+          'v': '1',
+          'type': 'care.updated',
+          'eventId': 'evt_malformed_student',
+          'tenantId': 'tenant-a',
+          'studentId': 'bad/student/id',
+        }, now: now).status,
+        PushPayloadParseStatus.malformedScope,
+      );
+
+      // Business event missing tenantId must be rejected fail-closed.
+      expect(
+        PushPayloadParser.parse({
+          'v': '1',
+          'type': 'tuition.updated',
+          'eventId': 'evt_missing_tenant',
+        }, now: now).status,
+        PushPayloadParseStatus.missingRequiredScope,
+      );
+
+      // Exact boundary expiresAt == now must be rejected as expired.
+      expect(
+        PushPayloadParser.parse({
+          'v': '1',
+          'type': 'notification.refresh',
+          'eventId': 'evt_exact_expiry',
+          'expiresAt': '2026-12-08T04:00:00Z',
+        }, now: now).status,
+        PushPayloadParseStatus.expired,
+      );
+
+      // Recipient mismatch in same tenant must be rejected.
+      expect(
+        isPushEnvelopeAllowedInSession(
+          const PushPayloadEnvelope(
+            version: '1',
+            type: 'tuition.updated',
+            eventId: 'evt_wrong_recipient',
+            tenantId: 'tenant-a',
+            recipientUserId: 'parent-other',
+            studentId: 'stu-1',
+          ),
+          _parentPushSession(userId: 'parent-1', allowedStudentIds: const {'stu-1'}),
+        ),
+        isFalse,
+      );
+
+      // Parent with unverified/loading child scope (allowedStudentIds == null) or 0 children must NOT allow child-scoped push.
+      final loadingParentSession = _parentPushSession(allowedStudentIds: null);
+      final zeroChildParentSession = _parentPushSession(allowedStudentIds: const <String>{});
+      const childScopedEnvelope = PushPayloadEnvelope(
+        version: '1',
+        type: 'attendance.updated',
+        eventId: 'evt_child_unverified',
+        tenantId: 'tenant-a',
+        studentId: 'stu-other',
+      );
+      expect(isPushEnvelopeAllowedInSession(childScopedEnvelope, loadingParentSession), isFalse);
+      expect(isPushEnvelopeAllowedInSession(childScopedEnvelope, zeroChildParentSession), isFalse);
+
+      // A06-T02: Cold-start / deferred tap for Parent waits when initial session has allowedStudentIds == null,
+      // and only navigates once ChildSelectorBloc verifies allowedStudentIds containing stu-1!
+      final deferredAdapter = _ControllablePushMessagingAdapter()
+        ..initialMessage = const RawPushMessage(
+          data: {
             'v': '1',
             'type': 'care.updated',
-            'eventId': 'evt_malformed_student',
+            'eventId': 'evt_deferred_child_tap',
             'tenantId': 'tenant-a',
-            'studentId': 'bad/student/id',
-          }, now: now).status,
-          PushPayloadParseStatus.malformedScope,
+            'studentId': 'stu-1',
+          },
         );
+      addTearDown(deferredAdapter.dispose);
+      final deferredBloc = PushNotificationBloc(
+        notificationService: notifService,
+        preferences: prefs,
+        messagingAdapter: deferredAdapter,
+      );
+      addTearDown(deferredBloc.close);
 
-        // Business event missing tenantId must be rejected fail-closed.
-        expect(
-          PushPayloadParser.parse({
-            'v': '1',
-            'type': 'tuition.updated',
-            'eventId': 'evt_missing_tenant',
-          }, now: now).status,
-          PushPayloadParseStatus.missingRequiredScope,
-        );
+      deferredBloc.add(const PushNotificationStarted());
+      await Future<void>.delayed(const Duration(milliseconds: 15));
+      // Step 1: SchoolApp syncs session BEFORE ChildSelectorBloc loads -> pendingRoute stays null!
+      deferredBloc.add(PushNotificationSessionUpdated(_parentPushSession(allowedStudentIds: null)));
+      await Future<void>.delayed(const Duration(milliseconds: 15));
+      expect(deferredBloc.state.pendingRoute, isNull);
 
-        // Exact boundary expiresAt == now must be rejected as expired.
-        expect(
-          PushPayloadParser.parse({
-            'v': '1',
-            'type': 'notification.refresh',
-            'eventId': 'evt_exact_expiry',
-            'expiresAt': '2026-12-08T04:00:00Z',
-          }, now: now).status,
-          PushPayloadParseStatus.expired,
-        );
+      // Step 2: SessionScope syncs verified allowedStudentIds: {'stu-1'} -> pendingRoute resolves to /parent/care!
+      deferredBloc.add(PushNotificationSessionUpdated(_parentPushSession(allowedStudentIds: const {'stu-1'})));
+      await Future<void>.delayed(const Duration(milliseconds: 15));
+      expect(deferredBloc.state.pendingRoute, '/parent/care');
 
-        // Recipient mismatch in same tenant must be rejected.
-        expect(
-          isPushEnvelopeAllowedInSession(
-            const PushPayloadEnvelope(
-              version: '1',
-              type: 'tuition.updated',
-              eventId: 'evt_wrong_recipient',
-              tenantId: 'tenant-a',
-              recipientUserId: 'parent-other',
-              studentId: 'stu-1',
-            ),
-            _parentPushSession(userId: 'parent-1', allowedStudentIds: const {'stu-1'}),
-          ),
-          isFalse,
-        );
+      // AUD-06b: Cold-start localInitialRoute must be cleared if AuthStarted resolves unauthenticated.
+      when(() => notifService.consumeInitialRoute()).thenAnswer((_) async => '/parent/tuition');
+      final bloc = PushNotificationBloc(notificationService: notifService, preferences: prefs);
+      addTearDown(bloc.close);
 
-        // Parent with unverified/loading child scope (allowedStudentIds == null) or 0 children must NOT allow child-scoped push.
-        final loadingParentSession = _parentPushSession(allowedStudentIds: null);
-        final zeroChildParentSession = _parentPushSession(allowedStudentIds: const <String>{});
-        const childScopedEnvelope = PushPayloadEnvelope(
-          version: '1',
-          type: 'attendance.updated',
-          eventId: 'evt_child_unverified',
-          tenantId: 'tenant-a',
-          studentId: 'stu-other',
-        );
-        expect(isPushEnvelopeAllowedInSession(childScopedEnvelope, loadingParentSession), isFalse);
-        expect(isPushEnvelopeAllowedInSession(childScopedEnvelope, zeroChildParentSession), isFalse);
-
-        // A06-T02: Cold-start / deferred tap for Parent waits when initial session has allowedStudentIds == null,
-        // and only navigates once ChildSelectorBloc verifies allowedStudentIds containing stu-1!
-        final deferredAdapter = _ControllablePushMessagingAdapter()
-          ..initialMessage = const RawPushMessage(
-            data: {
-              'v': '1',
-              'type': 'care.updated',
-              'eventId': 'evt_deferred_child_tap',
-              'tenantId': 'tenant-a',
-              'studentId': 'stu-1',
-            },
-          );
-        addTearDown(deferredAdapter.dispose);
-        final deferredBloc = PushNotificationBloc(
-          notificationService: notifService,
-          preferences: prefs,
-          messagingAdapter: deferredAdapter,
-        );
-        addTearDown(deferredBloc.close);
-
-        deferredBloc.add(const PushNotificationStarted());
-        await Future<void>.delayed(const Duration(milliseconds: 15));
-        // Step 1: SchoolApp syncs session BEFORE ChildSelectorBloc loads -> pendingRoute stays null!
-        deferredBloc.add(PushNotificationSessionUpdated(_parentPushSession(allowedStudentIds: null)));
-        await Future<void>.delayed(const Duration(milliseconds: 15));
-        expect(deferredBloc.state.pendingRoute, isNull);
-
-        // Step 2: SessionScope syncs verified allowedStudentIds: {'stu-1'} -> pendingRoute resolves to /parent/care!
-        deferredBloc.add(PushNotificationSessionUpdated(_parentPushSession(allowedStudentIds: const {'stu-1'})));
-        await Future<void>.delayed(const Duration(milliseconds: 15));
-        expect(deferredBloc.state.pendingRoute, '/parent/care');
-
-        // AUD-06b: Cold-start localInitialRoute must be cleared if AuthStarted resolves unauthenticated.
-        when(() => notifService.consumeInitialRoute()).thenAnswer((_) async => '/parent/tuition');
-        final bloc = PushNotificationBloc(notificationService: notifService, preferences: prefs);
-        addTearDown(bloc.close);
-
-        bloc.add(const PushNotificationStarted());
-        await Future<void>.delayed(const Duration(milliseconds: 20));
-        bloc.add(const PushNotificationSessionUpdated(null));
-        await Future<void>.delayed(const Duration(milliseconds: 20));
-        expect(bloc.state.pendingRoute, isNull);
-      },
-    );
+      bloc.add(const PushNotificationStarted());
+      await Future<void>.delayed(const Duration(milliseconds: 20));
+      bloc.add(const PushNotificationSessionUpdated(null));
+      await Future<void>.delayed(const Duration(milliseconds: 20));
+      expect(bloc.state.pendingRoute, isNull);
+    });
 
     test(
       'NEW-RBAC-02: RoleNavRegistry.destinationForPath normalizes query string and enforces user & tenant visibility',
@@ -603,99 +600,96 @@ void main() {
       },
     );
 
-    test(
-      'A05-T03..T05 & A10-T03 & AUD-10b: Binding timeout failure honesty, position change gen bump, single-flight permission & background poll pause',
-      () async {
-        final adapter = _ControllablePushMessagingAdapter();
-        final binding = _ControllableBindingGateway()
-          ..upsertGate = Completer<PushBackendBindingStatus>(); // simulate hanging upsert -> timeout!
-        addTearDown(adapter.dispose);
+    test('A05-T03..T05 & A10-T03 & AUD-10b: Binding timeout failure honesty, position change gen bump, single-flight permission & background poll pause', () async {
+      final adapter = _ControllablePushMessagingAdapter();
+      final binding = _ControllableBindingGateway()
+        ..upsertGate = Completer<PushBackendBindingStatus>(); // simulate hanging upsert -> timeout!
+      addTearDown(adapter.dispose);
 
-        final bloc = PushNotificationBloc(
-          notificationService: notifService,
-          preferences: prefs,
-          messagingAdapter: adapter,
-          bindingGateway: binding,
-          bindingTimeout: const Duration(milliseconds: 35),
-        );
-        addTearDown(bloc.close);
+      final bloc = PushNotificationBloc(
+        notificationService: notifService,
+        preferences: prefs,
+        messagingAdapter: adapter,
+        bindingGateway: binding,
+        bindingTimeout: const Duration(milliseconds: 35),
+      );
+      addTearDown(bloc.close);
 
-        bloc
-          ..add(const PushNotificationStarted())
-          ..add(
-            const PushNotificationSessionUpdated(
-              PushSessionContext(tenantId: 't1', userId: 'pr1', role: UserRole.principal, position: 'principal'),
-            ),
-          );
-        await Future<void>.delayed(const Duration(milliseconds: 20));
-        adapter.registeredCtrl.add('fid_principal_1234');
-        await Future<void>.delayed(const Duration(milliseconds: 70));
-
-        // A05-T04: Upsert timed out -> backendBindingStatus MUST be failure, NEVER fake linked!
-        expect(bloc.state.backendBindingStatus, PushBackendBindingStatus.failure);
-        expect(bloc.state.isServerPushConnected, isFalse);
-
-        // A05-T05: Same userId/role but position changed (principal -> vice_principal) -> sessionGeneration MUST advance!
-        final genBefore = bloc.state.sessionGeneration;
-        bloc.add(
+      bloc
+        ..add(const PushNotificationStarted())
+        ..add(
           const PushNotificationSessionUpdated(
-            PushSessionContext(tenantId: 't1', userId: 'pr1', role: UserRole.principal, position: 'vice_principal'),
+            PushSessionContext(tenantId: 't1', userId: 'pr1', role: UserRole.principal, position: 'principal'),
           ),
         );
-        await Future<void>.delayed(const Duration(milliseconds: 30));
-        expect(bloc.state.sessionGeneration, greaterThan(genBefore));
+      await Future<void>.delayed(const Duration(milliseconds: 20));
+      adapter.registeredCtrl.add('fid_principal_1234');
+      await Future<void>.delayed(const Duration(milliseconds: 70));
 
-        // A10-T03: Rapid 4x permission taps -> single-flight (requestPermission called once)!
-        var permCalls = 0;
-        final permGate = Completer<SystemNotificationPermission>();
-        when(() => notifService.requestPermission()).thenAnswer((_) {
-          permCalls++;
-          return permGate.future;
-        });
-        bloc
-          ..add(const PushNotificationPermissionRequested())
-          ..add(const PushNotificationPermissionRequested())
-          ..add(const PushNotificationPermissionRequested())
-          ..add(const PushNotificationPermissionRequested());
-        await Future<void>.delayed(const Duration(milliseconds: 15));
-        expect(permCalls, 1);
-        permGate.complete(SystemNotificationPermission.denied);
-        await Future<void>.delayed(const Duration(milliseconds: 15));
-        expect(bloc.state.requesting, isFalse);
+      // A05-T04: Upsert timed out -> backendBindingStatus MUST be failure, NEVER fake linked!
+      expect(bloc.state.backendBindingStatus, PushBackendBindingStatus.failure);
+      expect(bloc.state.isServerPushConnected, isFalse);
 
-        // AUD-10b: UnreadBadgesBloc pauses polling timer on background and resumes on foreground.
-        final notifRepo = _MockNotificationsRepository();
-        final chatRepo = _MockChatRepository();
-        when(
-          () => notifRepo.getNotifications(
-            page: any(named: 'page'),
-            limit: any(named: 'limit'),
-            unreadOnly: any(named: 'unreadOnly'),
-            cancellation: any(named: 'cancellation'),
-          ),
-        ).thenAnswer(
-          (_) async => const Result.success(NotificationPage(items: [], unreadCount: 0, page: 1, hasMore: false)),
-        );
-        final unreadBloc = UnreadBadgesBloc(
-          notificationsRepository: notifRepo,
-          chatRepository: chatRepo,
-          pollInterval: const Duration(seconds: 20),
-        );
-        addTearDown(unreadBloc.close);
+      // A05-T05: Same userId/role but position changed (principal -> vice_principal) -> sessionGeneration MUST advance!
+      final genBefore = bloc.state.sessionGeneration;
+      bloc.add(
+        const PushNotificationSessionUpdated(
+          PushSessionContext(tenantId: 't1', userId: 'pr1', role: UserRole.principal, position: 'vice_principal'),
+        ),
+      );
+      await Future<void>.delayed(const Duration(milliseconds: 30));
+      expect(bloc.state.sessionGeneration, greaterThan(genBefore));
 
-        unreadBloc.add(const UnreadBadgesRefreshed(notificationsEnabled: true, chatEnabled: false));
-        await Future<void>.delayed(const Duration(milliseconds: 15));
-        expect(unreadBloc.isPollingActive, isTrue);
+      // A10-T03: Rapid 4x permission taps -> single-flight (requestPermission called once)!
+      var permCalls = 0;
+      final permGate = Completer<SystemNotificationPermission>();
+      when(() => notifService.requestPermission()).thenAnswer((_) {
+        permCalls++;
+        return permGate.future;
+      });
+      bloc
+        ..add(const PushNotificationPermissionRequested())
+        ..add(const PushNotificationPermissionRequested())
+        ..add(const PushNotificationPermissionRequested())
+        ..add(const PushNotificationPermissionRequested());
+      await Future<void>.delayed(const Duration(milliseconds: 15));
+      expect(permCalls, 1);
+      permGate.complete(SystemNotificationPermission.denied);
+      await Future<void>.delayed(const Duration(milliseconds: 15));
+      expect(bloc.state.requesting, isFalse);
 
-        unreadBloc.add(const UnreadBadgesLifecycleChanged(paused: true));
-        await Future<void>.delayed(const Duration(milliseconds: 10));
-        expect(unreadBloc.isPollingActive, isFalse);
+      // AUD-10b: UnreadBadgesBloc pauses polling timer on background and resumes on foreground.
+      final notifRepo = _MockNotificationsRepository();
+      final chatRepo = _MockChatRepository();
+      when(
+        () => notifRepo.getNotifications(
+          page: any(named: 'page'),
+          limit: any(named: 'limit'),
+          unreadOnly: any(named: 'unreadOnly'),
+          cancellation: any(named: 'cancellation'),
+        ),
+      ).thenAnswer(
+        (_) async => const Result.success(NotificationPage(items: [], unreadCount: 0, page: 1, hasMore: false)),
+      );
+      final unreadBloc = UnreadBadgesBloc(
+        notificationsRepository: notifRepo,
+        chatRepository: chatRepo,
+        pollInterval: const Duration(seconds: 20),
+      );
+      addTearDown(unreadBloc.close);
 
-        unreadBloc.add(const UnreadBadgesLifecycleChanged(paused: false));
-        await Future<void>.delayed(const Duration(milliseconds: 10));
-        expect(unreadBloc.isPollingActive, isTrue);
-      },
-    );
+      unreadBloc.add(const UnreadBadgesRefreshed(notificationsEnabled: true, chatEnabled: false));
+      await Future<void>.delayed(const Duration(milliseconds: 15));
+      expect(unreadBloc.isPollingActive, isTrue);
+
+      unreadBloc.add(const UnreadBadgesLifecycleChanged(paused: true));
+      await Future<void>.delayed(const Duration(milliseconds: 10));
+      expect(unreadBloc.isPollingActive, isFalse);
+
+      unreadBloc.add(const UnreadBadgesLifecycleChanged(paused: false));
+      await Future<void>.delayed(const Duration(milliseconds: 10));
+      expect(unreadBloc.isPollingActive, isTrue);
+    });
 
     test(
       'A10-T01 & A10-T02: Permission request clears requesting flag on session clear and native exception',
@@ -718,9 +712,8 @@ void main() {
         expect(bloc.state.requesting, isFalse);
 
         // Native throw on a new permission request -> requesting must recover to false!
-        when(
-          () => notifService.requestPermission(),
-        ).thenAnswer((_) async => throw PlatformException(code: 'OS_ERR', message: 'Dialog failed'));
+        when(() => notifService.requestPermission())
+            .thenAnswer((_) async => throw PlatformException(code: 'OS_ERR', message: 'Dialog failed'));
         bloc
           ..add(PushNotificationSessionUpdated(_parentPushSession(userId: 'user-b')))
           ..add(const PushNotificationPermissionRequested());

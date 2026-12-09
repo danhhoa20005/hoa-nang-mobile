@@ -11,6 +11,7 @@ import 'app/di/injector.dart';
 import 'app/theme/app_theme.dart';
 import 'app/theme/app_tokens.dart';
 import 'core/config/app_build_info.dart';
+import 'core/diagnostics/redacted_error_reporter.dart';
 import 'core/logging/redacted_logger.dart';
 import 'l10n/gen/app_localizations.dart';
 
@@ -118,6 +119,7 @@ Future<void> bootstrap() async {
   await runZonedGuarded(
     () async {
       WidgetsFlutterBinding.ensureInitialized();
+      RedactedErrorReporter.installGlobalHook();
       RedactedLogger.installGlobalErrorHandlers();
       // PERFORMANCE: Giới hạn bộ đệm ảnh giải mã (64MB / 120 ảnh) tránh phình RAM trên máy Android tầm trung.
       PaintingBinding.instance.imageCache
@@ -133,6 +135,7 @@ Future<void> bootstrap() async {
       }
     },
     (error, stack) {
+      RedactedErrorReporter.instance.recordUnhandledException(error, source: 'ZONE_ERROR');
       RedactedLogger.log('Uncaught: ${error.runtimeType}', name: 'app', error: error, stackTrace: stack);
     },
   );

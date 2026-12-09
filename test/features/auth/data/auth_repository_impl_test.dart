@@ -91,9 +91,8 @@ void main() {
   });
 
   test('login thiếu token trả MalformedResponseFailure', () async {
-    when(
-      () => client.post('/auth/login', body: any(named: 'body'), skipAuth: true),
-    ).thenAnswer((_) async => {'success': true});
+    when(() => client.post('/auth/login', body: any(named: 'body'), skipAuth: true))
+        .thenAnswer((_) async => {'success': true});
     final result = await repo.login(const LoginCredentials(username: 'a', password: 'b'));
     expect(result.failureOrNull, isA<MalformedResponseFailure>());
     expect(await tokens.readToken(), isNull);

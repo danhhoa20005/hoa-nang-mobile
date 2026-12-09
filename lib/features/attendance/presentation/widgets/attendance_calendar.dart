@@ -145,6 +145,8 @@ class AttendanceCalendar extends StatelessWidget {
     return Semantics(
       label: '${Formatters.date(day)}: $statusLabel',
       button: onDayTap != null,
+      enabled: onDayTap != null,
+      onTap: onDayTap == null ? null : () => onDayTap!(day),
       excludeSemantics: true,
       child: onDayTap == null
           ? cell

@@ -71,16 +71,21 @@ class PickupRepositoryImpl implements PickupRepository {
     Cancellation? cancellation,
   }) {
     final targetClassId = classroomId.trim();
-    if (targetClassId.isEmpty) {
+    final targetPickupDate = pickupDate.trim();
+    if (targetClassId.isEmpty || !PickupMapper.isValidDateKey(targetPickupDate)) {
       return Future.value(const Result.failure(ValidationFailure()));
     }
     return guardResult(() async {
       final body = await _client.get(
         ApiEndpoints.pickupRoster(targetClassId),
-        query: {'pickupDate': pickupDate},
+        query: {'pickupDate': targetPickupDate},
         cancellation: cancellation,
       );
-      return PickupMapper.classRoster(requireDataMap(body), fallbackClassroomId: targetClassId);
+      return PickupMapper.classRoster(
+        requireDataMap(body),
+        expectedClassroomId: targetClassId,
+        expectedPickupDate: targetPickupDate,
+      );
     });
   }
 

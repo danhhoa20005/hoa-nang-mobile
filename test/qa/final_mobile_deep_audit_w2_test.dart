@@ -236,35 +236,31 @@ void main() {
       );
     });
 
-    test(
-      'A03-T02 & A03-T03: TuitionRepositoryImpl rejects cross-student/cross-invoice payloads & TuitionReceiptBloc rejects empty invoiceId',
-      () async {
-        final client = _MockApiClient();
-        final repo = TuitionRepositoryImpl(client);
+    test('A03-T02 & A03-T03: TuitionRepositoryImpl rejects cross-student/cross-invoice payloads & TuitionReceiptBloc rejects empty invoiceId', () async {
+      final client = _MockApiClient();
+      final repo = TuitionRepositoryImpl(client);
 
-        when(() => client.get(any(), cancellation: any(named: 'cancellation'))).thenAnswer(
-          (_) async => {
-            'data': [
-              {'_id': 'inv-foreign', 'studentId': 'stu-OTHER', 'totalAmount': 2000000, 'paidAmount': 0},
-            ],
-          },
-        );
-        final invRes = await repo.getStudentInvoices('stu-1');
-        expect(invRes.failureOrNull, isA<ForbiddenFailure>());
+      when(() => client.get(any(), cancellation: any(named: 'cancellation'))).thenAnswer(
+        (_) async => {
+          'data': [
+            {'_id': 'inv-foreign', 'studentId': 'stu-OTHER', 'totalAmount': 2000000, 'paidAmount': 0},
+          ],
+        },
+      );
+      final invRes = await repo.getStudentInvoices('stu-1');
+      expect(invRes.failureOrNull, isA<ForbiddenFailure>());
 
-        final mockRepo = _MockTuitionRepo();
-        when(() => mockRepo.getPaymentReceipt('pay-1', cancellation: any(named: 'cancellation'))).thenAnswer(
-          (_) async => const Result.success(
-            TuitionReceipt(receiptNumber: 'PT-01', amount: 500000, method: 'cash', invoiceId: ''),
-          ),
-        );
-        final receiptBloc = TuitionReceiptBloc(GetPaymentReceipt(mockRepo))
-          ..add(const TuitionReceiptStarted('pay-1', expectedInvoiceId: 'inv-1'));
-        await Future<void>.delayed(Duration.zero);
-        expect(receiptBloc.state.status, LoadStatus.failure);
-        await receiptBloc.close();
-      },
-    );
+      final mockRepo = _MockTuitionRepo();
+      when(() => mockRepo.getPaymentReceipt('pay-1', cancellation: any(named: 'cancellation'))).thenAnswer(
+        (_) async =>
+            const Result.success(TuitionReceipt(receiptNumber: 'PT-01', amount: 500000, method: 'cash', invoiceId: '')),
+      );
+      final receiptBloc = TuitionReceiptBloc(GetPaymentReceipt(mockRepo))
+        ..add(const TuitionReceiptStarted('pay-1', expectedInvoiceId: 'inv-1'));
+      await Future<void>.delayed(Duration.zero);
+      expect(receiptBloc.state.status, LoadStatus.failure);
+      await receiptBloc.close();
+    });
 
     test('A03-T04: TuitionDetailBloc refreshes invoice header even when initialInvoice is passed', () async {
       final mockRepo = _MockTuitionRepo();
@@ -284,15 +280,12 @@ void main() {
         paidAmount: 4000000,
         status: 'paid',
       );
-      when(
-        () => mockRepo.getStudentInvoices('stu-1', cancellation: any(named: 'cancellation')),
-      ).thenAnswer((_) async => const Result.success([freshServer]));
-      when(
-        () => mockRepo.getInvoicePayments('inv-1', cancellation: any(named: 'cancellation')),
-      ).thenAnswer((_) async => const Result.success(<TuitionPayment>[]));
-      when(
-        () => mockRepo.getInvoiceAdjustments('inv-1', cancellation: any(named: 'cancellation')),
-      ).thenAnswer((_) async => const Result.success(<TuitionAdjustment>[]));
+      when(() => mockRepo.getStudentInvoices('stu-1', cancellation: any(named: 'cancellation')))
+          .thenAnswer((_) async => const Result.success([freshServer]));
+      when(() => mockRepo.getInvoicePayments('inv-1', cancellation: any(named: 'cancellation')))
+          .thenAnswer((_) async => const Result.success(<TuitionPayment>[]));
+      when(() => mockRepo.getInvoiceAdjustments('inv-1', cancellation: any(named: 'cancellation')))
+          .thenAnswer((_) async => const Result.success(<TuitionAdjustment>[]));
 
       final detailBloc =
           TuitionDetailBloc(
@@ -321,15 +314,12 @@ void main() {
         paidAmount: 1000000,
         status: 'partial',
       );
-      when(
-        () => mockRepo.getStudentInvoices('stu-2', cancellation: any(named: 'cancellation')),
-      ).thenAnswer((_) async => const Result.success([siblingInv]));
-      when(
-        () => mockRepo.getInvoicePayments('inv-sib', cancellation: any(named: 'cancellation')),
-      ).thenAnswer((_) async => const Result.success(<TuitionPayment>[]));
-      when(
-        () => mockRepo.getInvoiceAdjustments('inv-sib', cancellation: any(named: 'cancellation')),
-      ).thenAnswer((_) async => const Result.success(<TuitionAdjustment>[]));
+      when(() => mockRepo.getStudentInvoices('stu-2', cancellation: any(named: 'cancellation')))
+          .thenAnswer((_) async => const Result.success([siblingInv]));
+      when(() => mockRepo.getInvoicePayments('inv-sib', cancellation: any(named: 'cancellation')))
+          .thenAnswer((_) async => const Result.success(<TuitionPayment>[]));
+      when(() => mockRepo.getInvoiceAdjustments('inv-sib', cancellation: any(named: 'cancellation')))
+          .thenAnswer((_) async => const Result.success(<TuitionAdjustment>[]));
       detailBloc.add(
         const TuitionDetailStarted(
           invoiceId: 'inv-sib',
@@ -343,101 +333,92 @@ void main() {
       await detailBloc.close();
     });
 
-    test(
-      'NEW-R22-02 & NEW-R24-02: isPeriodClosed fails closed when periodInfo is null/unknown, and payroll rejects negative workdays',
-      () {
-        expect(AccountantTuitionState().isPeriodClosed, isTrue);
-        expect(
-          AccountantTuitionState(
-            periodInfo: const AccountingPeriodInfo(month: '2026-12', status: 'unknown'),
-          ).isPeriodClosed,
-          isTrue,
-        );
-        expect(
-          StaffPayrollMapper.payrollSlip({
-            '_id': 'slip-1',
-            'baseSalary': 8000000,
-            'netSalary': 7500000,
-            'actualWorkDays': -5,
-          }).actualWorkDays,
-          0,
-        );
-      },
-    );
+    test('NEW-R22-02 & NEW-R24-02: isPeriodClosed fails closed when periodInfo is null/unknown, and payroll rejects negative workdays', () {
+      expect(AccountantTuitionState().isPeriodClosed, isTrue);
+      expect(
+        AccountantTuitionState(
+          periodInfo: const AccountingPeriodInfo(month: '2026-12', status: 'unknown'),
+        ).isPeriodClosed,
+        isTrue,
+      );
+      expect(
+        StaffPayrollMapper.payrollSlip({
+          '_id': 'slip-1',
+          'baseSalary': 8000000,
+          'netSalary': 7500000,
+          'actualWorkDays': -5,
+        }).actualWorkDays,
+        0,
+      );
+    });
   });
 
   group('W2 Reproduction: AUD-04 Cross-Restart Fail-Closed Logout & Session Generation', () {
-    test(
-      'A04-T01: failed Keystore delete on logout blocks cold-start token resurrection in new SecureTokenStorage instance',
-      () async {
-        final disk = <String, String>{};
-        var failDelete = false;
-        final storage = _buildMockDiskStorage(disk, shouldFailDeleteJwt: () => failDelete);
-        final instance1 = SecureTokenStorage(storage);
-        await instance1.writeToken('jwt-user-A');
-        expect(await instance1.readToken(), 'jwt-user-A');
+    test('A04-T01: failed Keystore delete on logout blocks cold-start token resurrection in new SecureTokenStorage instance', () async {
+      final disk = <String, String>{};
+      var failDelete = false;
+      final storage = _buildMockDiskStorage(disk, shouldFailDeleteJwt: () => failDelete);
+      final instance1 = SecureTokenStorage(storage);
+      await instance1.writeToken('jwt-user-A');
+      expect(await instance1.readToken(), 'jwt-user-A');
 
-        // Simulate Keystore delete failure during logout
-        failDelete = true;
-        await expectLater(instance1.clear(), throwsA(isA<AppException>()));
-        // 'auth.jwt' is still on disk!
-        expect(disk['auth.jwt'], 'jwt-user-A');
+      // Simulate Keystore delete failure during logout
+      failDelete = true;
+      await expectLater(instance1.clear(), throwsA(isA<AppException>()));
+      // 'auth.jwt' is still on disk!
+      expect(disk['auth.jwt'], 'jwt-user-A');
 
-        // Simulate cold process restart -> new SecureTokenStorage instance reading same disk
-        final instance2AfterRestart = SecureTokenStorage(storage);
-        expect(await instance2AfterRestart.readToken(), isNull);
-      },
-    );
+      // Simulate cold process restart -> new SecureTokenStorage instance reading same disk
+      final instance2AfterRestart = SecureTokenStorage(storage);
+      expect(await instance2AfterRestart.readToken(), isNull);
+    });
 
-    test(
-      'A04-T02 & A04-T04: logout during writeToken cancels login return, and throwing cache clearer does not abort remaining clearers',
-      () async {
-        SharedPreferences.setMockInitialValues({});
-        final prefs = SharedPreferencesStorage(await SharedPreferences.getInstance());
-        final remote = _MockAuthRemote();
-        final tokenGate = _GateTokenStorage()..writeGate = Completer<void>();
-        final events = SessionEvents();
-        var clearer2Ran = false;
-        events
-          ..registerCacheClearer(() => throw StateError('boom in clearer 1'))
-          ..registerCacheClearer(() => clearer2Ran = true);
+    test('A04-T02 & A04-T04: logout during writeToken cancels login return, and throwing cache clearer does not abort remaining clearers', () async {
+      SharedPreferences.setMockInitialValues({});
+      final prefs = SharedPreferencesStorage(await SharedPreferences.getInstance());
+      final remote = _MockAuthRemote();
+      final tokenGate = _GateTokenStorage()..writeGate = Completer<void>();
+      final events = SessionEvents();
+      var clearer2Ran = false;
+      events
+        ..registerCacheClearer(() => throw StateError('boom in clearer 1'))
+        ..registerCacheClearer(() => clearer2Ran = true);
 
-        final client = ApiClient(Dio());
-        when(
-          () => remote.login(
-            username: any(named: 'username'),
-            password: any(named: 'password'),
-            schoolCode: any(named: 'schoolCode'),
-          ),
-        ).thenAnswer(
-          (_) async => {
-            'token': 'jwt-late',
-            'user': {'_id': 'u1', 'username': 'gv01', 'role': 'teacher', 'fullName': 'Cô Lan'},
-            'tenant': {'_id': 't1', 'code': 'HN', 'name': 'Kindexa', 'status': 'active'},
-          },
-        );
+      final client = ApiClient(Dio());
+      when(
+        () => remote.login(
+          username: any(named: 'username'),
+          password: any(named: 'password'),
+          schoolCode: any(named: 'schoolCode'),
+        ),
+      ).thenAnswer(
+        (_) async => {
+          'token': 'jwt-late',
+          'user': {'_id': 'u1', 'username': 'gv01', 'role': 'teacher', 'fullName': 'Cô Lan'},
+          'tenant': {'_id': 't1', 'code': 'HN', 'name': 'Kindexa', 'status': 'active'},
+        },
+      );
 
-        final authRepo = AuthRepositoryImpl(
-          remote: remote,
-          tokenStorage: tokenGate,
-          preferences: prefs,
-          apiClient: client,
-          sessionEvents: events,
-        );
+      final authRepo = AuthRepositoryImpl(
+        remote: remote,
+        tokenStorage: tokenGate,
+        preferences: prefs,
+        apiClient: client,
+        sessionEvents: events,
+      );
 
-        final loginFuture = authRepo.login(const LoginCredentials(username: 'gv01', password: 'pw'));
-        await Future<void>.delayed(Duration.zero);
+      final loginFuture = authRepo.login(const LoginCredentials(username: 'gv01', password: 'pw'));
+      await Future<void>.delayed(Duration.zero);
 
-        // Logout happens while writeToken is suspended!
-        await authRepo.clearLocalSession();
-        expect(clearer2Ran, isTrue);
+      // Logout happens while writeToken is suspended!
+      await authRepo.clearLocalSession();
+      expect(clearer2Ran, isTrue);
 
-        tokenGate.writeGate!.complete();
-        final loginRes = await loginFuture;
-        expect(loginRes.failureOrNull, isA<CancelledFailure>());
-        await events.dispose();
-      },
-    );
+      tokenGate.writeGate!.complete();
+      final loginRes = await loginFuture;
+      expect(loginRes.failureOrNull, isA<CancelledFailure>());
+      await events.dispose();
+    });
   });
 
   group('W2 Reproduction: AUD-07 Batch Attendance Save Cancellation on Scope Clear / Logout', () {
@@ -512,40 +493,37 @@ void main() {
   });
 
   group('W2 Reproduction: AUD-09 End-to-End Monotonic Request Deadline', () {
-    test(
-      'A09-T01 & A09-T02: active GET socket cancels at totalDeadline and maps to TimeoutFailure despite backward wall-clock jump',
-      () async {
-        var wallNow = DateTime.utc(2026, 12, 8, 9, 0, 0);
-        final dio = Dio(
-          BaseOptions(
-            baseUrl: 'https://api.kindexa.vn/api/v1',
-            connectTimeout: const Duration(seconds: 5),
-            receiveTimeout: const Duration(seconds: 5),
-          ),
-        )..httpClientAdapter = _SlowHangingAdapter();
+    test('A09-T01 & A09-T02: active GET socket cancels at totalDeadline and maps to TimeoutFailure despite backward wall-clock jump', () async {
+      var wallNow = DateTime.utc(2026, 12, 8, 9, 0, 0);
+      final dio = Dio(
+        BaseOptions(
+          baseUrl: 'https://api.kindexa.vn/api/v1',
+          connectTimeout: const Duration(seconds: 5),
+          receiveTimeout: const Duration(seconds: 5),
+        ),
+      )..httpClientAdapter = _SlowHangingAdapter();
 
-        dio.interceptors.add(
-          RetryPolicyInterceptor(
-            dio: dio,
-            now: () {
-              // Simulate wall-clock jumping BACKWARD by 1 hour to prove monotonic budget is used!
-              wallNow = wallNow.subtract(const Duration(hours: 1));
-              return wallNow;
-            },
-            delay: (d) => Future<void>.delayed(const Duration(milliseconds: 15)),
-            totalDeadline: const Duration(milliseconds: 680),
-          ),
-        );
+      dio.interceptors.add(
+        RetryPolicyInterceptor(
+          dio: dio,
+          now: () {
+            // Simulate wall-clock jumping BACKWARD by 1 hour to prove monotonic budget is used!
+            wallNow = wallNow.subtract(const Duration(hours: 1));
+            return wallNow;
+          },
+          delay: (d) => Future<void>.delayed(const Duration(milliseconds: 15)),
+          totalDeadline: const Duration(milliseconds: 680),
+        ),
+      );
 
-        final client = ApiClient(dio);
-        final sw = Stopwatch()..start();
-        await expectLater(
-          client.get('/notifications'),
-          throwsA(isA<AppException>().having((e) => e.failure, 'failure', isA<TimeoutFailure>())),
-        );
-        sw.stop();
-        expect(sw.elapsedMilliseconds, lessThan(950));
-      },
-    );
+      final client = ApiClient(dio);
+      final sw = Stopwatch()..start();
+      await expectLater(
+        client.get('/notifications'),
+        throwsA(isA<AppException>().having((e) => e.failure, 'failure', isA<TimeoutFailure>())),
+      );
+      sw.stop();
+      expect(sw.elapsedMilliseconds, lessThan(950));
+    });
   });
 }

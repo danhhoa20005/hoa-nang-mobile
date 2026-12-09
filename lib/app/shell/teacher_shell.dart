@@ -25,6 +25,7 @@ StatefulShellRoute teacherShellRoute() {
         role: UserRole.teacher,
         user: session?.user,
         tenant: session?.tenant,
+        chatEnabled: isBuildChatEnabled(),
       );
       return RoleShellScaffold(
         shell: shell,

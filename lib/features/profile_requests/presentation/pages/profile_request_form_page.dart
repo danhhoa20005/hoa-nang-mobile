@@ -324,9 +324,8 @@ class _ProfileRequestFormViewState extends State<ProfileRequestFormView> {
                     state.submitFailure != null &&
                     state.submitFailure is! TimeoutFailure &&
                     state.submitFailure is! NetworkFailure) {
-                  ScaffoldMessenger.of(
-                    context,
-                  ).showSnackBar(SnackBar(content: Text(_submitError(context, state.submitFailure!))));
+                  ScaffoldMessenger.of(context)
+                      .showSnackBar(SnackBar(content: Text(_submitError(context, state.submitFailure!))));
                 }
               },
             ),

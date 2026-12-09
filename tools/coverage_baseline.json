@@ -1,0 +1,40 @@
+{
+  "schema_version": 1,
+  "description": "Non-regressing LCOV line-coverage floors across 4 transparent denominators and all 28 features (HN9-015 / FR-015). Ratchet upward only; 28/28 features >= 80.0% and critical_paths >= 90.0%.",
+  "tiers": {
+    "total": 78.5,
+    "handwritten": 84.0,
+    "domain_data_bloc": 85.5,
+    "critical_paths": 90.0
+  },
+  "features": {
+    "accounting_ops": 85.0,
+    "announcements": 82.0,
+    "app_update": 84.0,
+    "attendance": 85.0,
+    "auth": 90.0,
+    "chat": 80.0,
+    "classrooms": 80.0,
+    "daily_care": 81.0,
+    "feedback": 80.0,
+    "guard_ops": 84.0,
+    "health": 87.0,
+    "hr_ops": 80.0,
+    "kitchen_ops": 80.0,
+    "leave_requests": 86.0,
+    "notifications": 84.0,
+    "nutrition": 80.0,
+    "parent_home": 84.0,
+    "personal_profile": 81.0,
+    "pickups": 85.0,
+    "principal_ops": 84.0,
+    "profile_requests": 82.0,
+    "settings": 80.0,
+    "staff_payroll": 80.0,
+    "staff_tasks": 81.0,
+    "staff_timekeeping": 80.0,
+    "students": 90.0,
+    "teacher_home": 85.0,
+    "tuition": 80.0
+  }
+}

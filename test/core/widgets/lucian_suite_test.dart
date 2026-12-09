@@ -1,4 +1,7 @@
+import 'dart:ui' show Tristate;
+
 import 'package:flutter/material.dart';
+import 'package:flutter/semantics.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:school_mobile/app/theme/app_theme.dart';
@@ -10,6 +13,8 @@ import 'package:school_mobile/core/widgets/lucian_bell_button.dart';
 import 'package:school_mobile/core/widgets/lucian_day_night_toggle.dart';
 import 'package:school_mobile/core/widgets/lucian_notched_nav_bar.dart';
 import 'package:school_mobile/core/widgets/lucian_rolling_metric.dart';
+import 'package:school_mobile/core/widgets/lucian_send_button.dart';
+import 'package:school_mobile/core/widgets/status_presentation.dart';
 import 'package:school_mobile/l10n/gen/app_localizations.dart';
 
 Widget _wrap(Widget child, {Brightness brightness = Brightness.light, bool disableAnimations = false}) {
@@ -280,5 +285,175 @@ void main() {
     await tester.pumpAndSettle();
     expect(index, 4);
     expect(tester.takeException(), isNull);
+  });
+
+  group('HN9-009 Screen-reader SemanticsAction.tap trên excludeSemantics widgets', () {
+    testWidgets('LucianNotchedNavBar phát SemanticsAction.tap gọi đúng 1 lần và không gọi lặp khi nhấn cảm ứng', (
+      tester,
+    ) async {
+      final semanticsHandle = tester.ensureSemantics();
+      try {
+        var selectedIndex = 0;
+        final selections = <int>[];
+        const navItems = [
+          LucianNotchedNavItem(label: 'Trang chủ', icon: Icons.home_outlined, selectedIcon: Icons.home_rounded),
+          LucianNotchedNavItem(
+            label: 'Đón trẻ',
+            icon: Icons.directions_walk_outlined,
+            selectedIcon: Icons.directions_walk,
+          ),
+          LucianNotchedNavItem(
+            label: 'Tin nhắn',
+            icon: Icons.chat_bubble_outline,
+            selectedIcon: Icons.chat_bubble,
+            badgeCount: 5,
+          ),
+        ];
+
+        await tester.pumpWidget(
+          _wrap(
+            StatefulBuilder(
+              builder: (context, setState) => LucianNotchedNavBar(
+                items: navItems,
+                selectedIndex: selectedIndex,
+                onSelected: (i) {
+                  selections.add(i);
+                  setState(() => selectedIndex = i);
+                },
+              ),
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
+
+        final homeSem = find.semantics.byLabel('Trang chủ');
+        final homeData = homeSem.evaluate().single.getSemanticsData();
+        expect(homeData.hasAction(SemanticsAction.tap), isTrue);
+        expect(homeData.flagsCollection.isSelected, Tristate.isTrue);
+
+        final chatSem = find.semantics.byLabel(RegExp(r'^Tin nhắn.*5'));
+        final chatData = chatSem.evaluate().single.getSemanticsData();
+        expect(chatData.hasAction(SemanticsAction.tap), isTrue);
+        expect(chatData.flagsCollection.isSelected, Tristate.isFalse);
+
+        // Kích hoạt qua dịch vụ trợ năng (TalkBack/VoiceOver) → đúng 1 lần.
+        tester.semantics.performAction(chatSem, SemanticsAction.tap);
+        await tester.pumpAndSettle();
+        expect(selections, [2]);
+        expect(selectedIndex, 2);
+        expect(chatSem.evaluate().single.getSemanticsData().flagsCollection.isSelected, Tristate.isTrue);
+
+        // Nhấn cảm ứng thông thường → đúng 1 lần (không double-fire).
+        final pickupFinder = find.bySemanticsLabel('Đón trẻ');
+        await tester.tap(pickupFinder);
+        await tester.pumpAndSettle();
+        expect(selections, [2, 1]);
+      } finally {
+        semanticsHandle.dispose();
+      }
+    });
+
+    testWidgets('LucianSendButton cung cấp SemanticsAction.tap khi bật (1x) và gỡ bỏ khi tắt hoặc đang gửi (0x)', (
+      tester,
+    ) async {
+      final semanticsHandle = tester.ensureSemantics();
+      try {
+        var sendCount = 0;
+        var enabled = true;
+        var sending = false;
+
+        late StateSetter updateState;
+        await tester.pumpWidget(
+          _wrap(
+            StatefulBuilder(
+              builder: (context, setState) {
+                updateState = setState;
+                return LucianSendButton(
+                  tooltip: 'Gửi tin nhắn',
+                  enabled: enabled,
+                  sending: sending,
+                  onPressed: () => sendCount++,
+                );
+              },
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
+
+        final btnFinder = find.bySemanticsLabel('Gửi tin nhắn');
+        final btnSem = find.semantics.byLabel('Gửi tin nhắn');
+        expect(btnSem.evaluate().single.getSemanticsData().hasAction(SemanticsAction.tap), isTrue);
+
+        // Nhấn qua dịch vụ trợ năng → gọi đúng 1 lần.
+        tester.semantics.performAction(btnSem, SemanticsAction.tap);
+        await tester.pumpAndSettle();
+        expect(sendCount, 1);
+
+        // Nhấn cảm ứng → gọi thêm đúng 1 lần (không gọi lặp).
+        await tester.tap(btnFinder);
+        await tester.pumpAndSettle();
+        expect(sendCount, 2);
+
+        // Trạng thái đang gửi (sending: true) → gỡ SemanticsAction.tap, 0 lần phát sinh.
+        updateState(() => sending = true);
+        await tester.pump();
+        expect(btnSem.evaluate().single.getSemanticsData().hasAction(SemanticsAction.tap), isFalse);
+        await tester.tap(btnFinder, warnIfMissed: false);
+        await tester.pump();
+        expect(sendCount, 2);
+
+        // Trạng thái vô hiệu hóa (enabled: false) → gỡ SemanticsAction.tap, 0 lần phát sinh.
+        updateState(() {
+          sending = false;
+          enabled = false;
+        });
+        await tester.pumpAndSettle();
+        expect(btnSem.evaluate().single.getSemanticsData().hasAction(SemanticsAction.tap), isFalse);
+        await tester.tap(btnFinder, warnIfMissed: false);
+        await tester.pumpAndSettle();
+        expect(sendCount, 2);
+      } finally {
+        semanticsHandle.dispose();
+      }
+    });
+
+    testWidgets('StatTile cung cấp SemanticsAction.tap khi có onTap (1x) và không có action khi chỉ đọc (0x)', (
+      tester,
+    ) async {
+      final semanticsHandle = tester.ensureSemantics();
+      try {
+        var tapCount = 0;
+        await tester.pumpWidget(
+          _wrap(
+            Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                StatTile(label: 'Có mặt', value: '22', icon: Icons.check_circle_outline, onTap: () => tapCount++),
+                const SizedBox(height: 12),
+                const StatTile(label: 'Vắng', value: '1', icon: Icons.cancel_outlined),
+              ],
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
+
+        final interactiveFinder = find.bySemanticsLabel('Có mặt: 22');
+        final interactiveSem = find.semantics.byLabel('Có mặt: 22');
+        final readOnlySem = find.semantics.byLabel('Vắng: 1');
+
+        expect(interactiveSem.evaluate().single.getSemanticsData().hasAction(SemanticsAction.tap), isTrue);
+        expect(readOnlySem.evaluate().single.getSemanticsData().hasAction(SemanticsAction.tap), isFalse);
+
+        tester.semantics.performAction(interactiveSem, SemanticsAction.tap);
+        await tester.pumpAndSettle();
+        expect(tapCount, 1);
+
+        await tester.tap(interactiveFinder);
+        await tester.pumpAndSettle();
+        expect(tapCount, 2);
+      } finally {
+        semanticsHandle.dispose();
+      }
+    });
   });
 }

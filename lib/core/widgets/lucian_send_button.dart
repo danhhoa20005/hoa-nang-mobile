@@ -76,6 +76,7 @@ class _LucianSendButtonState extends State<LucianSendButton> with SingleTickerPr
       button: true,
       enabled: canTap,
       label: widget.tooltip,
+      onTap: canTap ? _handleTap : null,
       excludeSemantics: true,
       child: Tooltip(
         message: widget.tooltip,

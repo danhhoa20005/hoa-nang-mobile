@@ -1,12 +1,12 @@
 # KINDEXA — TÀI LIỆU BÀN GIAO BACKEND: HỢP ĐỒNG API, PAYLOAD, FID, TRANSACTIONAL OUTBOX, REALTIME & KIỂM DUYỆT CHAT
 
-**Phiên bản:** `1.1` | **Ngày xuất bản:** `07/12/2026`  
+**Phiên bản:** `1.2` | **Ngày cập nhật:** `09/12/2026`  
 **Đối tượng nhận bàn giao:** Backend Team, Infra/DevOps, Security/DPO, Product & QA Lead  
-**Trạng thái:** **HỢP ĐỒNG KỸ THUẬT BÀN GIAO CHO BACKEND (CHƯA BẬT TRÊN PRODUCTION)**  
-**Đối chiếu Mobile (`M1 — Mobile Prepared`):** Flutter `3.44.4` / Dart `3.12.2`, `firebase_core 5.2.0`, `firebase_messaging 17.1.0` (chế độ **FID**), cổng trừu tượng `PushDeviceBindingGateway`, bộ kiểm định `PushPayloadParser` (`v = "1"`) và seam `ChatThreadExternalInvalidated`.
+**Trạng thái:** **ĐÃ TRIỂN KHAI FULL-STACK TRONG MONOREPO (`backend/` + `mobile/`); CHỜ CẤP FIREBASE/APNS CLOUD ĐỂ BẬT PRODUCTION**  
+**Đối chiếu Mobile & Backend (`M2/M3 — Full-Stack Wired`):** Flutter `3.47.9` / Dart `3.13.7`, `firebase_core 5.2.0`, `firebase_messaging 17.1.0` (chế độ **FID**), `HttpPushDeviceBindingGateway` + `schoolPushRoutes.js`, `PushPayloadParser` (`v = "1"`), `schoolChatRoutes.js` / `schoolPrincipalModerationRoutes.js` và seam `ChatThreadExternalInvalidated`.
 
 > **NGUYÊN TẮC BẤT BIẾN GIỮA MOBILE & BACKEND:**
-> 1. **Không tạo API giả trên Mobile:** Mobile **chưa** thêm bất kỳ đường dẫn đề xuất mới nào vào `lib/core/network/api_endpoints.dart` và đang khóa an toàn ở `UnavailablePushDeviceBindingGateway` (`backendBindingStatus = unavailable`, `0` request mạng giả).
+> 1. **Đồng bộ 100% Route Thật (`MTEST-07`):** Mọi đường dẫn trong `lib/core/network/api_endpoints.dart` (`/push/devices/current`, `/push/devices/:id`, `/chat/reports`, `/chat/blocks`, `/chat/blocks/:id`) đều khớp trực tiếp 1:1 với `backend/src/saas/routes/`. Khi chưa truyền `FCM_ENABLED=true && FCM_PROD_APPROVED=true`, Mobile giữ mặc định ở `UnavailablePushDeviceBindingGateway` (`backendBindingStatus = unavailable`, `0` request FCM ngầm).
 > 2. **REST API là Nguồn sự thật duy nhất (Single Source of Truth):** Mọi nội dung tin nhắn, danh sách hội thoại, trạng thái đã đọc, hộp thư thông báo và dữ liệu học sinh đều chỉ đọc từ REST API có kiểm quyền JWT + RBAC. FCM Push và Realtime WebSocket/SSE **chỉ đóng vai trò tín hiệu báo có cập nhật (`invalidation signal`)**.
 > 3. **Không chứa PII trẻ em trong Push Payload:** Cả khối `notification` lẫn `data` gửi qua FCM/APNs tuyệt đối không chứa tên trẻ, lớp, nội dung chat, sức khỏe, học phí hay mã OTP đón trả.
 
@@ -21,8 +21,8 @@
 | iOS Deployment Target & Signing | `iOS 15.0+` | Phải ký bằng Apple Developer Team chính thức có quyền `Push Notifications` (`aps-environment`) và tải **APNs Auth Key (`.p8`)** trực tiếp lên Firebase Console *(Lưu ý: Personal Team miễn phí `8PH76Z79P7` hiện tại trên máy dev không được Apple cấp `aps-environment` và `.p8`)* |
 | Chế độ định danh thiết bị (`MF-15`) | **`FID` (`registrationKind: "fid"`)** | Mobile chỉ dùng `FirebaseMessaging.instance.register()` / `onRegistered` / `unregister()`, bật `firebase_messaging_installation_id_enabled=true` & `FirebaseMessagingInstallationIdEnabled=true`, **0** lời gọi `getToken()` legacy |
 | Auto-Init & Analytics mặc định | **TẮT (`false`)** | `firebase_messaging_auto_init_enabled=false`, `firebase_analytics_collection_enabled=false`, `FirebaseMessagingAutoInitEnabled=false`; không thu thập `AD_ID` |
-| Android Notification Channels | `hn_chat_v1`, `hn_general_v1` | Kênh mặc định trong `AndroidManifest.xml`: `hn_general_v1`; small icon đơn sắc: `@drawable/ic_stat_hoanang`; `VISIBILITY_PRIVATE` |
-| iOS Notification Category | `HN_SCHOOL_PRIVATE` | Bật `.hiddenPreviewsShowTitle` khi khóa máy; `AppDelegate.swift` tự chặn banner hệ thống trùng ở foreground khi gói tin chứa `gcm.message_id` |
+| Android Notification Channels | `hn_chat_v1`, `hn_general_v1` | Kênh mặc định trong `AndroidManifest.xml`: `hn_general_v1`; small icon đơn sắc: `@drawable/ic_stat_kindexa`; `VISIBILITY_PRIVATE` |
+| iOS Notification Category | `KINDEXA_PRIVATE` | Bật `.hiddenPreviewsShowTitle` khi khóa máy; `AppDelegate.swift` tự chặn banner hệ thống trùng ở foreground khi gói tin chứa `gcm.message_id` |
 
 ---
 
@@ -218,7 +218,7 @@ Payload gửi sang Google FCM / Apple APNs (`notification` lẫn `data`) **KHÔN
       "ttl": "1800s",
       "notification": {
         "channel_id": "hn_chat_v1",
-        "icon": "ic_stat_hoanang",
+        "icon": "ic_stat_kindexa",
         "visibility": "PRIVATE",
         "tag": "hn_chat_65f000000000000000000042"
       }
@@ -237,7 +237,7 @@ Payload gửi sang Google FCM / Apple APNs (`notification` lẫn `data`) **KHÔN
             "body": "Bạn có tin nhắn mới từ nhà trường. Mở ứng dụng để xem."
           },
           "sound": "default",
-          "category": "HN_SCHOOL_PRIVATE",
+          "category": "KINDEXA_PRIVATE",
           "thread-id": "hn_chat_65f000000000000000000042"
         }
       }

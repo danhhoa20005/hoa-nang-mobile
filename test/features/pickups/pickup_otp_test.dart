@@ -156,9 +156,8 @@ void main() {
       'luồng 2 bước gửi OTP → xác minh OTP trả về PickupRecord scheduled',
       build: () {
         final repo = _MockPickupRepo();
-        when(
-          () => repo.requestPickupOtp(any()),
-        ).thenAnswer((_) async => const Result.success(PickupOtpChallenge(challengeId: 'ch1', phoneLast4: '4321')));
+        when(() => repo.requestPickupOtp(any()))
+            .thenAnswer((_) async => const Result.success(PickupOtpChallenge(challengeId: 'ch1', phoneLast4: '4321')));
         when(() => repo.verifyPickupOtp(challengeId: 'ch1', otp: '123456')).thenAnswer(
           (_) async => const Result.success(
             PickupRecord(
@@ -280,9 +279,8 @@ void main() {
       'T-R07-02: timeout khi verify OTP chuyển unknownOutcome=true và khóa đổi học sinh khi đang bận',
       build: () {
         final repo = _MockPickupRepo();
-        when(
-          () => repo.verifyPickupOtp(challengeId: 'ch1', otp: '123456'),
-        ).thenAnswer((_) async => const Result.failure(TimeoutFailure(isMutation: true)));
+        when(() => repo.verifyPickupOtp(challengeId: 'ch1', otp: '123456'))
+            .thenAnswer((_) async => const Result.failure(TimeoutFailure(isMutation: true)));
         return TeacherPickupOtpBloc(
           searchStudents: SearchPickupStudents(repo),
           requestOtp: RequestPickupOtp(repo),

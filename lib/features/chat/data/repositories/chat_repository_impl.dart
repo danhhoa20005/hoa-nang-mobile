@@ -13,7 +13,7 @@ import '../mappers/chat_mapper.dart';
 /// Triển khai [ChatRepository] qua `/chat/*`.
 ///
 /// SECURITY: Không lưu tin nhắn xuống đĩa và không log nội dung tin nhắn.
-class ChatRepositoryImpl implements ChatRepository, ChatUnreadDetailsRepository {
+class ChatRepositoryImpl implements ChatRepository, ChatUnreadDetailsRepository, ChatSafetyModerationRepository {
   const ChatRepositoryImpl(this._client);
 
   final ApiClient _client;
@@ -142,6 +142,69 @@ class ChatRepositoryImpl implements ChatRepository, ChatUnreadDetailsRepository 
     return guardResult(() async {
       final res = await _client.patch(ApiEndpoints.conversationArchive(conversationId), body: {'archived': archived});
       return requireMap(res).boolOr('archived', archived);
+    });
+  }
+
+  @override
+  Future<Result<bool>> reportMessage({
+    required String conversationId,
+    required String messageId,
+    required String reason,
+    String note = '',
+  }) {
+    return guardResult(() async {
+      final trimmedNote = note.trim();
+      final res = await _client.post(
+        ApiEndpoints.chatReports,
+        body: {
+          'conversationId': conversationId.trim(),
+          'messageId': messageId.trim(),
+          'reason': reason.trim(),
+          if (trimmedNote.isNotEmpty) 'note': trimmedNote,
+        },
+      );
+      return requireMap(res).boolOr('success', true);
+    });
+  }
+
+  @override
+  Future<Result<Set<String>>> getBlockedUserIds({Cancellation? cancellation}) {
+    return guardResult(() async {
+      final res = await _client.get(ApiEndpoints.chatBlocks, cancellation: cancellation);
+      final ids = <String>{};
+      for (final item in requireDataList(res)) {
+        final blockedId = item.id('blockedUserId');
+        if (blockedId != null && blockedId.isNotEmpty) {
+          ids.add(blockedId);
+        }
+      }
+      return Set<String>.unmodifiable(ids);
+    });
+  }
+
+  @override
+  Future<Result<bool>> setUserBlocked({
+    required String blockedUserId,
+    String? conversationId,
+    bool blocked = true,
+    String reason = 'other',
+  }) {
+    return guardResult(() async {
+      final cleanUserId = blockedUserId.trim();
+      if (blocked) {
+        final cleanConvId = conversationId?.trim();
+        await _client.post(
+          ApiEndpoints.chatBlocks,
+          body: {
+            'blockedUserId': cleanUserId,
+            if (cleanConvId != null && cleanConvId.isNotEmpty) 'conversationId': cleanConvId,
+            'reason': reason.trim().isEmpty ? 'other' : reason.trim(),
+          },
+        );
+        return true;
+      }
+      await _client.delete(ApiEndpoints.chatBlockByUser(cleanUserId));
+      return false;
     });
   }
 }

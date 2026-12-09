@@ -199,9 +199,8 @@ void main() {
   blocTest<GuardGatePickupBloc, GuardGatePickupState>(
     'chặn undoHandover khi lý do rỗng và gọi API + tải lại roster khi có lý do hợp lệ',
     setUp: () {
-      when(
-        () => repo.undoHandover(pickupId: 'rec1', reason: 'Nhầm người đón'),
-      ).thenAnswer((_) async => const Result.success(_pickupRecord));
+      when(() => repo.undoHandover(pickupId: 'rec1', reason: 'Nhầm người đón'))
+          .thenAnswer((_) async => const Result.success(_pickupRecord));
     },
     seed: () =>
         const GuardGatePickupState(status: LoadStatus.success, dateKey: '2026-12-03', selectedClassroomId: 'c1'),
@@ -228,9 +227,8 @@ void main() {
   blocTest<GuardGatePickupBloc, GuardGatePickupState>(
     'chặn mã OTP không đủ 6 chữ số và xác thực OTP 6 chữ số hợp lệ',
     setUp: () {
-      when(
-        () => repo.verifyPickupOtp(challengeId: 'ch1', otp: '123456'),
-      ).thenAnswer((_) async => const Result.success(_pickupRecord));
+      when(() => repo.verifyPickupOtp(challengeId: 'ch1', otp: '123456'))
+          .thenAnswer((_) async => const Result.success(_pickupRecord));
     },
     seed: () => const GuardGatePickupState(
       status: LoadStatus.success,
@@ -256,9 +254,8 @@ void main() {
   blocTest<GuardGatePickupBloc, GuardGatePickupState>(
     'giải mã QR hợp lệ lưu qrResult và bỏ qua khi mã rỗng',
     setUp: () {
-      when(
-        () => repo.resolveQrCode('PICKUP:ABC123'),
-      ).thenAnswer((_) async => const Result.success(GuardQrResolveResult(type: 'pickup', pickup: _pickupRecord)));
+      when(() => repo.resolveQrCode('PICKUP:ABC123'))
+          .thenAnswer((_) async => const Result.success(GuardQrResolveResult(type: 'pickup', pickup: _pickupRecord)));
     },
     build: () => GuardGatePickupBloc(repo, clock: () => DateTime.utc(2026, 12, 3, 9, 0)),
     act: (bloc) async {
@@ -276,12 +273,10 @@ void main() {
   blocTest<GuardGatePickupBloc, GuardGatePickupState>(
     'confirmPickup gặp TimeoutFailure bật unknownOutcome=true và GuardGateRefreshed xóa cờ khi tải lại xong',
     setUp: () {
-      when(
-        () => repo.confirmPickup(any()),
-      ).thenAnswer((_) async => const Result.failure(TimeoutFailure(isMutation: true)));
-      when(
-        () => repo.getPickupClassrooms(cancellation: any(named: 'cancellation')),
-      ).thenAnswer((_) async => const Result.success([GuardClassroom(id: 'c1', name: 'Lớp Mầm 1')]));
+      when(() => repo.confirmPickup(any()))
+          .thenAnswer((_) async => const Result.failure(TimeoutFailure(isMutation: true)));
+      when(() => repo.getPickupClassrooms(cancellation: any(named: 'cancellation')))
+          .thenAnswer((_) async => const Result.success([GuardClassroom(id: 'c1', name: 'Lớp Mầm 1')]));
       when(
         () => repo.getGateEvents(
           dateKey: any(named: 'dateKey'),
@@ -322,12 +317,10 @@ void main() {
   blocTest<GuardGatePickupBloc, GuardGatePickupState>(
     'recordStudentArrival và undoHandover gặp NetworkFailure đều bật unknownOutcome=true',
     setUp: () {
-      when(
-        () => repo.recordStudentArrival(studentId: 's1', method: 'manual', note: ''),
-      ).thenAnswer((_) async => const Result.failure(NetworkFailure()));
-      when(
-        () => repo.undoHandover(pickupId: 'rec1', reason: 'Nhầm'),
-      ).thenAnswer((_) async => const Result.failure(NetworkFailure()));
+      when(() => repo.recordStudentArrival(studentId: 's1', method: 'manual', note: ''))
+          .thenAnswer((_) async => const Result.failure(NetworkFailure()));
+      when(() => repo.undoHandover(pickupId: 'rec1', reason: 'Nhầm'))
+          .thenAnswer((_) async => const Result.failure(NetworkFailure()));
     },
     seed: () => const GuardGatePickupState(status: LoadStatus.success, dateKey: '2026-12-03'),
     build: () => GuardGatePickupBloc(repo, clock: () => DateTime.utc(2026, 12, 3, 9, 0)),

@@ -206,19 +206,19 @@ void main() {
     });
   });
 
-  group('W1: AUD-02 & AUD-11 APK Integrity, Digest Verification & StorageFailure Guards (A02-T01..T05, A11-T01..T03)', () {
-    late SharedPreferencesStorage prefs;
-    late _MockDio dio;
+  group(
+    'W1: AUD-02 & AUD-11 APK Integrity, Digest Verification & StorageFailure Guards (A02-T01..T05, A11-T01..T03)',
+    () {
+      late SharedPreferencesStorage prefs;
+      late _MockDio dio;
 
-    setUp(() async {
-      SharedPreferences.setMockInitialValues({});
-      prefs = SharedPreferencesStorage(await SharedPreferences.getInstance());
-      dio = _MockDio();
-    });
+      setUp(() async {
+        SharedPreferences.setMockInitialValues({});
+        prefs = SharedPreferencesStorage(await SharedPreferences.getInstance());
+        dio = _MockDio();
+      });
 
-    test(
-      'A02-T01, A02-T02 & A02-T05: missing digest, mismatched tag URL, or ambiguous multi-APK disables direct install; SHA256SUMS.txt & ABI split work',
-      () async {
+      test('A02-T01, A02-T02 & A02-T05: missing digest, mismatched tag URL, or ambiguous multi-APK disables direct install; SHA256SUMS.txt & ABI split work', () async {
         final repo = AppUpdateRepositoryImpl(
           preferences: prefs,
           dio: dio,
@@ -348,12 +348,9 @@ void main() {
         expect(abiRes.valueOrNull!.hasVerifiedDirectApk, isTrue);
         expect(abiRes.valueOrNull!.apkDownloadUrl, arm64Url);
         expect(abiRes.valueOrNull!.apkSha256, validHash);
-      },
-    );
+      });
 
-    test(
-      'A02-T02, A02-T03 & A02-T04: wrong SHA-256 stream, tampered cached APK, oversized APK, and native signature/downgrade errors fail closed',
-      () async {
+      test('A02-T02, A02-T03 & A02-T04: wrong SHA-256 stream, tampered cached APK, oversized APK, and native signature/downgrade errors fail closed', () async {
         final tempDir = await Directory.systemTemp.createTemp('hn_aud02_');
         addTearDown(() async {
           if (tempDir.existsSync()) await tempDir.delete(recursive: true);
@@ -441,12 +438,9 @@ void main() {
           final res = await repo.launchApkInstaller('/cache/app_updates/test.apk', expectedSha256: goodSha);
           expect(res.failureOrNull?.code, errCode);
         }
-      },
-    );
+      });
 
-    test(
-      'A11-T01, A11-T02 & A11-T03: unwritable cache path or missing native cacheDir maps to StorageFailure without systemTemp fallback',
-      () async {
+      test('A11-T01, A11-T02 & A11-T03: unwritable cache path or missing native cacheDir maps to StorageFailure without systemTemp fallback', () async {
         final tempDir = await Directory.systemTemp.createTemp('hn_aud11_');
         addTearDown(() async {
           if (tempDir.existsSync()) await tempDir.delete(recursive: true);
@@ -489,74 +483,71 @@ void main() {
         final dl2 = await noNativeDirRepo.downloadReleaseApk(release);
         expect(dl2.failureOrNull, isA<StorageFailure>());
         expect(dl2.failureOrNull?.code, 'UPDATE_CACHE_DIR_UNAVAILABLE');
-      },
-    );
-  });
+      });
+    },
+  );
 
   group('W1: AUD-12 & NEW-003 Cancel/Permission Race, Native Cancel Sync & Retry After Cancel', () {
-    test(
-      'A12-T01..T04 & NEW-003: cancelling mid-download or during permissionRequired syncs cancelPendingInstall and allows immediate retry',
-      () async {
-        final firstCleanupGate = Completer<void>();
-        var attempt = 0;
-        final repo = _ControllableUpdateRepository(
-          onDownload: (rel, cancellation) async {
-            attempt++;
-            if (attempt == 1) {
-              await cancellation!.whenCancelled;
-              await firstCleanupGate.future;
-              return const Result.failure(CancelledFailure());
-            }
-            return const Result.success('/cache/app_updates/kindexa-v0.2.5.apk');
-          },
-          onLaunch: (_) async => const Result.success(ApkInstallOutcome.permissionRequired),
-        );
+    test('A12-T01..T04 & NEW-003: cancelling mid-download or during permissionRequired syncs cancelPendingInstall and allows immediate retry', () async {
+      final firstCleanupGate = Completer<void>();
+      var attempt = 0;
+      final repo = _ControllableUpdateRepository(
+        onDownload: (rel, cancellation) async {
+          attempt++;
+          if (attempt == 1) {
+            await cancellation!.whenCancelled;
+            await firstCleanupGate.future;
+            return const Result.failure(CancelledFailure());
+          }
+          return const Result.success('/cache/app_updates/kindexa-v0.2.5.apk');
+        },
+        onLaunch: (_) async => const Result.success(ApkInstallOutcome.permissionRequired),
+      );
 
-        const validSha = 'ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad';
-        const release = AppReleaseInfo(
-          tagName: 'v0.2.5',
-          version: '0.2.5',
-          releaseNotes: '',
-          htmlUrl: 'https://github.com/danhhoa20005/kindexa/releases/tag/v0.2.5',
-          apkDownloadUrl: 'https://github.com/danhhoa20005/kindexa/releases/download/v0.2.5/kindexa-v0.2.5.apk',
-          apkFileName: 'kindexa-v0.2.5.apk',
-          apkSizeBytes: 1024,
-          apkSha256: validSha,
-        );
+      const validSha = 'ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad';
+      const release = AppReleaseInfo(
+        tagName: 'v0.2.5',
+        version: '0.2.5',
+        releaseNotes: '',
+        htmlUrl: 'https://github.com/danhhoa20005/kindexa/releases/tag/v0.2.5',
+        apkDownloadUrl: 'https://github.com/danhhoa20005/kindexa/releases/download/v0.2.5/kindexa-v0.2.5.apk',
+        apkFileName: 'kindexa-v0.2.5.apk',
+        apkSizeBytes: 1024,
+        apkSha256: validSha,
+      );
 
-        final bloc = AppUpdateBloc(repository: repo);
-        addTearDown(bloc.close);
+      final bloc = AppUpdateBloc(repository: repo);
+      addTearDown(bloc.close);
 
-        bloc.add(const AppUpdateInstallRequested(release));
-        await Future<void>.delayed(Duration.zero);
-        // Duplicate tap while downloading is ignored!
-        bloc.add(const AppUpdateInstallRequested(release));
-        await Future<void>.delayed(Duration.zero);
-        expect(repo.downloadCalls, 1);
+      bloc.add(const AppUpdateInstallRequested(release));
+      await Future<void>.delayed(Duration.zero);
+      // Duplicate tap while downloading is ignored!
+      bloc.add(const AppUpdateInstallRequested(release));
+      await Future<void>.delayed(Duration.zero);
+      expect(repo.downloadCalls, 1);
 
-        // Cancel mid-download, then immediately retry before attempt 1's slow stream cleanup completes!
-        bloc.add(const AppUpdateInstallCancelled());
-        await Future<void>.delayed(Duration.zero);
-        expect(bloc.state.installStatus, AppUpdateInstallStatus.cancelled);
-        expect(repo.cancelNativeCalls, 1);
+      // Cancel mid-download, then immediately retry before attempt 1's slow stream cleanup completes!
+      bloc.add(const AppUpdateInstallCancelled());
+      await Future<void>.delayed(Duration.zero);
+      expect(bloc.state.installStatus, AppUpdateInstallStatus.cancelled);
+      expect(repo.cancelNativeCalls, 1);
 
-        bloc.add(const AppUpdateInstallRequested(release));
-        await Future<void>.delayed(Duration.zero);
+      bloc.add(const AppUpdateInstallRequested(release));
+      await Future<void>.delayed(Duration.zero);
 
-        firstCleanupGate.complete();
-        await Future<void>.delayed(const Duration(milliseconds: 20));
+      firstCleanupGate.complete();
+      await Future<void>.delayed(const Duration(milliseconds: 20));
 
-        expect(repo.downloadCalls, 2);
-        expect(repo.lastExpectedSha256, validSha);
-        expect(bloc.state.installStatus, AppUpdateInstallStatus.permissionRequired);
+      expect(repo.downloadCalls, 2);
+      expect(repo.lastExpectedSha256, validSha);
+      expect(bloc.state.installStatus, AppUpdateInstallStatus.permissionRequired);
 
-        // Cancel while waiting for Unknown Sources permission (or on logout NEW-003) -> clears native pending install!
-        bloc.add(const AppUpdateInstallCancelled());
-        await Future<void>.delayed(Duration.zero);
-        expect(bloc.state.installStatus, AppUpdateInstallStatus.cancelled);
-        expect(bloc.state.downloadedApkPath, isNull);
-        expect(repo.cancelNativeCalls, 2);
-      },
-    );
+      // Cancel while waiting for Unknown Sources permission (or on logout NEW-003) -> clears native pending install!
+      bloc.add(const AppUpdateInstallCancelled());
+      await Future<void>.delayed(Duration.zero);
+      expect(bloc.state.installStatus, AppUpdateInstallStatus.cancelled);
+      expect(bloc.state.downloadedApkPath, isNull);
+      expect(repo.cancelNativeCalls, 2);
+    });
   });
 }

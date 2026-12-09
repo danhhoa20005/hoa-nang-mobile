@@ -110,9 +110,8 @@ void main() {
       final summaryCompleter = Completer<Result<ExecutiveSummary>>();
       final savedCompleter = Completer<Result<List<SavedReportSummary>>>();
       when(() => opsRepo.getExecutiveSummary(month: any(named: 'month'))).thenAnswer((_) => summaryCompleter.future);
-      when(
-        () => drilldownRepo.getSavedReports(reportType: any(named: 'reportType')),
-      ).thenAnswer((_) => savedCompleter.future);
+      when(() => drilldownRepo.getSavedReports(reportType: any(named: 'reportType')))
+          .thenAnswer((_) => savedCompleter.future);
 
       await _expectZeroZoneErrors(() async {
         final bloc = PrincipalModuleDrilldownBloc(opsRepository: opsRepo, drilldownRepository: drilldownRepo);
@@ -178,15 +177,12 @@ void main() {
           cancellation: any(named: 'cancellation'),
         ),
       ).thenAnswer((_) => summaryCompleter.future);
-      when(
-        () => opsRepo.getPrincipalWork(cancellation: any(named: 'cancellation')),
-      ).thenAnswer((_) async => const Result.success(PrincipalWorkCounts()));
-      when(
-        () => opsRepo.getPrincipalAlerts(cancellation: any(named: 'cancellation')),
-      ).thenAnswer((_) async => const Result.success(PrincipalAlerts(date: '2026-12-03')));
-      when(
-        () => opsRepo.getActiveEmergencyMode(cancellation: any(named: 'cancellation')),
-      ).thenAnswer((_) async => const Result.success(null));
+      when(() => opsRepo.getPrincipalWork(cancellation: any(named: 'cancellation')))
+          .thenAnswer((_) async => const Result.success(PrincipalWorkCounts()));
+      when(() => opsRepo.getPrincipalAlerts(cancellation: any(named: 'cancellation')))
+          .thenAnswer((_) async => const Result.success(PrincipalAlerts(date: '2026-12-03')));
+      when(() => opsRepo.getActiveEmergencyMode(cancellation: any(named: 'cancellation')))
+          .thenAnswer((_) async => const Result.success(null));
 
       await _expectZeroZoneErrors(() async {
         final bloc = PrincipalDashboardBloc(opsRepo)..add(const PrincipalDashboardLoaded(month: '2026-12'));
@@ -206,15 +202,12 @@ void main() {
           cancellation: any(named: 'cancellation'),
         ),
       ).thenAnswer((_) => payrollCompleter.future);
-      when(
-        () => opsRepo.getOperatingExpenseRequests(cancellation: any(named: 'cancellation')),
-      ).thenAnswer((_) async => const Result.success([]));
-      when(
-        () => opsRepo.getRefundRequests(cancellation: any(named: 'cancellation')),
-      ).thenAnswer((_) async => const Result.success([]));
-      when(
-        () => opsRepo.getAccountingPeriod(any(), cancellation: any(named: 'cancellation')),
-      ).thenAnswer((_) async => const Result.success(AccountingPeriodInfo(month: '2026-12', status: 'open')));
+      when(() => opsRepo.getOperatingExpenseRequests(cancellation: any(named: 'cancellation')))
+          .thenAnswer((_) async => const Result.success([]));
+      when(() => opsRepo.getRefundRequests(cancellation: any(named: 'cancellation')))
+          .thenAnswer((_) async => const Result.success([]));
+      when(() => opsRepo.getAccountingPeriod(any(), cancellation: any(named: 'cancellation')))
+          .thenAnswer((_) async => const Result.success(AccountingPeriodInfo(month: '2026-12', status: 'open')));
 
       await _expectZeroZoneErrors(() async {
         final bloc = PrincipalApprovalsBloc(opsRepo)
@@ -229,9 +222,8 @@ void main() {
     test('PrincipalOperationsBloc & PrincipalReportsBloc: đóng giữa restartable fetch an toàn', () async {
       final classCompleter = Completer<Result<List<PrincipalClassroom>>>();
       final accCompleter = Completer<Result<AccountingSummaryReport>>();
-      when(
-        () => opsRepo.getClassrooms(cancellation: any(named: 'cancellation')),
-      ).thenAnswer((_) => classCompleter.future);
+      when(() => opsRepo.getClassrooms(cancellation: any(named: 'cancellation')))
+          .thenAnswer((_) => classCompleter.future);
       when(
         () => opsRepo.getStudents(
           classroomId: any(named: 'classroomId'),
@@ -239,12 +231,10 @@ void main() {
           cancellation: any(named: 'cancellation'),
         ),
       ).thenAnswer((_) async => const Result.success([]));
-      when(
-        () => opsRepo.getTeacherCandidates(cancellation: any(named: 'cancellation')),
-      ).thenAnswer((_) async => const Result.success([]));
-      when(
-        () => opsRepo.getAccountingSummary(any(), cancellation: any(named: 'cancellation')),
-      ).thenAnswer((_) => accCompleter.future);
+      when(() => opsRepo.getTeacherCandidates(cancellation: any(named: 'cancellation')))
+          .thenAnswer((_) async => const Result.success([]));
+      when(() => opsRepo.getAccountingSummary(any(), cancellation: any(named: 'cancellation')))
+          .thenAnswer((_) => accCompleter.future);
       when(() => opsRepo.getFinanceReport(any(), cancellation: any(named: 'cancellation'))).thenAnswer(
         (_) async => const Result.success(
           FinancePeriodReport(
@@ -295,9 +285,8 @@ void main() {
 
     test('PrincipalIncidentDetailBloc: đóng khi ghi chỉ đạo đang chờ không ném StateError', () async {
       final completer = Completer<Result<SecurityIncidentItem>>();
-      when(
-        () => drilldownRepo.addIncidentInstruction(id: 'inc-1', note: 'Xử lý ngay'),
-      ).thenAnswer((_) => completer.future);
+      when(() => drilldownRepo.addIncidentInstruction(id: 'inc-1', note: 'Xử lý ngay'))
+          .thenAnswer((_) => completer.future);
 
       await _expectZeroZoneErrors(() async {
         final bloc = PrincipalIncidentDetailBloc(

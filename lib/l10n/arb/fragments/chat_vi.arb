@@ -131,5 +131,21 @@
         "type": "int"
       }
     }
-  }
+  },
+  "chatReportSafetyAction": "Báo cáo vi phạm / Hướng dẫn an toàn",
+  "chatSafetyCopyReportTemplate": "Sao chép mẫu báo cáo (đã che PII)",
+  "chatSafetyReportTemplateCopied": "Đã sao chép mẫu báo cáo an toàn (không chứa dữ liệu cá nhân).",
+  "chatSafetyOpenSupportLink": "Mở kênh hỗ trợ nhà trường",
+  "chatReportReasonLabel": "Lý do báo cáo tới Ban Giám hiệu",
+  "chatReportReasonInappropriate": "Nội dung chưa phù hợp môi trường sư phạm",
+  "chatReportReasonHarassment": "Quấy rối hoặc ngôn từ thiếu tôn trọng",
+  "chatReportReasonSpam": "Tin nhắn rác / lặp lại bất thường",
+  "chatReportReasonChildSafety": "Lo ngại liên quan an toàn trẻ em",
+  "chatReportReasonPrivacy": "Chia sẻ thông tin cá nhân không phù hợp",
+  "chatReportSubmitBtn": "Gửi báo cáo chính thức tới Ban Giám hiệu",
+  "chatReportSubmittedToast": "Đã gửi báo cáo tin nhắn tới Ban Giám hiệu nhà trường.",
+  "chatBlockUserBtn": "Chặn tin nhắn 1:1 với người này",
+  "chatUnblockUserBtn": "Bỏ chặn tin nhắn 1:1",
+  "chatBlockedThreadBanner": "Hội thoại 1:1 đang tạm khóa gửi tin nhắn do thiết lập chặn an toàn. Các thông báo đón trả trẻ, điểm danh và thông báo trường vẫn hoạt động bình thường.",
+  "chatBlockUpdatedToast": "Đã cập nhật trạng thái chặn hội thoại 1:1."
 }

@@ -25,9 +25,9 @@ void main() {
 
   blocTest<ChildSelectorBloc, ChildSelectorState>(
     'nhiều con → chọn mặc định con đầu tiên',
-    setUp: () => when(
-      () => repo.getMyChildren(cancellation: any(named: 'cancellation')),
-    ).thenAnswer((_) async => const Result.success([_a, _b])),
+    setUp: () =>
+        when(() => repo.getMyChildren(cancellation: any(named: 'cancellation')))
+            .thenAnswer((_) async => const Result.success([_a, _b])),
     build: build,
     act: (b) => b.add(const ChildSelectorStarted()),
     expect: () => [
@@ -38,9 +38,9 @@ void main() {
 
   blocTest<ChildSelectorBloc, ChildSelectorState>(
     'chưa liên kết con → empty',
-    setUp: () => when(
-      () => repo.getMyChildren(cancellation: any(named: 'cancellation')),
-    ).thenAnswer((_) async => const Result.success([])),
+    setUp: () =>
+        when(() => repo.getMyChildren(cancellation: any(named: 'cancellation')))
+            .thenAnswer((_) async => const Result.success([])),
     build: build,
     act: (b) => b.add(const ChildSelectorStarted()),
     expect: () => [
@@ -63,9 +63,9 @@ void main() {
 
   blocTest<ChildSelectorBloc, ChildSelectorState>(
     'refresh: con đã chọn bị gỡ liên kết → chuyển sang con còn quyền',
-    setUp: () => when(
-      () => repo.getMyChildren(cancellation: any(named: 'cancellation')),
-    ).thenAnswer((_) async => const Result.success([_a])),
+    setUp: () =>
+        when(() => repo.getMyChildren(cancellation: any(named: 'cancellation')))
+            .thenAnswer((_) async => const Result.success([_a])),
     build: build,
     seed: () => const ChildSelectorState(status: LoadStatus.success, children: [_a, _b], selectedId: 'b'),
     act: (b) => b.add(const ChildSelectorRefreshed()),
@@ -77,9 +77,9 @@ void main() {
 
   blocTest<ChildSelectorBloc, ChildSelectorState>(
     'lỗi lần đầu → failure; lỗi khi refresh giữ dữ liệu cũ',
-    setUp: () => when(
-      () => repo.getMyChildren(cancellation: any(named: 'cancellation')),
-    ).thenAnswer((_) async => const Result.failure(NetworkFailure())),
+    setUp: () =>
+        when(() => repo.getMyChildren(cancellation: any(named: 'cancellation')))
+            .thenAnswer((_) async => const Result.failure(NetworkFailure())),
     build: build,
     act: (b) => b.add(const ChildSelectorStarted()),
     expect: () => [

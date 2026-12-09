@@ -81,7 +81,7 @@ class HnStatusHeroCard extends StatelessWidget {
                                     color: eyebrowColor,
                                     fontWeight: FontWeight.w800,
                                     letterSpacing: 0.7,
-                                    fontSize: 10.5,
+                                    fontSize: 12,
                                   ),
                                   preferSingleLine: true,
                                 ),

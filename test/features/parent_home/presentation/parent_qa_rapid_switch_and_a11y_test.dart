@@ -74,9 +74,8 @@ void main() {
       final gateB = Completer<Result<TodayAttendance?>>();
       final gateC = Completer<Result<TodayAttendance?>>();
 
-      when(
-        () => repo.getUnreadNotifications(cancellation: any(named: 'cancellation')),
-      ).thenAnswer((_) async => const Result.success(2));
+      when(() => repo.getUnreadNotifications(cancellation: any(named: 'cancellation')))
+          .thenAnswer((_) async => const Result.success(2));
       when(
         () => repo.getTodayPersonalCare(
           studentId: any(named: 'studentId'),
@@ -162,9 +161,8 @@ void main() {
       final repo = _MockCareRepo();
       final slowOldChild = Completer<Result<List<StudentDailyReport>>>();
 
-      when(
-        () => repo.getClassCareReports(any(), cancellation: any(named: 'cancellation')),
-      ).thenAnswer((_) async => const Result.success([]));
+      when(() => repo.getClassCareReports(any(), cancellation: any(named: 'cancellation')))
+          .thenAnswer((_) async => const Result.success([]));
       when(() => repo.getStudentDailyReports('stu-1', cancellation: any(named: 'cancellation'))).thenAnswer((_) {
         return slowOldChild.future;
       });
@@ -222,9 +220,8 @@ void main() {
 
       const child = StudentSummary(id: 's1', fullName: 'Nguyễn Minh Anh', studentCode: '26270001', className: 'MGB3C');
       when(() => authBloc.state).thenReturn(const AuthState(status: AuthStatus.unauthenticated));
-      when(
-        () => childBloc.state,
-      ).thenReturn(const ChildSelectorState(status: LoadStatus.success, children: [child], selectedId: 's1'));
+      when(() => childBloc.state)
+          .thenReturn(const ChildSelectorState(status: LoadStatus.success, children: [child], selectedId: 's1'));
       when(() => healthBloc.state).thenReturn(
         const StudentHealthState(
           status: LoadStatus.success,
@@ -330,9 +327,8 @@ void main() {
         when(
           () => repo.getStudentInvoices('s1', cancellation: any(named: 'cancellation')),
         ).thenAnswer((_) async => const Result.failure(ForbiddenFailure(message: 'Hóa đơn không thuộc con của bạn')));
-        when(
-          () => repo.getPaymentReceipt('pay-other', cancellation: any(named: 'cancellation')),
-        ).thenAnswer((_) async => const Result.failure(NotFoundFailure(message: 'Không tìm thấy biên lai')));
+        when(() => repo.getPaymentReceipt('pay-other', cancellation: any(named: 'cancellation')))
+            .thenAnswer((_) async => const Result.failure(NotFoundFailure(message: 'Không tìm thấy biên lai')));
 
         final detailBloc = TuitionDetailBloc(
           getStudentInvoices: GetStudentInvoices(repo),

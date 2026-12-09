@@ -35,9 +35,8 @@ void main() {
   setUp(() {
     classBloc = _MockClassSelectorBloc();
     pickupBloc = _MockTeacherPickupBloc();
-    when(
-      () => classBloc.state,
-    ).thenReturn(const ClassSelectorState(status: LoadStatus.success, classrooms: [_classroom], selectedId: 'c1'));
+    when(() => classBloc.state)
+        .thenReturn(const ClassSelectorState(status: LoadStatus.success, classrooms: [_classroom], selectedId: 'c1'));
   });
 
   Widget buildApp() => MaterialApp(

@@ -25,9 +25,8 @@ void main() {
 
   setUp(() {
     repo = _MockKitchenOpsRepository();
-    when(
-      () => repo.getKitchenClassrooms(cancellation: any(named: 'cancellation')),
-    ).thenAnswer((_) async => const Result.success(_classrooms));
+    when(() => repo.getKitchenClassrooms(cancellation: any(named: 'cancellation')))
+        .thenAnswer((_) async => const Result.success(_classrooms));
     when(
       () => repo.getDishes(
         search: any(named: 'search'),

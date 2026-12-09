@@ -117,7 +117,7 @@ class _ChatThreadViewState extends State<ChatThreadView> {
     if (MediaQuery.disableAnimationsOf(context)) {
       _scrollController.jumpTo(0);
     } else {
-      unawaited(_scrollController.animateTo(0, duration: AppDurations.medium, curve: Curves.easeOutCubic));
+      _scrollController.animateTo(0, duration: AppDurations.medium, curve: Curves.easeOutCubic);
     }
     if (_unreadArrivedWhileScrolled > 0) {
       setState(() => _unreadArrivedWhileScrolled = 0);
@@ -273,6 +273,22 @@ class _ChatThreadViewState extends State<ChatThreadView> {
               ..showSnackBar(SnackBar(content: Text(failureMessage(l10n, state.failure!))));
           },
         ),
+        BlocListener<ChatThreadBloc, ChatThreadState>(
+          listenWhen: (a, b) => b.reportSubmittedTick != a.reportSubmittedTick,
+          listener: (context, _) {
+            ScaffoldMessenger.of(context)
+              ..hideCurrentSnackBar()
+              ..showSnackBar(SnackBar(content: Text(l10n.chatReportSubmittedToast)));
+          },
+        ),
+        BlocListener<ChatThreadBloc, ChatThreadState>(
+          listenWhen: (a, b) => b.blockUpdatedTick != a.blockUpdatedTick,
+          listener: (context, _) {
+            ScaffoldMessenger.of(context)
+              ..hideCurrentSnackBar()
+              ..showSnackBar(SnackBar(content: Text(l10n.chatBlockUpdatedToast)));
+          },
+        ),
       ],
       child: BlocBuilder<ChatThreadBloc, ChatThreadState>(
         builder: (context, state) {
@@ -312,9 +328,8 @@ class _ChatThreadViewState extends State<ChatThreadView> {
                             AppReadableText(
                               subtitle,
                               singleLineOnly: true,
-                              style: Theme.of(
-                                context,
-                              ).textTheme.bodySmall?.copyWith(color: Theme.of(context).colorScheme.onSurfaceVariant),
+                              style: Theme.of(context).textTheme.bodySmall
+                                  ?.copyWith(color: Theme.of(context).colorScheme.onSurfaceVariant),
                             ),
                         ],
                       ),
@@ -336,7 +351,12 @@ class _ChatThreadViewState extends State<ChatThreadView> {
                       } else if (choice == 'unarchive') {
                         bloc.add(const ChatConversationArchived(archived: false));
                       } else if (choice == 'safety') {
-                        showChatSafetyDialog(context);
+                        showChatSafetyDialog(
+                          context,
+                          bloc: bloc,
+                          counterpartUserId: conv?.otherUserId,
+                          isBlocked: state.isConversationBlocked,
+                        );
                       }
                     },
                     itemBuilder: (_) => [
@@ -380,6 +400,13 @@ class _ChatThreadViewState extends State<ChatThreadView> {
                       archiving: state.archiving,
                       onUnarchive: () => bloc.add(const ChatConversationArchived(archived: false)),
                     ),
+                  if (state.isConversationBlocked)
+                    _BlockedThreadBanner(
+                      busy: state.actionStatus == SubmitStatus.submitting,
+                      onUnblock: (conv == null || conv.otherUserId.isEmpty)
+                          ? null
+                          : () => bloc.add(ChatUserBlockToggled(blockedUserId: conv.otherUserId, blocked: false)),
+                    ),
                   Expanded(
                     child: Stack(
                       children: [
@@ -391,11 +418,12 @@ class _ChatThreadViewState extends State<ChatThreadView> {
                             bloc.add(ChatThreadStarted(conversationId: widget.conversationId, myUserId: myUserId));
                           },
                           onLoadOlder: () => bloc.add(const ChatOlderRequested()),
-                          onLongPress: (item, canEditOrDelete) => showChatMessageActions(
+                          onLongPress: (item, canEditOrDelete, isIncoming) => showChatMessageActions(
                             context,
                             item: item,
                             bloc: bloc,
                             canEditOrDelete: canEditOrDelete,
+                            isIncoming: isIncoming,
                             onStartInlineEdit: (target) => setState(() => _editingItem = target),
                           ),
                           onCheckDelivery: () => bloc.add(const ChatThreadRefreshed()),
@@ -414,7 +442,7 @@ class _ChatThreadViewState extends State<ChatThreadView> {
                       ],
                     ),
                   ),
-                  if (canCompose)
+                  if (canCompose && !state.isConversationBlocked)
                     ChatComposer(
                       conversationId: widget.conversationId,
                       isParent: isParent,
@@ -434,6 +462,39 @@ class _ChatThreadViewState extends State<ChatThreadView> {
             ),
           );
         },
+      ),
+    );
+  }
+}
+
+class _BlockedThreadBanner extends StatelessWidget {
+  const _BlockedThreadBanner({required this.busy, required this.onUnblock});
+
+  final bool busy;
+  final VoidCallback? onUnblock;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
+    return Container(
+      key: const ValueKey<String>('chat.thread.blockedBanner'),
+      color: scheme.errorContainer,
+      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md, vertical: AppSpacing.xs),
+      child: Row(
+        children: [
+          Icon(Icons.block_rounded, size: 18, color: scheme.onErrorContainer),
+          const SizedBox(width: AppSpacing.xs),
+          Expanded(
+            child: AppReadableText(
+              l10n.chatBlockedThreadBanner,
+              preferSingleLine: false,
+              style: theme.textTheme.bodySmall?.copyWith(color: scheme.onErrorContainer),
+            ),
+          ),
+          if (onUnblock != null) TextButton(onPressed: busy ? null : onUnblock, child: Text(l10n.chatUnblockUserBtn)),
+        ],
       ),
     );
   }
@@ -534,7 +595,7 @@ class _ThreadBody extends StatelessWidget {
   final ScrollController scrollController;
   final VoidCallback onRetryLoad;
   final VoidCallback onLoadOlder;
-  final void Function(ThreadItem item, bool canEditOrDelete) onLongPress;
+  final void Function(ThreadItem item, bool canEditOrDelete, bool isIncoming) onLongPress;
   final VoidCallback onCheckDelivery;
   final ValueChanged<String> onRetrySend;
   final ValueChanged<String> onDiscardFailed;
@@ -626,7 +687,7 @@ class _ThreadBody extends StatelessWidget {
             item: item,
             isMine: isMine,
             showSentConfirmed: chronoIndex == latestConfirmedMineIndex,
-            onLongPress: canCopy ? () => onLongPress(item, canEditOrDelete) : null,
+            onLongPress: canCopy ? () => onLongPress(item, canEditOrDelete, !isMine && !item.isLocal) : null,
             onCheckDelivery: item.delivery == DeliveryState.unknown ? onCheckDelivery : null,
             onRetry: item.delivery == DeliveryState.failed ? () => onRetrySend(item.key) : null,
             onDiscard: item.isFailedOrUnknown ? () => onDiscardFailed(item.key) : null,

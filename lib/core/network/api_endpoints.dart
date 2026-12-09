@@ -147,11 +147,16 @@ abstract final class ApiEndpoints {
   static String conversationMessage(String id, String messageId) => '/chat/conversations/$id/messages/$messageId';
   static String conversationRead(String id) => '/chat/conversations/$id/read';
   static String conversationArchive(String id) => '/chat/conversations/$id/archive';
+  static const chatReports = '/chat/reports';
+  static const chatBlocks = '/chat/blocks';
+  static String chatBlockByUser(String userId) => '/chat/blocks/${Uri.encodeComponent(userId.trim())}';
 
-  // ── Notifications, Feedback & Profile Requests ──────────────────────────────
+  // ── Notifications, Push Device Binding, Feedback & Profile Requests ─────────
   static const notifications = '/notifications';
   static const notificationsReadAll = '/notifications/read-all';
   static String notificationRead(String id) => '/notifications/$id/read';
+  static const pushDeviceCurrent = '/push/devices/current';
+  static String pushDeviceById(String bindingId) => '/push/devices/${Uri.encodeComponent(bindingId.trim())}';
   static const parentFeedback = '/parent-feedback';
   static String parentFeedbackRespond(String id) => '/parent-feedback/$id/respond';
   static const profileChangeRequests = '/student-profile-change-requests';

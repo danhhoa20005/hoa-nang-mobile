@@ -189,10 +189,8 @@ class _ProgressRing extends StatelessWidget {
                 duration: reducedMotion ? Duration.zero : AppDurations.sheet,
                 child: Text(
                   '$doneCount/$total',
-                  style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                    fontWeight: FontWeight.w800,
-                    fontFeatures: const [FontFeature.tabularFigures()],
-                  ),
+                  style: Theme.of(context).textTheme.labelSmall
+                      ?.copyWith(fontWeight: FontWeight.w800, fontFeatures: const [FontFeature.tabularFigures()]),
                 ),
               ),
             ),
@@ -321,7 +319,7 @@ class _ChecklistRow extends StatelessWidget {
                               item.tag!,
                               style: theme.textTheme.labelSmall?.copyWith(color: tagColor, fontWeight: FontWeight.w800),
                               preferSingleLine: true,
-                              minSingleLineScale: 0.76,
+                              minSingleLineScale: 0.88,
                             ),
                           ),
                         ),

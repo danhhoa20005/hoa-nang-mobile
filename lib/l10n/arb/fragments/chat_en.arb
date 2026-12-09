@@ -131,5 +131,21 @@
         "type": "int"
       }
     }
-  }
+  },
+  "chatReportSafetyAction": "Report concern / Safety guidance",
+  "chatSafetyCopyReportTemplate": "Copy redacted report template",
+  "chatSafetyReportTemplateCopied": "Copied safety report template (no personal data included).",
+  "chatSafetyOpenSupportLink": "Open school support center",
+  "chatReportReasonLabel": "Reason for Principal moderation report",
+  "chatReportReasonInappropriate": "Inappropriate content for school communication",
+  "chatReportReasonHarassment": "Harassment or disrespectful language",
+  "chatReportReasonSpam": "Spam or abnormal repetitive messages",
+  "chatReportReasonChildSafety": "Child safety concern",
+  "chatReportReasonPrivacy": "Inappropriate sharing of personal data",
+  "chatReportSubmitBtn": "Submit official report to Principal",
+  "chatReportSubmittedToast": "Message report submitted to the school Principal.",
+  "chatBlockUserBtn": "Block 1:1 messages with this user",
+  "chatUnblockUserBtn": "Unblock 1:1 messages",
+  "chatBlockedThreadBanner": "1:1 messaging is paused due to a safety block. Mandatory pickup, attendance, and school notifications remain active.",
+  "chatBlockUpdatedToast": "Updated 1:1 conversation block status."
 }

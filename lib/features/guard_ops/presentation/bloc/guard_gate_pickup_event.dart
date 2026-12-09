@@ -24,7 +24,12 @@ final class GuardGateRefreshed extends GuardGatePickupEvent {
   const GuardGateRefreshed();
 }
 
-final class GuardGateSegmentChanged extends GuardGatePickupEvent {
+/// Nhóm sự kiện cập nhật trạng thái giao diện đồng bộ của Tab Cổng đón trẻ.
+sealed class GuardGateUiStateEvent extends GuardGatePickupEvent {
+  const GuardGateUiStateEvent();
+}
+
+final class GuardGateSegmentChanged extends GuardGateUiStateEvent {
   const GuardGateSegmentChanged(this.segment);
 
   final GuardGateSegment segment;
@@ -70,8 +75,13 @@ final class GuardGateArrivalRecorded extends GuardGatePickupEvent {
   List<Object?> get props => [studentId, studentName, method, note];
 }
 
+/// Nhóm sự kiện bàn giao trẻ (xác nhận lịch đón, bàn giao trực tiếp, hoàn tác bàn giao — `droppable` chung).
+sealed class GuardGateHandoverWriteEvent extends GuardGatePickupEvent {
+  const GuardGateHandoverWriteEvent();
+}
+
 /// Xác nhận bàn giao theo lịch đón đã đăng ký (`PATCH /pickups/:id/confirm`).
-final class GuardGatePickupConfirmed extends GuardGatePickupEvent {
+final class GuardGatePickupConfirmed extends GuardGateHandoverWriteEvent {
   const GuardGatePickupConfirmed({
     required this.pickupId,
     required this.identityVerified,
@@ -106,7 +116,7 @@ final class GuardGatePickupConfirmed extends GuardGatePickupEvent {
 }
 
 /// Bàn giao trả trẻ trực tiếp (`POST /pickups/direct-handover`) với đối chiếu bắt buộc.
-final class GuardGateDirectHandoverSubmitted extends GuardGatePickupEvent {
+final class GuardGateDirectHandoverSubmitted extends GuardGateHandoverWriteEvent {
   const GuardGateDirectHandoverSubmitted({
     required this.studentId,
     required this.studentName,
@@ -161,7 +171,7 @@ final class GuardGateDirectHandoverSubmitted extends GuardGatePickupEvent {
   ];
 }
 
-final class GuardGateUndoHandoverSubmitted extends GuardGatePickupEvent {
+final class GuardGateUndoHandoverSubmitted extends GuardGateHandoverWriteEvent {
   const GuardGateUndoHandoverSubmitted({required this.pickupId, required this.reason});
 
   final String pickupId;
@@ -180,7 +190,7 @@ final class GuardGateQrResolved extends GuardGatePickupEvent {
   List<Object?> get props => [code];
 }
 
-final class GuardGateQrCleared extends GuardGatePickupEvent {
+final class GuardGateQrCleared extends GuardGateUiStateEvent {
   const GuardGateQrCleared();
 }
 
@@ -203,10 +213,10 @@ final class GuardGateOtpVerified extends GuardGatePickupEvent {
   List<Object?> get props => [challengeId, otp];
 }
 
-final class GuardGateOtpReset extends GuardGatePickupEvent {
+final class GuardGateOtpReset extends GuardGateUiStateEvent {
   const GuardGateOtpReset();
 }
 
-final class GuardGateFeedbackCleared extends GuardGatePickupEvent {
+final class GuardGateFeedbackCleared extends GuardGateUiStateEvent {
   const GuardGateFeedbackCleared();
 }

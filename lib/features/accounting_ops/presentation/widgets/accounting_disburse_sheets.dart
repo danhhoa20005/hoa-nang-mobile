@@ -108,16 +108,15 @@ Future<RecordOperatingExpenseInput?> showHardenedOperatingExpenseSheet(
   );
 }
 
-typedef _DisburseInputBuilder<T> =
-    T Function({
-      required int amount,
-      required String paidAt,
-      required String method,
-      required String doc,
-      required String ref,
-      required String note,
-      required String key,
-    });
+typedef _DisburseInputBuilder<T> = T Function({
+  required int amount,
+  required String paidAt,
+  required String method,
+  required String doc,
+  required String ref,
+  required String note,
+  required String key,
+});
 
 class _DisburseModalShell<T> extends StatefulWidget {
   const _DisburseModalShell({

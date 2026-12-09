@@ -178,9 +178,8 @@ class _TeacherPickupOtpSheetState extends State<TeacherPickupOtpSheet> {
                     const SizedBox(height: AppSpacing.xxs),
                     Text(
                       l10n.pickupsOtpSubtitle,
-                      style: Theme.of(
-                        context,
-                      ).textTheme.bodySmall?.copyWith(color: Theme.of(context).colorScheme.onSurfaceVariant),
+                      style: Theme.of(context).textTheme.bodySmall
+                          ?.copyWith(color: Theme.of(context).colorScheme.onSurfaceVariant),
                     ),
                     const SizedBox(height: AppSpacing.sm),
                     if (state.isWaitingOtp)
@@ -384,9 +383,8 @@ class _TeacherPickupOtpSheetState extends State<TeacherPickupOtpSheet> {
             child: Text(
               l10n.pickupsOtpSearchEmpty,
               textAlign: TextAlign.center,
-              style: Theme.of(
-                context,
-              ).textTheme.bodyMedium?.copyWith(color: Theme.of(context).colorScheme.onSurfaceVariant),
+              style: Theme.of(context).textTheme.bodyMedium
+                  ?.copyWith(color: Theme.of(context).colorScheme.onSurfaceVariant),
             ),
           )
         else if (state.searchResults.isNotEmpty) ...[

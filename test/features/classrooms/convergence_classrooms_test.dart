@@ -55,9 +55,8 @@ void main() {
     final utcDetail = StudentDetail(
       summary: StudentSummary(id: 's1', fullName: 'Bé An', birthDate: DateTime.utc(2024, 5, 9, 17)),
     );
-    when(
-      () => detailBloc.state,
-    ).thenReturn(StudentDetailState(studentId: 's1', status: LoadStatus.success, detail: utcDetail));
+    when(() => detailBloc.state)
+        .thenReturn(StudentDetailState(studentId: 's1', status: LoadStatus.success, detail: utcDetail));
 
     await tester.pumpWidget(
       MaterialApp(
@@ -247,9 +246,9 @@ void main() {
         final attRepo = _MockAttendanceRepo();
 
         when(() => studentRepo.getStudentDetail(any(), cancellation: any(named: 'cancellation'))).thenAnswer(
-          (_) async => const Result.success(
+          (inv) async => Result.success(
             StudentDetail(
-              summary: StudentSummary(id: 's1', fullName: 'Bé An'),
+              summary: StudentSummary(id: inv.positionalArguments.first as String, fullName: 'Bé An'),
             ),
           ),
         );

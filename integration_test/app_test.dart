@@ -8,6 +8,7 @@ import 'package:school_mobile/app/config/app_config.dart';
 import 'package:school_mobile/app/di/injector.dart';
 import 'package:school_mobile/core/network/network_info.dart';
 import 'package:school_mobile/core/storage/token_storage.dart';
+import 'package:school_mobile/features/auth/presentation/pages/unsupported_role_page.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 class _AlwaysOnline implements NetworkInfo {
@@ -33,16 +34,19 @@ class _JourneyAdapter implements HttpClientAdapter {
     final p = options.path;
     if (p.endsWith('/auth/login')) {
       final body = options.data as Map<String, Object?>?;
-      _role = (body?['username'] == 'teacher') ? 'teacher' : 'parent';
+      final requested = body?['username']?.toString().trim() ?? 'parent';
+      _role = const {'parent', 'teacher', 'principal', 'accountant', 'chef', 'hr', 'guard', 'admin'}.contains(requested)
+          ? requested
+          : 'parent';
       return _ok({
         'success': true,
         'token': 'e2e-token-$_role',
         'tenant': {'_id': 't1', 'code': 'KINDEXA-A', 'name': 'Kindexa A', 'status': 'active'},
         'user': {
-          '_id': _role == 'teacher' ? 'u-gv' : 'u-ph',
+          '_id': 'u-$_role',
           'username': _role,
           'role': _role,
-          'profile': {'fullName': _role == 'teacher' ? 'Cô Mai (E2E)' : 'Chị Ngọc (E2E)'},
+          'profile': {'fullName': 'User $_role (E2E)'},
         },
       });
     }
@@ -106,6 +110,8 @@ class _JourneyAdapter implements HttpClientAdapter {
     if (p.contains('/pickups/class-roster/')) {
       return _ok({
         'data': {
+          'classroom': {'_id': 'c1', 'name': 'Lớp Mầm 1'},
+          'pickupDate': options.queryParameters['pickupDate']?.toString() ?? '2026-12-09',
           'summary': {'totalStudents': 2, 'presentCount': 2, 'departedCount': 0, 'waitingCount': 2},
           'roster': <Object?>[],
         },
@@ -160,10 +166,24 @@ void main() {
   testWidgets('E2E: đăng nhập Phụ huynh → chuyển tab → đăng xuất → đăng nhập Giáo viên', (tester) async {
     await initializeDateFormatting('vi');
     await initializeDateFormatting('en');
-    SharedPreferences.setMockInitialValues(const {});
+    const liveUrl = String.fromEnvironment('LIVE_API_URL');
+    const qaPassword = String.fromEnvironment('LIVE_QA_PASSWORD', defaultValue: '123456');
+    const liveSchoolCode = String.fromEnvironment('LIVE_SCHOOL_CODE', defaultValue: 'KINDEXA-QA-A');
+    final initialPrefs = <String, Object>{
+      'storage.schemaVersion': 2,
+      'app.onboardingSeen': true,
+      if (liveUrl.isNotEmpty) 'auth.lastSchoolCode': liveSchoolCode,
+    };
+    SharedPreferences.setMockInitialValues(initialPrefs);
+    final nativePrefs = await SharedPreferences.getInstance();
+    await nativePrefs.clear();
+    await nativePrefs.setInt('storage.schemaVersion', 2);
+    await nativePrefs.setBool('app.onboardingSeen', true);
+    if (liveUrl.isNotEmpty) {
+      await nativePrefs.setString('auth.lastSchoolCode', liveSchoolCode);
+    }
     await sl.reset();
 
-    const liveUrl = String.fromEnvironment('LIVE_API_URL');
     await configureDependencies(
       AppConfig.parse(env: 'dev', baseUrl: liveUrl.isEmpty ? 'http://127.0.0.1:5055/api/v1' : liveUrl),
       tokenStorage: InMemoryTokenStorage(),
@@ -179,8 +199,8 @@ void main() {
     // 1. Màn đăng nhập (phụ huynh).
     expect(find.text('Tên đăng nhập'), findsOneWidget);
     await tester.enterText(find.byType(TextField).at(0), 'parent');
-    await tester.enterText(find.byType(TextField).at(1), '123456');
-    await tester.tap(find.widgetWithText(FilledButton, 'Đăng nhập'));
+    await tester.enterText(find.byType(TextField).at(1), qaPassword);
+    await tester.tap(find.text('Đăng nhập').first);
     await tester.pumpAndSettle();
 
     // 2. Vào Parent Shell — thấy tên bé và đủ 5 tab.
@@ -189,23 +209,21 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.text('Đón trẻ'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Tài khoản'));
+    await tester.tap(find.text('Menu').last);
     await tester.pumpAndSettle();
 
-    // 3. Đăng xuất từ Tài khoản.
+    // 3. Đăng xuất từ Menu.
     await tester.scrollUntilVisible(find.text('Đăng xuất'), 200);
-    await tester.tap(find.text('Đăng xuất'));
+    await tester.tap(find.text('Đăng xuất').first);
     await tester.pumpAndSettle();
-    await tester.tap(
-      find.descendant(of: find.byType(AlertDialog), matching: find.widgetWithText(FilledButton, 'Đăng xuất')),
-    );
+    await tester.tap(find.text('Đăng xuất').last);
     await tester.pumpAndSettle();
 
-    // 4. Đăng nhập Giáo viên.
+    // 4. Đăng nhập Giáo viên & kiểm chứng 5 vai trò vận hành còn lại.
     expect(find.text('Tên đăng nhập'), findsOneWidget);
     await tester.enterText(find.byType(TextField).at(0), 'teacher');
-    await tester.enterText(find.byType(TextField).at(1), '123456');
-    await tester.tap(find.widgetWithText(FilledButton, 'Đăng nhập'));
+    await tester.enterText(find.byType(TextField).at(1), qaPassword);
+    await tester.tap(find.text('Đăng nhập').first);
     await tester.pumpAndSettle();
 
     // 5. Vào Teacher Shell — thấy tên lớp.
@@ -213,5 +231,45 @@ void main() {
     await tester.tap(find.text('Lớp học'));
     await tester.pumpAndSettle();
     expect(find.textContaining('Gia Hân'), findsWidgets);
+
+    for (final (staffRole, expectedTab) in const <(String, String)>[
+      ('principal', 'Phê duyệt'),
+      ('accountant', 'Học phí'),
+      ('chef', 'Thực đơn'),
+      ('hr', 'Phân công'),
+      ('guard', 'Trực cổng'),
+    ]) {
+      await tester.tap(find.text('Menu').last);
+      await tester.pumpAndSettle();
+      await tester.scrollUntilVisible(find.text('Đăng xuất'), 200);
+      await tester.tap(find.text('Đăng xuất').first);
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Đăng xuất').last);
+      await tester.pumpAndSettle();
+
+      await tester.enterText(find.byType(TextField).at(0), staffRole);
+      await tester.enterText(find.byType(TextField).at(1), qaPassword);
+      await tester.tap(find.text('Đăng nhập').first);
+      await tester.pumpAndSettle();
+      expect(find.text(expectedTab), findsWidgets);
+    }
+
+    // 6. Kiểm chứng vai trò quản trị Web (`admin_web` / `admin`) bị chặn tại UnsupportedRolePage.
+    await tester.tap(find.text('Menu').last);
+    await tester.pumpAndSettle();
+    await tester.scrollUntilVisible(find.text('Đăng xuất'), 200);
+    await tester.tap(find.text('Đăng xuất').first);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Đăng xuất').last);
+    await tester.pumpAndSettle();
+
+    await tester.enterText(find.byType(TextField).at(0), liveUrl.isEmpty ? 'admin' : 'admin_web');
+    await tester.enterText(find.byType(TextField).at(1), qaPassword);
+    await tester.tap(find.text('Đăng nhập').first);
+    await tester.pumpAndSettle();
+    expect(find.byType(UnsupportedRolePage), findsOneWidget);
+    await tester.tap(find.byIcon(Icons.logout_rounded));
+    await tester.pumpAndSettle();
+    expect(find.text('Tên đăng nhập'), findsOneWidget);
   });
 }

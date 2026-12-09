@@ -53,12 +53,10 @@ void main() {
   setUp(() {
     studentRepo = _MockStudentRepo();
     profileRepo = _MockProfileRepo();
-    when(
-      () => studentRepo.getMyChildren(cancellation: any(named: 'cancellation')),
-    ).thenAnswer((_) async => const Result.success([_childA, _childB]));
-    when(
-      () => studentRepo.getStudentDetail('s1', cancellation: any(named: 'cancellation')),
-    ).thenAnswer((_) async => const Result.success(_detailA));
+    when(() => studentRepo.getMyChildren(cancellation: any(named: 'cancellation')))
+        .thenAnswer((_) async => const Result.success([_childA, _childB]));
+    when(() => studentRepo.getStudentDetail('s1', cancellation: any(named: 'cancellation')))
+        .thenAnswer((_) async => const Result.success(_detailA));
   });
 
   Widget buildApp(ChildSelectorBloc childBloc, ProfileRequestFormBloc formBloc, {Widget? home}) {
@@ -77,9 +75,8 @@ void main() {
   }
 
   testWidgets('P1-11 SAFETY: chuyển sang Bé B khi prefill Bé B lỗi phải xóa sạch dữ liệu Bé A', (tester) async {
-    when(
-      () => studentRepo.getStudentDetail('s2', cancellation: any(named: 'cancellation')),
-    ).thenAnswer((_) async => const Result.failure(NetworkFailure()));
+    when(() => studentRepo.getStudentDetail('s2', cancellation: any(named: 'cancellation')))
+        .thenAnswer((_) async => const Result.failure(NetworkFailure()));
 
     final childBloc = ChildSelectorBloc(GetMyChildren(studentRepo))..add(const ChildSelectorStarted());
     final formBloc = ProfileRequestFormBloc(

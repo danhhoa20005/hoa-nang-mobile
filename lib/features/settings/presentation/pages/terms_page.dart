@@ -4,6 +4,7 @@ import '../../../../app/config/app_config.dart';
 import '../../../../app/di/injector.dart';
 import '../../../../app/theme/app_tokens.dart';
 import '../../../../core/localization/l10n.dart';
+import '../../../../core/platform/external_link_launcher.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/widgets/app_card.dart';
 import '../../../../core/widgets/lucian_copy_button.dart';
@@ -12,10 +13,21 @@ import '../../../../core/widgets/lucian_copy_button.dart';
 ///
 /// Truy cập được cả TRƯỚC đăng nhập (`/terms`) và SAU đăng nhập (`/<role>/terms`).
 class TermsPage extends StatelessWidget {
-  const TermsPage({super.key, this.configOverride});
+  const TermsPage({super.key, this.configOverride, this.linkLauncher = const ExternalLinkLauncher()});
 
   /// Tùy chọn truyền [AppConfig] trong kiểm thử widget mà không phụ thuộc GetIt.
   final AppConfig? configOverride;
+
+  final ExternalLinkLauncher linkLauncher;
+
+  Future<void> _openLink(BuildContext context, String url) async {
+    final opened = await linkLauncher.open(url);
+    if (!opened && context.mounted) {
+      ScaffoldMessenger.maybeOf(context)
+        ?..hideCurrentSnackBar()
+        ..showSnackBar(SnackBar(content: Text(context.l10n.settingsExternalLinkOpenFailed)));
+    }
+  }
 
   AppConfig? _resolveConfig() {
     if (configOverride != null) return configOverride;
@@ -127,6 +139,16 @@ class TermsPage extends StatelessWidget {
                                 ),
                               ),
                               const SizedBox(width: AppSpacing.xs),
+                              IconButton(
+                                key: ValueKey<String>('terms.openLink.$i'),
+                                tooltip: l10n.settingsOpenExternalLink,
+                                constraints: const BoxConstraints(
+                                  minWidth: AppSizes.minTouch,
+                                  minHeight: AppSizes.minTouch,
+                                ),
+                                onPressed: () => _openLink(context, configuredLinks[i].$2),
+                                icon: const Icon(Icons.open_in_new_rounded),
+                              ),
                               LucianCopyButton(text: configuredLinks[i].$2),
                             ],
                           ),

@@ -42,9 +42,8 @@ void main() {
     blocTest<HrTodayOpsBloc, HrTodayOpsState>(
       'tải ảnh chụp hôm nay thành công và ghi nhận trung thực phần lỗi một phần mà không báo vắng mặt',
       setUp: () {
-        when(
-          () => opsRepo.getDailyTimekeeping('2026-12-03', cancellation: any(named: 'cancellation')),
-        ).thenAnswer((_) async => const Result.failure(NetworkFailure(message: 'Mất kết nối tạm thời')));
+        when(() => opsRepo.getDailyTimekeeping('2026-12-03', cancellation: any(named: 'cancellation')))
+            .thenAnswer((_) async => const Result.failure(NetworkFailure(message: 'Mất kết nối tạm thời')));
         when(
           () => opsRepo.getStaffing(
             date: '2026-12-03',
@@ -436,18 +435,14 @@ void main() {
       const janReport = HrPayrollReport(totalEmployees: 6, totalNet: 60000000);
 
       when(() => opsRepo.generateDraftPayroll(month: 12, year: 2026)).thenAnswer((_) => genCompleter.future);
-      when(
-        () => opsRepo.getPayroll(month: 12, year: 2026, cancellation: any(named: 'cancellation')),
-      ).thenAnswer((_) async => const Result.success(decReport));
-      when(
-        () => opsRepo.getPayroll(month: 1, year: 2027, cancellation: any(named: 'cancellation')),
-      ).thenAnswer((_) async => const Result.failure(NetworkFailure(message: 'Lỗi tải bảng lương tháng 1')));
-      when(
-        () => opsRepo.getInternalOverview(cancellation: any(named: 'cancellation')),
-      ).thenAnswer((_) async => const Result.success(HrInternalOverview()));
-      when(
-        () => opsRepo.getAuditOptions(cancellation: any(named: 'cancellation')),
-      ).thenAnswer((_) async => const Result.success([]));
+      when(() => opsRepo.getPayroll(month: 12, year: 2026, cancellation: any(named: 'cancellation')))
+          .thenAnswer((_) async => const Result.success(decReport));
+      when(() => opsRepo.getPayroll(month: 1, year: 2027, cancellation: any(named: 'cancellation')))
+          .thenAnswer((_) async => const Result.failure(NetworkFailure(message: 'Lỗi tải bảng lương tháng 1')));
+      when(() => opsRepo.getInternalOverview(cancellation: any(named: 'cancellation')))
+          .thenAnswer((_) async => const Result.success(HrInternalOverview()));
+      when(() => opsRepo.getAuditOptions(cancellation: any(named: 'cancellation')))
+          .thenAnswer((_) async => const Result.success([]));
       when(
         () => opsRepo.getAuditLogs(
           category: any(named: 'category'),
@@ -493,15 +488,12 @@ void main() {
   group('F-26 P1-3: Stale date clearing in HrAttendanceBloc & HrStaffingBloc', () {
     test('HrAttendanceBloc xóa dailyReport/leaveOverview cũ khi đổi ngày bị lỗi và đặt partialFailure', () async {
       final opsRepo = _MockOpsRepo();
-      when(
-        () => opsRepo.getDailyTimekeeping('2026-12-04', cancellation: any(named: 'cancellation')),
-      ).thenAnswer((_) async => const Result.failure(NetworkFailure(message: 'Mất mạng')));
-      when(
-        () => opsRepo.getPendingCorrections(cancellation: any(named: 'cancellation')),
-      ).thenAnswer((_) async => const Result.success([]));
-      when(
-        () => opsRepo.getLiveScanEvents(cancellation: any(named: 'cancellation')),
-      ).thenAnswer((_) async => const Result.success([]));
+      when(() => opsRepo.getDailyTimekeeping('2026-12-04', cancellation: any(named: 'cancellation')))
+          .thenAnswer((_) async => const Result.failure(NetworkFailure(message: 'Mất mạng')));
+      when(() => opsRepo.getPendingCorrections(cancellation: any(named: 'cancellation')))
+          .thenAnswer((_) async => const Result.success([]));
+      when(() => opsRepo.getLiveScanEvents(cancellation: any(named: 'cancellation')))
+          .thenAnswer((_) async => const Result.success([]));
       when(
         () => opsRepo.getLeaveOverview(
           year: 2026,
@@ -509,18 +501,14 @@ void main() {
           cancellation: any(named: 'cancellation'),
         ),
       ).thenAnswer((_) async => const Result.failure(NetworkFailure(message: 'Mất mạng')));
-      when(
-        () => opsRepo.getLeaveRequests(year: 2026, cancellation: any(named: 'cancellation')),
-      ).thenAnswer((_) async => const Result.success([]));
-      when(
-        () => opsRepo.getBiometricOverview(cancellation: any(named: 'cancellation')),
-      ).thenAnswer((_) async => const Result.failure(NetworkFailure(message: 'Mất mạng')));
-      when(
-        () => opsRepo.getBiometricDevices(cancellation: any(named: 'cancellation')),
-      ).thenAnswer((_) async => const Result.success([]));
-      when(
-        () => opsRepo.getUnmappedEvents(cancellation: any(named: 'cancellation')),
-      ).thenAnswer((_) async => const Result.success([]));
+      when(() => opsRepo.getLeaveRequests(year: 2026, cancellation: any(named: 'cancellation')))
+          .thenAnswer((_) async => const Result.success([]));
+      when(() => opsRepo.getBiometricOverview(cancellation: any(named: 'cancellation')))
+          .thenAnswer((_) async => const Result.failure(NetworkFailure(message: 'Mất mạng')));
+      when(() => opsRepo.getBiometricDevices(cancellation: any(named: 'cancellation')))
+          .thenAnswer((_) async => const Result.success([]));
+      when(() => opsRepo.getUnmappedEvents(cancellation: any(named: 'cancellation')))
+          .thenAnswer((_) async => const Result.success([]));
 
       final bloc = HrAttendanceBloc(opsRepo, initialDate: DateTime(2026, 12, 3));
       bloc.emit(
@@ -550,12 +538,10 @@ void main() {
           cancellation: any(named: 'cancellation'),
         ),
       ).thenAnswer((_) async => const Result.failure(NetworkFailure(message: 'Lỗi định biên')));
-      when(
-        () => opsRepo.getClassrooms(cancellation: any(named: 'cancellation')),
-      ).thenAnswer((_) async => const Result.success([]));
-      when(
-        () => opsRepo.getTeacherCandidates(cancellation: any(named: 'cancellation')),
-      ).thenAnswer((_) async => const Result.success([]));
+      when(() => opsRepo.getClassrooms(cancellation: any(named: 'cancellation')))
+          .thenAnswer((_) async => const Result.success([]));
+      when(() => opsRepo.getTeacherCandidates(cancellation: any(named: 'cancellation')))
+          .thenAnswer((_) async => const Result.success([]));
       when(
         () => opsRepo.getEmployees(
           status: 'active',

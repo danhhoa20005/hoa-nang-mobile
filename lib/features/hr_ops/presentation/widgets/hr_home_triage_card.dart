@@ -320,7 +320,7 @@ class _PresencePill extends StatelessWidget {
             textAlign: TextAlign.center,
             style: theme.textTheme.labelSmall?.copyWith(color: theme.colorScheme.onSurfaceVariant),
             preferSingleLine: true,
-            minSingleLineScale: 0.76,
+            minSingleLineScale: 0.88,
           ),
         ],
       ),

@@ -161,9 +161,8 @@ class _StaffLeaveFormViewState extends State<StaffLeaveFormView> {
           if (context.canPop()) context.pop(true);
         } else if (state.submitStatus == SubmitStatus.failure && state.submitFailure != null) {
           if (state.submitFailure is TimeoutFailure || state.submitFailure is NetworkFailure) return;
-          ScaffoldMessenger.of(
-            context,
-          ).showSnackBar(SnackBar(content: Text(_errorMessage(context, state.submitFailure!))));
+          ScaffoldMessenger.of(context)
+              .showSnackBar(SnackBar(content: Text(_errorMessage(context, state.submitFailure!))));
         }
       },
       child: FormGuardScope(

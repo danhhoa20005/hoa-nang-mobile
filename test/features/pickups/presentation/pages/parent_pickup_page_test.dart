@@ -34,9 +34,8 @@ void main() {
   setUp(() {
     childBloc = _MockChildSelectorBloc();
     pickupBloc = _MockParentPickupBloc();
-    when(
-      () => childBloc.state,
-    ).thenReturn(const ChildSelectorState(status: LoadStatus.success, children: [_child], selectedId: 's1'));
+    when(() => childBloc.state)
+        .thenReturn(const ChildSelectorState(status: LoadStatus.success, children: [_child], selectedId: 's1'));
   });
 
   Widget buildApp() => MaterialApp(

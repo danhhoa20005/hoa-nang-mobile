@@ -170,7 +170,7 @@ class StatTile extends StatelessWidget {
                         label,
                         style: theme.textTheme.bodyMedium?.copyWith(color: theme.colorScheme.onSurfaceVariant),
                         preferSingleLine: true,
-                        minSingleLineScale: 0.76,
+                        minSingleLineScale: 0.88,
                       ),
                     ],
                   ),
@@ -185,6 +185,8 @@ class StatTile extends StatelessWidget {
     return Semantics(
       label: '$label: $value',
       button: onTap != null,
+      enabled: onTap != null,
+      onTap: onTap,
       excludeSemantics: true,
       child: onTap == null ? tile : AppPressScale(onTap: onTap, pressedScale: 0.975, child: tile),
     );

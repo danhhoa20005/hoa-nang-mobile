@@ -84,9 +84,8 @@ void main() {
             cancellation: any(named: 'cancellation'),
           ),
         ).thenAnswer((_) async => Result.success(many));
-        when(
-          () => repo.getAnnouncements(classroomId: null, cancellation: any(named: 'cancellation')),
-        ).thenAnswer((_) async => Result.success(many));
+        when(() => repo.getAnnouncements(classroomId: null, cancellation: any(named: 'cancellation')))
+            .thenAnswer((_) async => Result.success(many));
         when(
           () => repo.getCareReportDateKeys(
             classroomId: 'cls-1',
@@ -247,9 +246,8 @@ void main() {
       (tester) async {
         final careBloc = _MockParentCareBloc();
         sl.registerFactory<ParentCareBloc>(() => careBloc);
-        when(
-          () => childBloc.state,
-        ).thenReturn(const ChildSelectorState(status: LoadStatus.success, children: [_child1], selectedId: 's1'));
+        when(() => childBloc.state)
+            .thenReturn(const ChildSelectorState(status: LoadStatus.success, children: [_child1], selectedId: 's1'));
         when(() => listBloc.state).thenReturn(
           AnnouncementsState(
             status: LoadStatus.success,
@@ -373,9 +371,8 @@ void main() {
             ),
           ),
         );
-        when(
-          () => childBloc.state,
-        ).thenReturn(const ChildSelectorState(status: LoadStatus.success, children: [_child1], selectedId: 's1'));
+        when(() => childBloc.state)
+            .thenReturn(const ChildSelectorState(status: LoadStatus.success, children: [_child1], selectedId: 's1'));
         final nowUtc = DateTime.now().toUtc();
         final yesterdayUtc = nowUtc.subtract(const Duration(days: 1));
         when(() => listBloc.state).thenReturn(

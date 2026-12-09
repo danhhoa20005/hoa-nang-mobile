@@ -186,34 +186,31 @@ void main() {
     });
 
     test('gọi đúng 4 endpoint finance chỉ đọc', () async {
-      when(
-        () => client.get(ApiEndpoints.tuitionByStudent('stu-1'), cancellation: any(named: 'cancellation')),
-      ).thenAnswer(
-        (_) async => {
-          'data': [
-            {
-              '_id': 'inv-1',
-              'studentId': 'stu-1',
-              'period': '11-2026',
-              'totalAmount': 4300000,
-              'paidAmount': 4300000,
-              'status': 'paid',
+      when(() => client.get(ApiEndpoints.tuitionByStudent('stu-1'), cancellation: any(named: 'cancellation')))
+          .thenAnswer(
+            (_) async => {
+              'data': [
+                {
+                  '_id': 'inv-1',
+                  'studentId': 'stu-1',
+                  'period': '11-2026',
+                  'totalAmount': 4300000,
+                  'paidAmount': 4300000,
+                  'status': 'paid',
+                },
+              ],
             },
-          ],
-        },
-      );
-      when(
-        () => client.get(ApiEndpoints.paymentsByInvoice('inv-1'), cancellation: any(named: 'cancellation')),
-      ).thenAnswer(
-        (_) async => {
-          'data': [
-            {'_id': 'pay-1', 'invoiceId': 'inv-1', 'receiptNumber': 'PT-1', 'amount': 4300000, 'method': 'cash'},
-          ],
-        },
-      );
-      when(
-        () => client.get(ApiEndpoints.invoiceAdjustments('inv-1'), cancellation: any(named: 'cancellation')),
-      ).thenAnswer((_) async => {'success': true, 'data': <Object?>[]});
+          );
+      when(() => client.get(ApiEndpoints.paymentsByInvoice('inv-1'), cancellation: any(named: 'cancellation')))
+          .thenAnswer(
+            (_) async => {
+              'data': [
+                {'_id': 'pay-1', 'invoiceId': 'inv-1', 'receiptNumber': 'PT-1', 'amount': 4300000, 'method': 'cash'},
+              ],
+            },
+          );
+      when(() => client.get(ApiEndpoints.invoiceAdjustments('inv-1'), cancellation: any(named: 'cancellation')))
+          .thenAnswer((_) async => {'success': true, 'data': <Object?>[]});
       when(() => client.get(ApiEndpoints.receipt('pay-1'), cancellation: any(named: 'cancellation'))).thenAnswer(
         (_) async => {
           'success': true,
@@ -228,9 +225,8 @@ void main() {
     });
 
     test('lỗi API chuyển thành Failure không trả danh sách rỗng giả', () async {
-      when(
-        () => client.get(ApiEndpoints.tuitionByStudent('stu-1'), cancellation: any(named: 'cancellation')),
-      ).thenThrow(const AppException(ForbiddenFailure()));
+      when(() => client.get(ApiEndpoints.tuitionByStudent('stu-1'), cancellation: any(named: 'cancellation')))
+          .thenThrow(const AppException(ForbiddenFailure()));
 
       final res = await repository.getStudentInvoices('stu-1');
       expect(res.failureOrNull, const ForbiddenFailure());

@@ -36,15 +36,12 @@ void main() {
     blocTest<AccountantOverviewBloc, AccountantOverviewState>(
       'giữ nguyên từng lỗi nguồn khi chỉ 1/6 lệnh thành công và KHÔNG ép null thành 0',
       build: () {
-        when(
-          () => opsRepo.getAccountingPeriod('2026-12', cancellation: any(named: 'cancellation')),
-        ).thenAnswer((_) async => const Result.success(AccountingPeriodInfo(month: '2026-12', status: 'open')));
-        when(
-          () => opsRepo.getFinanceReport('12-2026', cancellation: any(named: 'cancellation')),
-        ).thenAnswer((_) async => const Result.failure(NetworkFailure(message: 'Lỗi finance')));
-        when(
-          () => opsRepo.getProcurementOverview('12-2026', cancellation: any(named: 'cancellation')),
-        ).thenAnswer((_) async => const Result.failure(NetworkFailure(message: 'Lỗi procurement')));
+        when(() => opsRepo.getAccountingPeriod('2026-12', cancellation: any(named: 'cancellation')))
+            .thenAnswer((_) async => const Result.success(AccountingPeriodInfo(month: '2026-12', status: 'open')));
+        when(() => opsRepo.getFinanceReport('12-2026', cancellation: any(named: 'cancellation')))
+            .thenAnswer((_) async => const Result.failure(NetworkFailure(message: 'Lỗi finance')));
+        when(() => opsRepo.getProcurementOverview('12-2026', cancellation: any(named: 'cancellation')))
+            .thenAnswer((_) async => const Result.failure(NetworkFailure(message: 'Lỗi procurement')));
         when(
           () => opsRepo.getDebtReport(
             periodKey: '12-2026',
@@ -52,12 +49,10 @@ void main() {
             cancellation: any(named: 'cancellation'),
           ),
         ).thenAnswer((_) async => const Result.failure(NetworkFailure(message: 'Lỗi debt')));
-        when(
-          () => opsRepo.getPayrollByMonth(month: 12, year: 2026, cancellation: any(named: 'cancellation')),
-        ).thenAnswer((_) async => const Result.failure(NetworkFailure(message: 'Lỗi payroll')));
-        when(
-          () => opsRepo.getAccountingSummary('2026-12', cancellation: any(named: 'cancellation')),
-        ).thenAnswer((_) async => const Result.failure(NetworkFailure(message: 'Lỗi summary')));
+        when(() => opsRepo.getPayrollByMonth(month: 12, year: 2026, cancellation: any(named: 'cancellation')))
+            .thenAnswer((_) async => const Result.failure(NetworkFailure(message: 'Lỗi payroll')));
+        when(() => opsRepo.getAccountingSummary('2026-12', cancellation: any(named: 'cancellation')))
+            .thenAnswer((_) async => const Result.failure(NetworkFailure(message: 'Lỗi summary')));
         return AccountantOverviewBloc(opsRepo, initialMonth: _month);
       },
       act: (bloc) => bloc.add(const AccountantOverviewStarted(month: _month)),
@@ -157,12 +152,10 @@ void main() {
             ),
           ),
         );
-        when(
-          () => opsRepo.getAccountingSummary('2026-12', cancellation: any(named: 'cancellation')),
-        ).thenAnswer((_) async => const Result.failure(NetworkFailure(message: 'skip')));
-        when(
-          () => opsRepo.getAccountingPeriod('2026-12', cancellation: any(named: 'cancellation')),
-        ).thenAnswer((_) async => const Result.success(AccountingPeriodInfo(month: '2026-12', status: 'open')));
+        when(() => opsRepo.getAccountingSummary('2026-12', cancellation: any(named: 'cancellation')))
+            .thenAnswer((_) async => const Result.failure(NetworkFailure(message: 'skip')));
+        when(() => opsRepo.getAccountingPeriod('2026-12', cancellation: any(named: 'cancellation')))
+            .thenAnswer((_) async => const Result.success(AccountingPeriodInfo(month: '2026-12', status: 'open')));
         when(() => opsRepo.getPayrollAuditLogs(page: 1, cancellation: any(named: 'cancellation'))).thenAnswer(
           (_) async => const Result.success(PayrollAuditPageData(items: [log1], page: 1, pageSize: 1, total: 2)),
         );
@@ -298,45 +291,44 @@ void main() {
             ),
           ]),
         );
-        when(
-          () => opsRepo.getPayrollByMonth(month: 12, year: 2026, cancellation: any(named: 'cancellation')),
-        ).thenAnswer(
-          (_) async => const Result.success(
-            PayrollMonthSummary(
-              totalEmployees: 1,
-              totalNet: 9000000,
-              salaryReviewCount: 1,
-              payrolls: [
-                PayrollRecord(
-                  id: 'pr-1',
-                  employeeId: 'e1',
-                  employeeCode: 'GV01',
-                  employeeName: 'Cô Mai',
-                  month: 12,
-                  year: 2026,
-                  baseSalary: 10000000,
-                  standardWorkDays: 26,
-                  actualWorkDays: 26,
-                  paidLeaveDays: 0,
-                  unpaidLeaveDays: 0,
-                  overtimeMinutes: 0,
-                  overtimePay: 0,
-                  positionAllowance: 0,
-                  lunchAllowance: 0,
-                  otherAllowance: 0,
-                  insuranceDeduction: 1000000,
-                  advancePayment: 0,
-                  otherDeduction: 0,
-                  insuranceConfirmed: true,
-                  deductionShortfall: 100000,
-                  grossSalary: 10000000,
-                  netSalary: 9000000,
-                  status: 'confirmed',
+        when(() => opsRepo.getPayrollByMonth(month: 12, year: 2026, cancellation: any(named: 'cancellation')))
+            .thenAnswer(
+              (_) async => const Result.success(
+                PayrollMonthSummary(
+                  totalEmployees: 1,
+                  totalNet: 9000000,
+                  salaryReviewCount: 1,
+                  payrolls: [
+                    PayrollRecord(
+                      id: 'pr-1',
+                      employeeId: 'e1',
+                      employeeCode: 'GV01',
+                      employeeName: 'Cô Mai',
+                      month: 12,
+                      year: 2026,
+                      baseSalary: 10000000,
+                      standardWorkDays: 26,
+                      actualWorkDays: 26,
+                      paidLeaveDays: 0,
+                      unpaidLeaveDays: 0,
+                      overtimeMinutes: 0,
+                      overtimePay: 0,
+                      positionAllowance: 0,
+                      lunchAllowance: 0,
+                      otherAllowance: 0,
+                      insuranceDeduction: 1000000,
+                      advancePayment: 0,
+                      otherDeduction: 0,
+                      insuranceConfirmed: true,
+                      deductionShortfall: 100000,
+                      grossSalary: 10000000,
+                      netSalary: 9000000,
+                      status: 'confirmed',
+                    ),
+                  ],
                 ),
-              ],
-            ),
-          ),
-        );
+              ),
+            );
         when(
           () => opsRepo.getCashbook(
             fromDateKey: '2026-12-01',
@@ -443,9 +435,8 @@ void main() {
             ),
           );
         }
-        when(
-          () => opsRepo.getFinanceReport('12-2026', cancellation: any(named: 'cancellation')),
-        ).thenAnswer((_) async => const Result.failure(NetworkFailure(message: 'skip')));
+        when(() => opsRepo.getFinanceReport('12-2026', cancellation: any(named: 'cancellation')))
+            .thenAnswer((_) async => const Result.failure(NetworkFailure(message: 'skip')));
         const report = SavedPeriodicReport(
           id: 'rep-1',
           reportType: 'finance',
@@ -455,12 +446,10 @@ void main() {
           status: 'draft',
           data: {'totalPaid': 40000000},
         );
-        when(
-          () => detailRepo.getSavedReports(limit: 20, cancellation: any(named: 'cancellation')),
-        ).thenAnswer((_) async => const Result.success([report]));
-        when(
-          () => detailRepo.getSavedReportDetail('rep-1', cancellation: any(named: 'cancellation')),
-        ).thenAnswer((_) async => const Result.success(report));
+        when(() => detailRepo.getSavedReports(limit: 20, cancellation: any(named: 'cancellation')))
+            .thenAnswer((_) async => const Result.success([report]));
+        when(() => detailRepo.getSavedReportDetail('rep-1', cancellation: any(named: 'cancellation')))
+            .thenAnswer((_) async => const Result.success(report));
         return AccountantQuickReportBloc(opsRepo, detailRepo);
       },
       act: (bloc) async {

@@ -371,9 +371,8 @@ void main() {
             cancellation: any(named: 'cancellation'),
           ),
         ).thenAnswer((_) async => const Result.success(MessageBatch(items: <ChatMessage>[], hasMore: false)));
-        when(
-          () => chatRepo.markRead('conv-1', upTo: any(named: 'upTo')),
-        ).thenAnswer((_) async => const Result.success(0));
+        when(() => chatRepo.markRead('conv-1', upTo: any(named: 'upTo')))
+            .thenAnswer((_) async => const Result.success(0));
         when(() => chatRepo.sendMessage('conv-1', 'Xin chào cô ạ')).thenAnswer((_) => sendCompleter.future);
 
         final bloc = ChatThreadBloc(
@@ -423,15 +422,12 @@ void main() {
         final repo = _MockAccountingOpsRepo();
         const month = AccountingMonth(year: 2026, month: 12);
 
-        when(
-          () => repo.recordPayment(any()),
-        ).thenAnswer((_) async => const Result.failure(TimeoutFailure(isMutation: true)));
-        when(
-          () => repo.getAccountingPeriod(any(), cancellation: any(named: 'cancellation')),
-        ).thenAnswer((_) async => const Result.failure(NetworkFailure()));
-        when(
-          () => repo.getFinanceClassrooms(cancellation: any(named: 'cancellation')),
-        ).thenAnswer((_) async => const Result.failure(NetworkFailure()));
+        when(() => repo.recordPayment(any()))
+            .thenAnswer((_) async => const Result.failure(TimeoutFailure(isMutation: true)));
+        when(() => repo.getAccountingPeriod(any(), cancellation: any(named: 'cancellation')))
+            .thenAnswer((_) async => const Result.failure(NetworkFailure()));
+        when(() => repo.getFinanceClassrooms(cancellation: any(named: 'cancellation')))
+            .thenAnswer((_) async => const Result.failure(NetworkFailure()));
         when(
           () => repo.getInvoices(
             periodKey: any(named: 'periodKey'),
@@ -449,12 +445,10 @@ void main() {
             cancellation: any(named: 'cancellation'),
           ),
         ).thenAnswer((_) async => const Result.failure(NetworkFailure()));
-        when(
-          () => repo.getFeeSchedules(any(), cancellation: any(named: 'cancellation')),
-        ).thenAnswer((_) async => const Result.failure(NetworkFailure()));
-        when(
-          () => repo.getRefundRequests(cancellation: any(named: 'cancellation')),
-        ).thenAnswer((_) async => const Result.failure(NetworkFailure()));
+        when(() => repo.getFeeSchedules(any(), cancellation: any(named: 'cancellation')))
+            .thenAnswer((_) async => const Result.failure(NetworkFailure()));
+        when(() => repo.getRefundRequests(cancellation: any(named: 'cancellation')))
+            .thenAnswer((_) async => const Result.failure(NetworkFailure()));
 
         final bloc = AccountantTuitionBloc(repo, initialMonth: month);
         addTearDown(bloc.close);
@@ -474,121 +468,118 @@ void main() {
       },
     );
 
-    test(
-      'NEW-C02 & NEW-C03 & NEW-C04: Chat unknown-write blocks blind retry until refresh, unarchives on send & checks ID',
-      () async {
-        final chatRepo = _MockChatRepository();
-        var sendCalls = 0;
+    test('NEW-C02 & NEW-C03 & NEW-C04: Chat unknown-write blocks blind retry until refresh, unarchives on send & checks ID', () async {
+      final chatRepo = _MockChatRepository();
+      var sendCalls = 0;
 
-        // NEW-C04: Mismatched conversation ID fails closed with ForbiddenFailure.
-        when(() => chatRepo.getConversation('conv-mismatch', cancellation: any(named: 'cancellation'))).thenAnswer(
-          (_) async => const Result.success(
-            Conversation(
-              id: 'conv-OTHER',
-              otherUserId: 'gv-1',
-              otherName: 'Cô Lan',
-              studentId: 'stu-1',
-              studentName: 'An',
-            ),
+      // NEW-C04: Mismatched conversation ID fails closed with ForbiddenFailure.
+      when(() => chatRepo.getConversation('conv-mismatch', cancellation: any(named: 'cancellation'))).thenAnswer(
+        (_) async => const Result.success(
+          Conversation(
+            id: 'conv-OTHER',
+            otherUserId: 'gv-1',
+            otherName: 'Cô Lan',
+            studentId: 'stu-1',
+            studentName: 'An',
+          ),
+        ),
+      );
+      when(
+        () => chatRepo.getMessages(
+          'conv-mismatch',
+          before: any(named: 'before'),
+          limit: any(named: 'limit'),
+          cancellation: any(named: 'cancellation'),
+        ),
+      ).thenAnswer((_) async => const Result.success(MessageBatch(items: <ChatMessage>[], hasMore: false)));
+
+      final mismatchBloc = ChatThreadBloc(
+        getConversation: GetConversation(chatRepo),
+        getMessages: GetMessages(chatRepo),
+        sendMessage: SendMessage(chatRepo),
+        editMessage: EditMessage(chatRepo),
+        deleteMessage: DeleteMessage(chatRepo),
+        markRead: MarkConversationRead(chatRepo),
+        chatRepository: chatRepo,
+        pollInterval: const Duration(minutes: 5),
+      );
+      addTearDown(mismatchBloc.close);
+      mismatchBloc.add(const ChatThreadStarted(conversationId: 'conv-mismatch', myUserId: 'p-1'));
+      await Future<void>.delayed(const Duration(milliseconds: 20));
+      expect(mismatchBloc.state.status, LoadStatus.failure);
+      expect(mismatchBloc.state.failure, isA<ForbiddenFailure>());
+
+      // NEW-C02 & NEW-C03: Archived thread + TimeoutFailure -> unknown -> retry blocked -> refresh -> failed -> retry unarchives.
+      when(() => chatRepo.getConversation('conv-2', cancellation: any(named: 'cancellation'))).thenAnswer(
+        (_) async => const Result.success(
+          Conversation(
+            id: 'conv-2',
+            otherUserId: 'gv-1',
+            otherName: 'Cô Lan',
+            studentId: 'stu-1',
+            studentName: 'An',
+            archived: true,
+          ),
+        ),
+      );
+      when(
+        () => chatRepo.getMessages(
+          'conv-2',
+          before: any(named: 'before'),
+          limit: any(named: 'limit'),
+          cancellation: any(named: 'cancellation'),
+        ),
+      ).thenAnswer((_) async => const Result.success(MessageBatch(items: <ChatMessage>[], hasMore: false)));
+      when(() => chatRepo.sendMessage('conv-2', 'Tin cần đối soát')).thenAnswer((_) async {
+        sendCalls++;
+        if (sendCalls == 1) return const Result.failure(TimeoutFailure(isMutation: true));
+        return Result.success(
+          ChatMessage(
+            id: 'msg-srv-2',
+            senderId: 'p-1',
+            body: 'Tin cần đối soát',
+            createdAt: DateTime.utc(2026, 12, 8, 5),
           ),
         );
-        when(
-          () => chatRepo.getMessages(
-            'conv-mismatch',
-            before: any(named: 'before'),
-            limit: any(named: 'limit'),
-            cancellation: any(named: 'cancellation'),
-          ),
-        ).thenAnswer((_) async => const Result.success(MessageBatch(items: <ChatMessage>[], hasMore: false)));
+      });
 
-        final mismatchBloc = ChatThreadBloc(
-          getConversation: GetConversation(chatRepo),
-          getMessages: GetMessages(chatRepo),
-          sendMessage: SendMessage(chatRepo),
-          editMessage: EditMessage(chatRepo),
-          deleteMessage: DeleteMessage(chatRepo),
-          markRead: MarkConversationRead(chatRepo),
-          chatRepository: chatRepo,
-          pollInterval: const Duration(minutes: 5),
-        );
-        addTearDown(mismatchBloc.close);
-        mismatchBloc.add(const ChatThreadStarted(conversationId: 'conv-mismatch', myUserId: 'p-1'));
-        await Future<void>.delayed(const Duration(milliseconds: 20));
-        expect(mismatchBloc.state.status, LoadStatus.failure);
-        expect(mismatchBloc.state.failure, isA<ForbiddenFailure>());
+      final bloc = ChatThreadBloc(
+        getConversation: GetConversation(chatRepo),
+        getMessages: GetMessages(chatRepo),
+        sendMessage: SendMessage(chatRepo),
+        editMessage: EditMessage(chatRepo),
+        deleteMessage: DeleteMessage(chatRepo),
+        markRead: MarkConversationRead(chatRepo),
+        chatRepository: chatRepo,
+        pollInterval: const Duration(minutes: 5),
+      );
+      addTearDown(bloc.close);
 
-        // NEW-C02 & NEW-C03: Archived thread + TimeoutFailure -> unknown -> retry blocked -> refresh -> failed -> retry unarchives.
-        when(() => chatRepo.getConversation('conv-2', cancellation: any(named: 'cancellation'))).thenAnswer(
-          (_) async => const Result.success(
-            Conversation(
-              id: 'conv-2',
-              otherUserId: 'gv-1',
-              otherName: 'Cô Lan',
-              studentId: 'stu-1',
-              studentName: 'An',
-              archived: true,
-            ),
-          ),
-        );
-        when(
-          () => chatRepo.getMessages(
-            'conv-2',
-            before: any(named: 'before'),
-            limit: any(named: 'limit'),
-            cancellation: any(named: 'cancellation'),
-          ),
-        ).thenAnswer((_) async => const Result.success(MessageBatch(items: <ChatMessage>[], hasMore: false)));
-        when(() => chatRepo.sendMessage('conv-2', 'Tin cần đối soát')).thenAnswer((_) async {
-          sendCalls++;
-          if (sendCalls == 1) return const Result.failure(TimeoutFailure(isMutation: true));
-          return Result.success(
-            ChatMessage(
-              id: 'msg-srv-2',
-              senderId: 'p-1',
-              body: 'Tin cần đối soát',
-              createdAt: DateTime.utc(2026, 12, 8, 5),
-            ),
-          );
-        });
+      bloc.add(const ChatThreadStarted(conversationId: 'conv-2', myUserId: 'p-1'));
+      await Future<void>.delayed(const Duration(milliseconds: 20));
+      bloc.add(const ChatMessageSubmitted('Tin cần đối soát'));
+      await Future<void>.delayed(const Duration(milliseconds: 20));
 
-        final bloc = ChatThreadBloc(
-          getConversation: GetConversation(chatRepo),
-          getMessages: GetMessages(chatRepo),
-          sendMessage: SendMessage(chatRepo),
-          editMessage: EditMessage(chatRepo),
-          deleteMessage: DeleteMessage(chatRepo),
-          markRead: MarkConversationRead(chatRepo),
-          chatRepository: chatRepo,
-          pollInterval: const Duration(minutes: 5),
-        );
-        addTearDown(bloc.close);
+      final localKey = bloc.state.items.single.key;
+      expect(bloc.state.items.single.delivery, DeliveryState.unknown);
 
-        bloc.add(const ChatThreadStarted(conversationId: 'conv-2', myUserId: 'p-1'));
-        await Future<void>.delayed(const Duration(milliseconds: 20));
-        bloc.add(const ChatMessageSubmitted('Tin cần đối soát'));
-        await Future<void>.delayed(const Duration(milliseconds: 20));
+      // Blind retry while DeliveryState.unknown must be ignored (no duplicate POST!).
+      bloc.add(ChatMessageRetried(localKey));
+      await Future<void>.delayed(const Duration(milliseconds: 20));
+      expect(sendCalls, 1);
 
-        final localKey = bloc.state.items.single.key;
-        expect(bloc.state.items.single.delivery, DeliveryState.unknown);
+      // Reconcile refresh sees message was NOT saved on server -> unlocks DeliveryState.failed.
+      bloc.add(const ChatThreadRefreshed());
+      await Future<void>.delayed(const Duration(milliseconds: 20));
+      expect(bloc.state.items.single.delivery, DeliveryState.failed);
 
-        // Blind retry while DeliveryState.unknown must be ignored (no duplicate POST!).
-        bloc.add(ChatMessageRetried(localKey));
-        await Future<void>.delayed(const Duration(milliseconds: 20));
-        expect(sendCalls, 1);
-
-        // Reconcile refresh sees message was NOT saved on server -> unlocks DeliveryState.failed.
-        bloc.add(const ChatThreadRefreshed());
-        await Future<void>.delayed(const Duration(milliseconds: 20));
-        expect(bloc.state.items.single.delivery, DeliveryState.failed);
-
-        // Now manual retry succeeds and clears archived flag!
-        bloc.add(ChatMessageRetried(localKey));
-        await Future<void>.delayed(const Duration(milliseconds: 20));
-        expect(sendCalls, 2);
-        expect(bloc.state.items.single.delivery, DeliveryState.sent);
-        expect(bloc.state.conversation?.archived, isFalse);
-        expect(bloc.state.archived, isFalse);
-      },
-    );
+      // Now manual retry succeeds and clears archived flag!
+      bloc.add(ChatMessageRetried(localKey));
+      await Future<void>.delayed(const Duration(milliseconds: 20));
+      expect(sendCalls, 2);
+      expect(bloc.state.items.single.delivery, DeliveryState.sent);
+      expect(bloc.state.conversation?.archived, isFalse);
+      expect(bloc.state.archived, isFalse);
+    });
   });
 }

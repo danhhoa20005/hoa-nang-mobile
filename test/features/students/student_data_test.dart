@@ -240,9 +240,8 @@ void main() {
       expect(page.valueOrNull?.hasMore, isTrue);
       expect(page.valueOrNull?.total, 2);
 
-      when(
-        () => client.get(ApiEndpoints.student('s-other'), cancellation: any(named: 'cancellation')),
-      ).thenThrow(const AppException(NotFoundFailure()));
+      when(() => client.get(ApiEndpoints.student('s-other'), cancellation: any(named: 'cancellation')))
+          .thenThrow(const AppException(NotFoundFailure()));
       final err = await repo.getStudentDetail('s-other');
       expect(err.failureOrNull, isA<NotFoundFailure>());
     });

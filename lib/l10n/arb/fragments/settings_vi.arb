@@ -69,7 +69,7 @@
   "settingsPrivacyContactTitle": "Yêu cầu chỉnh sửa hoặc hỗ trợ",
   "settingsPrivacyContactBody": "Khi cần cập nhật quyền truy cập, cấp lại mật khẩu hoặc xóa tài khoản, vui lòng liên hệ trực tiếp văn phòng nhà trường.",
   "settingsPrivacyDeletionTitle": "Quyền dữ liệu & xóa tài khoản",
-  "settingsPrivacyDeletionBody": "Tài khoản người lớn (phụ huynh, giáo viên, nhân sự) do nhà trường cấp có thể yêu cầu khóa hoặc xóa qua văn phòng nhà trường hoặc đường dẫn xóa tài khoản chính thức. Hồ sơ học sinh, điểm danh và sức khỏe do nhà trường quản lý theo quy định lưu trữ giáo dục và không tự động bị xóa khi khóa tài khoản phụ huynh.",
+  "settingsPrivacyDeletionBody": "Tài khoản người lớn (phụ huynh, giáo viên, nhân sự) do nhà trường cấp: (1) Tạm khóa tài khoản đình chỉ ngay quyền đăng nhập trên mọi thiết bị nhưng giữ nguyên dữ liệu; (2) Yêu cầu xóa tài khoản sẽ xóa thông tin tài khoản cá nhân theo quy trình xác minh của nhà trường. Hồ sơ học sinh, điểm danh và sức khỏe của trẻ được nhà trường lưu giữ theo thời hạn pháp luật giáo dục quy định và không tự động bị xóa khi khóa hoặc xóa tài khoản phụ huynh.",
   "settingsOfficialLinksTitle": "Liên kết chính thức của nhà trường",
   "settingsOfficialLinksNotConfigured": "Các trang thông tin trực tuyến (Chính sách quyền riêng tư, Điều khoản, Hỗ trợ, Yêu cầu xóa tài khoản) hiện chưa được cấu hình. Vui lòng liên hệ văn phòng nhà trường khi cần văn bản đầy đủ.",
   "settingsLinkPrivacyPolicy": "Chính sách quyền riêng tư (Web)",
@@ -392,5 +392,13 @@
   "menuSubStaffLeave": "Tạo & theo dõi đơn nghỉ phép",
   "menuSubPayroll": "Chi tiết lương & phụ cấp tháng",
   "menuSubTabDestination": "Mở nhanh phân hệ chính",
-  "shellBackAgainToExit": "Vuốt hoặc bấm Quay lại lần nữa để thoát ứng dụng"
+  "shellBackAgainToExit": "Vuốt hoặc bấm Quay lại lần nữa để thoát ứng dụng",
+  "settingsOpenExternalLink": "Mở trang web",
+  "settingsExternalLinkOpenFailed": "Không mở được trình duyệt ngoài. Đã hỗ trợ sao chép địa chỉ liên kết.",
+  "settingsDataRightsRowTitle": "Quyền dữ liệu, tạm khóa & xóa tài khoản",
+  "settingsDataRightsRowSubtitle": "Phân biệt tạm khóa, xóa dữ liệu cá nhân và thời hạn lưu trữ hồ sơ trường",
+  "settingsPrivacyLockOutcomeTitle": "1. Tạm khóa / thu hồi quyền đăng nhập",
+  "settingsPrivacyLockOutcomeBody": "Đình chỉ ngay lập tức phiên đăng nhập hiện tại trên mọi thiết bị (khi mất máy hoặc tạm ngừng công tác/theo học), có thể khôi phục khi văn phòng nhà trường xác minh.",
+  "settingsPrivacyEraseOutcomeTitle": "2. Xóa tài khoản cá nhân & lưu giữ hồ sơ học vụ",
+  "settingsPrivacyEraseOutcomeBody": "Xóa thông tin tài khoản người dùng sau khi đối chiếu danh tính. Các hồ sơ bắt buộc theo quy định giáo dục và kế toán (học bạ, điểm danh, bàn giao trẻ, chứng từ học phí) được lưu trữ theo thời hạn luật định của nhà trường."
 }

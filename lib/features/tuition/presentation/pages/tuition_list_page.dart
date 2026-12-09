@@ -86,9 +86,9 @@ class _TuitionListView extends StatelessWidget {
             Expanded(
               child: BlocConsumer<TuitionListBloc, TuitionListState>(
                 listenWhen: (a, b) => b.failure != null && a.failure != b.failure && b.status == LoadStatus.success,
-                listener: (context, state) => ScaffoldMessenger.of(
-                  context,
-                ).showSnackBar(SnackBar(content: Text(failureMessage(l10n, state.failure!)))),
+                listener: (context, state) =>
+                    ScaffoldMessenger.of(context)
+                        .showSnackBar(SnackBar(content: Text(failureMessage(l10n, state.failure!)))),
                 builder: (context, state) => AsyncContent(
                   status: state.status,
                   failure: state.failure,
@@ -191,9 +191,8 @@ class _InvoiceListState extends State<_InvoiceList> {
     final latest = scopedInvoices.isNotEmpty
         ? scopedInvoices.first
         : (state.invoices.isNotEmpty ? state.invoices.first : null);
-    final mutedBody = Theme.of(
-      context,
-    ).textTheme.bodySmall?.copyWith(color: Theme.of(context).colorScheme.onSurfaceVariant, height: 1.45);
+    final mutedBody = Theme.of(context).textTheme.bodySmall
+        ?.copyWith(color: Theme.of(context).colorScheme.onSurfaceVariant, height: 1.45);
 
     return ListView(
       physics: const AlwaysScrollableScrollPhysics(),

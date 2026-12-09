@@ -537,7 +537,7 @@ class _AttendanceStatusRow extends StatelessWidget {
           ),
           const SizedBox(width: AppSpacing.xs),
           Expanded(
-            child: AppReadableText(text, style: Theme.of(context).textTheme.titleSmall, minSingleLineScale: 0.78),
+            child: AppReadableText(text, style: Theme.of(context).textTheme.titleSmall, minSingleLineScale: 0.88),
           ),
           Icon(Icons.chevron_right_rounded, color: Theme.of(context).colorScheme.onSurfaceVariant),
         ],

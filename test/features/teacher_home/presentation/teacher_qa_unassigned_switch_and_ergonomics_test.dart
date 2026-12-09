@@ -72,9 +72,8 @@ void main() {
       final repo = _MockTeacherHomeRepo();
       final slowClassB = Completer<Result<ClassOverview>>();
 
-      when(
-        () => repo.getUnreadNotificationCount(cancellation: any(named: 'cancellation')),
-      ).thenAnswer((_) async => const Result.success(1));
+      when(() => repo.getUnreadNotificationCount(cancellation: any(named: 'cancellation')))
+          .thenAnswer((_) async => const Result.success(1));
       when(
         () => repo.getTodayCareOverview(
           any(),
@@ -93,15 +92,12 @@ void main() {
           PickupOverview(totalStudents: 20, presentCount: 18, departedCount: 2, waitingCount: 16),
         ),
       );
-      when(
-        () => repo.getPendingLeaves(any(), cancellation: any(named: 'cancellation')),
-      ).thenAnswer((_) async => const Result.success([]));
-      when(
-        () => repo.getDietaryAlerts(any(), cancellation: any(named: 'cancellation')),
-      ).thenAnswer((_) async => const Result.success(DietaryAlertsOverview(classroomName: 'MGB3C', count: 1)));
-      when(
-        () => repo.getOperationalAlerts(cancellation: any(named: 'cancellation')),
-      ).thenAnswer((_) async => const Result.success([]));
+      when(() => repo.getPendingLeaves(any(), cancellation: any(named: 'cancellation')))
+          .thenAnswer((_) async => const Result.success([]));
+      when(() => repo.getDietaryAlerts(any(), cancellation: any(named: 'cancellation')))
+          .thenAnswer((_) async => const Result.success(DietaryAlertsOverview(classroomName: 'MGB3C', count: 1)));
+      when(() => repo.getOperationalAlerts(cancellation: any(named: 'cancellation')))
+          .thenAnswer((_) async => const Result.success([]));
       when(() => repo.getClassOverview(any(), cancellation: any(named: 'cancellation'))).thenAnswer((inv) {
         final cid = inv.positionalArguments.first as String;
         if (cid == 'cls-B') return slowClassB.future;

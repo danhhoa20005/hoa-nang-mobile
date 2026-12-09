@@ -68,9 +68,8 @@ void main() {
     test('GuardDashboardBloc: đóng khi tải tổng quan hoặc tạo sự cố đang chờ không ném StateError', () async {
       final dashCompleter = Completer<Result<GuardDashboardSummary>>();
       final incidentCompleter = Completer<Result<GuardIncident>>();
-      when(
-        () => repo.getEmergencyMode(cancellation: any(named: 'cancellation')),
-      ).thenAnswer((_) async => const Result.success(null));
+      when(() => repo.getEmergencyMode(cancellation: any(named: 'cancellation')))
+          .thenAnswer((_) async => const Result.success(null));
       when(
         () => repo.getDashboard(
           dateKey: any(named: 'dateKey'),
@@ -83,9 +82,8 @@ void main() {
           cancellation: any(named: 'cancellation'),
         ),
       ).thenAnswer((_) async => const Result.success([]));
-      when(
-        () => repo.getIncidents(cancellation: any(named: 'cancellation')),
-      ).thenAnswer((_) async => const Result.success([]));
+      when(() => repo.getIncidents(cancellation: any(named: 'cancellation')))
+          .thenAnswer((_) async => const Result.success([]));
       when(
         () => repo.getDeliveries(
           dateKey: any(named: 'dateKey'),
@@ -186,9 +184,8 @@ void main() {
       final checkoutCompleter = Completer<Result<GuardVisitor>>();
       final acceptCompleter = Completer<Result<GuardShiftHandover>>();
 
-      when(
-        () => repo.getPickupClassrooms(cancellation: any(named: 'cancellation')),
-      ).thenAnswer((_) => classroomsCompleter.future);
+      when(() => repo.getPickupClassrooms(cancellation: any(named: 'cancellation')))
+          .thenAnswer((_) => classroomsCompleter.future);
       when(
         () => repo.getGateEvents(
           dateKey: any(named: 'dateKey'),
@@ -208,30 +205,26 @@ void main() {
           cancellation: any(named: 'cancellation'),
         ),
       ).thenAnswer((_) => visitorsCompleter.future);
-      when(
-        () => repo.getExpectedOrders(cancellation: any(named: 'cancellation')),
-      ).thenAnswer((_) async => const Result.success([]));
+      when(() => repo.getExpectedOrders(cancellation: any(named: 'cancellation')))
+          .thenAnswer((_) async => const Result.success([]));
       when(
         () => repo.getDeliveries(
           dateKey: any(named: 'dateKey'),
           cancellation: any(named: 'cancellation'),
         ),
       ).thenAnswer((_) async => const Result.success([]));
-      when(
-        () => repo.getEmergencyMode(cancellation: any(named: 'cancellation')),
-      ).thenAnswer((_) async => const Result.success(null));
-      when(
-        () => repo.getIncidents(cancellation: any(named: 'cancellation')),
-      ).thenAnswer((_) => incidentsCompleter.future);
+      when(() => repo.getEmergencyMode(cancellation: any(named: 'cancellation')))
+          .thenAnswer((_) async => const Result.success(null));
+      when(() => repo.getIncidents(cancellation: any(named: 'cancellation')))
+          .thenAnswer((_) => incidentsCompleter.future);
       when(
         () => repo.getHandovers(
           dateKey: any(named: 'dateKey'),
           cancellation: any(named: 'cancellation'),
         ),
       ).thenAnswer((_) async => const Result.success([]));
-      when(
-        () => repo.getReceivers(cancellation: any(named: 'cancellation')),
-      ).thenAnswer((_) async => const Result.success([]));
+      when(() => repo.getReceivers(cancellation: any(named: 'cancellation')))
+          .thenAnswer((_) async => const Result.success([]));
       when(() => repo.resolveQrCode(any())).thenAnswer((_) => qrCompleter.future);
       when(() => repo.checkoutVisitor(any())).thenAnswer((_) => checkoutCompleter.future);
       when(

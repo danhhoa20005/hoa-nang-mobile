@@ -378,9 +378,8 @@ class StudentPickersSection extends StatelessWidget {
                         if (picker.relationship.isNotEmpty)
                           Text(
                             PreschoolEnums.pickerRelationLabel(picker.relationship, locale),
-                            style: Theme.of(
-                              context,
-                            ).textTheme.bodySmall?.copyWith(color: Theme.of(context).colorScheme.onSurfaceVariant),
+                            style: Theme.of(context).textTheme.bodySmall
+                                ?.copyWith(color: Theme.of(context).colorScheme.onSurfaceVariant),
                           ),
                         if (picker.phone.isNotEmpty) Text(picker.phone, style: Theme.of(context).textTheme.bodyMedium),
                       ],
@@ -477,6 +476,7 @@ class StudentHealthRecordsSection extends StatelessWidget {
     super.key,
     required this.detail,
     this.canMutate = false,
+    this.mutationLocked = false,
     this.onAddGrowth,
     this.onDeleteGrowth,
     this.onAddVaccination,
@@ -485,6 +485,7 @@ class StudentHealthRecordsSection extends StatelessWidget {
 
   final StudentDetail detail;
   final bool canMutate;
+  final bool mutationLocked;
   final VoidCallback? onAddGrowth;
   final ValueChanged<GrowthRecord>? onDeleteGrowth;
   final VoidCallback? onAddVaccination;
@@ -569,7 +570,7 @@ class StudentHealthRecordsSection extends StatelessWidget {
             icon: actionIcon,
             variant: AppButtonVariant.tonal,
             expand: false,
-            onPressed: onAction,
+            onPressed: mutationLocked ? null : onAction,
           ),
         ],
       ),
@@ -622,7 +623,7 @@ class StudentHealthRecordsSection extends StatelessWidget {
           IconButton(
             tooltip: l10n.rdClsGrowthDeleteTitle,
             constraints: const BoxConstraints(minWidth: AppSizes.minTouch, minHeight: AppSizes.minTouch),
-            onPressed: () => onDeleteGrowth!(g),
+            onPressed: mutationLocked ? null : () => onDeleteGrowth!(g),
             icon: Icon(Icons.delete_outline_rounded, color: theme.colorScheme.error),
           ),
       ],
@@ -682,7 +683,7 @@ class StudentHealthRecordsSection extends StatelessWidget {
           IconButton(
             tooltip: l10n.rdClsVaxDeleteTitle,
             constraints: const BoxConstraints(minWidth: AppSizes.minTouch, minHeight: AppSizes.minTouch),
-            onPressed: () => onDeleteVaccination!(v),
+            onPressed: mutationLocked ? null : () => onDeleteVaccination!(v),
             icon: Icon(Icons.delete_outline_rounded, color: theme.colorScheme.error),
           ),
       ],

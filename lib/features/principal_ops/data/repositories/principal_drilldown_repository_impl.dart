@@ -101,9 +101,9 @@ class PrincipalDrilldownRepositoryImpl implements PrincipalDrilldownRepository {
           ApiEndpoints.reports,
           query: {'limit': limit, if (reportType != null && reportType.isNotEmpty) 'reportType': reportType},
         );
-        return requireDataList(
-          body,
-        ).map(PrincipalModuleDrilldownMapper.savedReportSummaryFromJson).toList(growable: false);
+        return requireDataList(body)
+            .map(PrincipalModuleDrilldownMapper.savedReportSummaryFromJson)
+            .toList(growable: false);
       });
 
   @override

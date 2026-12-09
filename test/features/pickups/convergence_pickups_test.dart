@@ -124,9 +124,8 @@ void main() {
       when(
         () => pickupRepo.cancelPickup(pickupId: 'p1', reason: 'Đổi kế hoạch'),
       ).thenAnswer((_) async => const Result.failure(ConflictFailure(message: 'Lịch đón đã được giáo viên xác nhận')));
-      when(
-        () => studentRepo.getStudentDetail('s1', cancellation: any(named: 'cancellation')),
-      ).thenAnswer((_) async => const Result.success(StudentDetail(summary: _childA)));
+      when(() => studentRepo.getStudentDetail('s1', cancellation: any(named: 'cancellation')))
+          .thenAnswer((_) async => const Result.success(StudentDetail(summary: _childA)));
       when(
         () => pickupRepo.getPickups(
           studentId: 's1',
@@ -239,9 +238,8 @@ void main() {
     final createBloc = _MockCreatePickupBloc();
     final parentBloc = _MockParentPickupBloc();
 
-    when(
-      () => childBloc.state,
-    ).thenReturn(const ChildSelectorState(status: LoadStatus.success, children: [_childA], selectedId: 's1'));
+    when(() => childBloc.state)
+        .thenReturn(const ChildSelectorState(status: LoadStatus.success, children: [_childA], selectedId: 's1'));
     when(() => createBloc.state).thenReturn(
       const CreatePickupState(
         studentId: 's1',

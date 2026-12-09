@@ -51,12 +51,10 @@ void main() {
     blocTest<ParentCareBloc, ParentCareState>(
       'gộp 2 nguồn thành công và chỉ gắn lưu ý riêng đúng studentId',
       setUp: () {
-        when(
-          () => repo.getClassCareReports('c1', cancellation: any(named: 'cancellation')),
-        ).thenAnswer((_) async => const Result.success([_classReport]));
-        when(
-          () => repo.getStudentDailyReports('s1', cancellation: any(named: 'cancellation')),
-        ).thenAnswer((_) async => const Result.success([_personalReport]));
+        when(() => repo.getClassCareReports('c1', cancellation: any(named: 'cancellation')))
+            .thenAnswer((_) async => const Result.success([_classReport]));
+        when(() => repo.getStudentDailyReports('s1', cancellation: any(named: 'cancellation')))
+            .thenAnswer((_) async => const Result.success([_personalReport]));
       },
       build: build,
       act: (b) => b.add(const ParentCareStudentChanged(studentId: 's1', classroomId: 'c1')),
@@ -74,12 +72,10 @@ void main() {
     blocTest<ParentCareBloc, ParentCareState>(
       'lỗi từng nguồn độc lập: sổ lớp lỗi vẫn hiển thị nhật ký riêng nhưng KHÔNG tăng lastUpdated (PT-04)',
       setUp: () {
-        when(
-          () => repo.getClassCareReports('c1', cancellation: any(named: 'cancellation')),
-        ).thenAnswer((_) async => const Result.failure(ServerFailure(statusCode: 500)));
-        when(
-          () => repo.getStudentDailyReports('s1', cancellation: any(named: 'cancellation')),
-        ).thenAnswer((_) async => const Result.success([_personalReport]));
+        when(() => repo.getClassCareReports('c1', cancellation: any(named: 'cancellation')))
+            .thenAnswer((_) async => const Result.failure(ServerFailure(statusCode: 500)));
+        when(() => repo.getStudentDailyReports('s1', cancellation: any(named: 'cancellation')))
+            .thenAnswer((_) async => const Result.success([_personalReport]));
       },
       build: build,
       act: (b) => b.add(const ParentCareStudentChanged(studentId: 's1', classroomId: 'c1')),
@@ -95,9 +91,8 @@ void main() {
     blocTest<ParentCareBloc, ParentCareState>(
       'P-04: bảo toàn filterDateKey đã chọn khi đổi con và chặn gọi getStudentDailyReports khi tắt students',
       setUp: () {
-        when(
-          () => repo.getClassCareReports(any(), cancellation: any(named: 'cancellation')),
-        ).thenAnswer((_) async => const Result.success([_classReport]));
+        when(() => repo.getClassCareReports(any(), cancellation: any(named: 'cancellation')))
+            .thenAnswer((_) async => const Result.success([_classReport]));
       },
       build: () => ParentCareBloc(
         getClassReports: GetClassCareReports(repo),
@@ -123,12 +118,10 @@ void main() {
     blocTest<ParentCareBloc, ParentCareState>(
       'cả hai nguồn đều lỗi và chưa có dữ liệu → LoadStatus.failure',
       setUp: () {
-        when(
-          () => repo.getClassCareReports('c1', cancellation: any(named: 'cancellation')),
-        ).thenAnswer((_) async => const Result.failure(NetworkFailure()));
-        when(
-          () => repo.getStudentDailyReports('s1', cancellation: any(named: 'cancellation')),
-        ).thenAnswer((_) async => const Result.failure(NetworkFailure()));
+        when(() => repo.getClassCareReports('c1', cancellation: any(named: 'cancellation')))
+            .thenAnswer((_) async => const Result.failure(NetworkFailure()));
+        when(() => repo.getStudentDailyReports('s1', cancellation: any(named: 'cancellation')))
+            .thenAnswer((_) async => const Result.failure(NetworkFailure()));
       },
       build: build,
       act: (b) => b.add(const ParentCareStudentChanged(studentId: 's1', classroomId: 'c1')),
@@ -154,12 +147,10 @@ void main() {
           });
           return slowDaily.future;
         });
-        when(
-          () => repo.getClassCareReports('c2', cancellation: any(named: 'cancellation')),
-        ).thenAnswer((_) async => const Result.success([]));
-        when(
-          () => repo.getStudentDailyReports('s2', cancellation: any(named: 'cancellation')),
-        ).thenAnswer((_) async => const Result.success([]));
+        when(() => repo.getClassCareReports('c2', cancellation: any(named: 'cancellation')))
+            .thenAnswer((_) async => const Result.success([]));
+        when(() => repo.getStudentDailyReports('s2', cancellation: any(named: 'cancellation')))
+            .thenAnswer((_) async => const Result.success([]));
       },
       build: build,
       act: (b) async {

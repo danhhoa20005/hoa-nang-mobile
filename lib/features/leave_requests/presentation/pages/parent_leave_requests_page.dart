@@ -114,9 +114,9 @@ class _ParentLeaveRequestsView extends StatelessWidget {
           listeners: [
             BlocListener<LeaveRequestListBloc, LeaveRequestListState>(
               listenWhen: (a, b) => b.failure != null && a.failure != b.failure && b.status == LoadStatus.success,
-              listener: (context, state) => ScaffoldMessenger.of(
-                context,
-              ).showSnackBar(SnackBar(content: Text(failureMessage(l10n, state.failure!)))),
+              listener: (context, state) =>
+                  ScaffoldMessenger.of(context)
+                      .showSnackBar(SnackBar(content: Text(failureMessage(l10n, state.failure!)))),
             ),
             BlocListener<LeaveRequestListBloc, LeaveRequestListState>(
               listenWhen: (a, b) => a.cancelSuccessTick != b.cancelSuccessTick,

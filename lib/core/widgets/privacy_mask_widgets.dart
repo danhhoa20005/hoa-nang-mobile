@@ -98,13 +98,23 @@ class _PrivacyRevealButtonState extends State<PrivacyRevealButton> {
         icon: Icon(icon, size: AppSizes.icon),
       );
     }
-    return OutlinedButton.icon(
+    return OutlinedButton(
+      style: OutlinedButton.styleFrom(
+        padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm, vertical: AppSpacing.xs),
+        minimumSize: const Size(AppSizes.minTouch, AppSizes.minTouch),
+      ),
       onPressed: () {
         AppHaptics.selection();
         widget.onToggle();
       },
-      icon: Icon(icon, size: AppSizes.iconSm),
-      label: Text(label),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(icon, size: AppSizes.iconSm),
+          const SizedBox(width: AppSpacing.xs),
+          Flexible(child: Text(label, maxLines: 2, softWrap: true)),
+        ],
+      ),
     );
   }
 }

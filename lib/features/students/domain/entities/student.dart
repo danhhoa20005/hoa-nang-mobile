@@ -5,11 +5,18 @@ import 'package:equatable/equatable.dart';
 class StudentAllergyItem extends Equatable {
   const StudentAllergyItem({required this.allergen, this.severity = 'moderate', this.note = ''});
 
+  /// Kiểm tra xem mã mức độ dị ứng có thuộc tập chuẩn backend (`mild` | `moderate` | `severe` hoặc rỗng) hay không.
+  static bool isValidSeverity(String? raw) {
+    final trimmed = raw?.trim().toLowerCase() ?? '';
+    return trimmed.isEmpty || trimmed == 'mild' || trimmed == 'moderate' || trimmed == 'severe';
+  }
+
   /// Chuẩn hóa mã mức độ dị ứng hợp lệ theo enum backend (`mild` | `moderate` | `severe`).
   static String normalizeSeverity(String? raw) => switch (raw?.trim().toLowerCase()) {
     'mild' => 'mild',
+    'moderate' || '' || null => 'moderate',
     'severe' => 'severe',
-    _ => 'moderate',
+    _ => throw FormatException('Invalid allergy severity: "$raw"'),
   };
 
   final String allergen;
@@ -417,6 +424,7 @@ class CreateStudentInput extends Equatable {
     this.birthPlace = '',
     this.notes = '',
     this.parents = const [],
+    this.idempotencyKey,
   });
 
   final String classroomId;
@@ -432,6 +440,26 @@ class CreateStudentInput extends Equatable {
   final String birthPlace;
   final String notes;
   final List<StudentParentContact> parents;
+
+  /// Khóa khử trùng gửi qua HTTP header `Idempotency-Key` (tuyệt đối không đưa vào JSON body).
+  final String? idempotencyKey;
+
+  CreateStudentInput withIdempotencyKey(String key) => CreateStudentInput(
+    classroomId: classroomId,
+    fullName: fullName,
+    birthDateIso: birthDateIso,
+    gender: gender,
+    studentCode: studentCode,
+    healthInsuranceCode: healthInsuranceCode,
+    bloodType: bloodType,
+    address: address,
+    nationality: nationality,
+    ethnicity: ethnicity,
+    birthPlace: birthPlace,
+    notes: notes,
+    parents: parents,
+    idempotencyKey: key,
+  );
 
   Map<String, Object?> toJson() => {
     'classroomId': classroomId.trim(),
@@ -464,6 +492,7 @@ class CreateStudentInput extends Equatable {
     birthPlace,
     notes,
     parents,
+    idempotencyKey,
   ];
 }
 

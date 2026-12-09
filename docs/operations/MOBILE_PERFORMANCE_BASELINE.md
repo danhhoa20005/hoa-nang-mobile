@@ -1,6 +1,6 @@
 # KINDEXA MOBILE — BÁO CÁO CƠ SỞ KÍCH THƯỚC GÓI CÀI ĐẶT & HIỆU NĂNG VẬN HÀNH (`OPS-09`, `OPS-10`)
 
-- **Phiên bản đối chiếu:** `0.2.4+6` (Toolchain: Flutter `3.44.4`, Dart `3.12.2`, AGP `9.0.1`, Gradle `9.1.0` SHA-256 `b84e04fa...`, NDK `28.2.13676358`, Xcode `26.6` / iOS SDK `26.5`)
+- **Phiên bản đối chiếu:** `0.2.5+7` (Toolchain: Flutter `3.47.9`, Dart `3.13.7`, AGP `9.0.1`, Gradle `9.1.0` SHA-256 `b84e04fa...`, NDK `28.2.13676358`, Xcode `26.6` / iOS SDK `26.5`, `IPHONEOS_DEPLOYMENT_TARGET=15.0`)
 - **Liên kết kế thừa:** Mở rộng [08_PERFORMANCE_REPORT.md](../release_readiness/08_PERFORMANCE_REPORT.md) mà không trộn số liệu Debug với Release và không dùng kết quả VM/Simulator để tuyên bố đạt benchmark thiết bị vật lý.
 
 ---
@@ -20,11 +20,11 @@ Gói APK cài đặt nội bộ đa kiến trúc (`app-release.apk` Universal �
 | **Google Play Signed AAB** (`app-release.aab`, `APP_CHANNEL=store`) | Play Dynamic Delivery tách ABI + mật độ màn hình | Upload `~52–58 MB` / Tải về máy `arm64`: **`~22–26 MB`** (nén Brotli trên Play) | **`BLOCKED_EXTERNAL` (`HN-015`):** Bản dựng fail-closed khi chưa cấp production upload keystore của Tổ chức. |
 | **Apple App Store IPA** (App Thinning) | `arm64` iOS `15.0+` | **`BLOCKED_EXTERNAL` (`HN-005`)** | Chờ chứng chỉ Apple Distribution & Provisioning Profile để xuất App Thinning Size Report từ Xcode Archive. |
 
-### 1.2. Kiểm kê Chi tiết Cây Tài nguyên `assets/` (`207` tệp — `5,683,086 B` / `5.42 MiB`)
+### 1.2. Kiểm kê Chi tiết Cây Tài nguyên `assets/` (`230` tệp — `6,187,232 B` / `5.90 MiB`)
 
-| Nhóm Tài nguyên | Số tệp | Dung lượng chính xác | Trạng thái tham chiếu & Tối ưu | Quyết định Kỹ thuật (`OPS-09`) |
+| Nhóm Tài nguyên | Số tệp | Dung lượng chính xác | Trạng thái tham chiếu & Tối ưu | Quyết định Kỹ thuật (`OPS-09` & `HN9-017`) |
 |---|---:|---:|---|---|
-| `assets/kit/` | `83` | `3,816,614 B` (`3,727.2 KiB`) | `83/83` tham chiếu qua `HoaNangKitAssets` | Giữ nguyên cho `0.2.4+6` để bảo toàn `14/14` Golden `0.00%` pixel diff; lộ trình P2 chuyển PNG lớn sang lossless WebP ở bản nâng cấp giao diện kế tiếp (ước giảm thêm `~1.2–1.6 MB`). |
+| `assets/kit/` | `106` | `4,320,760 B` (`4,219.5 KiB`) | `106/106` tham chiếu qua `HoaNangKitAssets` | Đã bổ sung bộ 23 icon 2D đồng bộ cho `0.2.5+7` và bảo toàn `14/14` Golden `0.00%` pixel diff; tổng dung lượng `assets/` được khóa tự động `<= 6,500,000 B` qua `tools/verify_doc_inventory.py`. |
 | `assets/backgrounds/` | `10` | `675,310 B` (`659.5 KiB`) | Khai báo thư mục trong `pubspec.yaml` & `HoaNangKitAssets` | Giữ nguyên (tránh gãy loader nền Sáng/Tối; 2 SVG tối giản chỉ nặng tổng `734 B`). |
 | `assets/fonts/` | `6` | `631,981 B` (`617.2 KiB`) | `5` trọng lượng `Nunito` (`Regular`, `Medium`, `SemiBold`, `Bold`, `ExtraBold`) + `OFL.txt` | **Bắt buộc giữ đủ 5 weight** để hiển thị dấu tiếng Việt đồng nhất trên cả Android & iOS. |
 | `assets/branding/` | `30` | `498,674 B` (`487.0 KiB`) | Logo, huy hiệu & biểu trưng trường | Giữ nguyên, đã nén chuẩn qua Asset Pipeline. |

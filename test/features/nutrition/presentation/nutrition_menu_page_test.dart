@@ -568,9 +568,8 @@ void main() {
     );
     childController.add(c1State);
     await tester.pumpAndSettle();
-    verify(
-      () => nutritionBloc.add(const NutritionRequested(classroomId: 'c1', studentId: 's1', isTeacher: false)),
-    ).called(1);
+    verify(() => nutritionBloc.add(const NutritionRequested(classroomId: 'c1', studentId: 's1', isTeacher: false)))
+        .called(1);
 
     // Bé chuyển lớp (classroomId c1 -> c2, giữ nguyên id s1) -> ChildScope vẫn phát lại NutritionRequested(classroomId: 'c2')!
     const c2State = ChildSelectorState(
@@ -580,9 +579,8 @@ void main() {
     );
     childController.add(c2State);
     await tester.pumpAndSettle();
-    verify(
-      () => nutritionBloc.add(const NutritionRequested(classroomId: 'c2', studentId: 's1', isTeacher: false)),
-    ).called(1);
+    verify(() => nutritionBloc.add(const NutritionRequested(classroomId: 'c2', studentId: 's1', isTeacher: false)))
+        .called(1);
   });
 
   testWidgets('T-10: MealServingCard & ClassDayMealDetailSheet hiện "—" khi null và bảo toàn lỗi số liệu/dị ứng', (

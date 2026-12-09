@@ -40,9 +40,8 @@ void main() {
       Result<List<GuardPickupRecord>>? pickupsResult,
       Result<List<GuardShiftHandover>>? handoversResult,
     }) {
-      when(
-        () => repo.getEmergencyMode(cancellation: any(named: 'cancellation')),
-      ).thenAnswer((_) async => const Result.success(null));
+      when(() => repo.getEmergencyMode(cancellation: any(named: 'cancellation')))
+          .thenAnswer((_) async => const Result.success(null));
       when(
         () => repo.getDashboard(
           dateKey: any(named: 'dateKey'),
@@ -400,9 +399,8 @@ void main() {
         instructions: 'Sơ tán',
         status: 'active',
       );
-      when(
-        () => repo.getEmergencyMode(cancellation: any(named: 'cancellation')),
-      ).thenAnswer((_) async => const Result.failure(NetworkFailure(message: 'Mất mạng')));
+      when(() => repo.getEmergencyMode(cancellation: any(named: 'cancellation')))
+          .thenAnswer((_) async => const Result.failure(NetworkFailure(message: 'Mất mạng')));
       when(
         () => repo.getDashboard(
           dateKey: any(named: 'dateKey'),
@@ -415,9 +413,8 @@ void main() {
           cancellation: any(named: 'cancellation'),
         ),
       ).thenAnswer((_) async => const Result.success([]));
-      when(
-        () => repo.getIncidents(cancellation: any(named: 'cancellation')),
-      ).thenAnswer((_) async => const Result.success([]));
+      when(() => repo.getIncidents(cancellation: any(named: 'cancellation')))
+          .thenAnswer((_) async => const Result.success([]));
       when(
         () => repo.getDeliveries(
           dateKey: any(named: 'dateKey'),
@@ -486,9 +483,8 @@ void main() {
           cancellation: any(named: 'cancellation'),
         ),
       ).thenAnswer((_) async => const Result.failure(NetworkFailure(message: 'Mất mạng')));
-      when(
-        () => repo.getExpectedOrders(cancellation: any(named: 'cancellation')),
-      ).thenAnswer((_) async => const Result.success([]));
+      when(() => repo.getExpectedOrders(cancellation: any(named: 'cancellation')))
+          .thenAnswer((_) async => const Result.success([]));
       when(
         () => repo.getDeliveries(
           dateKey: '2026-12-04',
