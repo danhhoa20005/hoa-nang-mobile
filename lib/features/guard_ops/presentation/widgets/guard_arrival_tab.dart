@@ -19,9 +19,10 @@ import 'guard_gate_log_sheet.dart';
 /// chỉ hiển thị 4 số cuối + phân trang `"Tải thêm"`), ghi nhận 1 chạm bé **đến cổng** (`direction: 'arrival'` cứng)
 /// và lối mở **G12 Nhật ký cổng** đầy đủ.
 class GuardArrivalTab extends StatefulWidget {
-  const GuardArrivalTab({super.key, required this.state});
+  const GuardArrivalTab({super.key, required this.state, this.readOnly = false});
 
   final GuardGatePickupState state;
+  final bool readOnly;
 
   @override
   State<GuardArrivalTab> createState() => _GuardArrivalTabState();
@@ -95,8 +96,9 @@ class _GuardArrivalTabState extends State<GuardArrivalTab> {
             _StudentArrivalCard(
               student: student,
               busy: state.isSubmitting,
-              onRecordArrival: () =>
-                  bloc.add(GuardGateArrivalRecorded(studentId: student.id, studentName: student.fullName)),
+              onRecordArrival: widget.readOnly || state.unknownOutcome
+                  ? null
+                  : () => bloc.add(GuardGateArrivalRecorded(studentId: student.id, studentName: student.fullName)),
             ),
             const SizedBox(height: AppSpacing.xs),
           ],
@@ -154,7 +156,7 @@ class _StudentArrivalCard extends StatelessWidget {
 
   final GuardStudentSummary student;
   final bool busy;
-  final VoidCallback onRecordArrival;
+  final VoidCallback? onRecordArrival;
 
   @override
   Widget build(BuildContext context) {

@@ -27,12 +27,29 @@ abstract final class AuthMapper {
       fullName: profile.strOr('fullName'),
       phone: profile.strOr('phone'),
       email: profile.strOr('email'),
-      linkedStudentIds: parentInfo.strList('studentIds'),
+      linkedStudentIds: _linkedStudentIds(parentInfo['studentIds']),
       campus: employee.strOr('campus'),
       employeeCode: employeeCode,
       position: employee.strOr('position'),
       departmentName: employee.strOr('departmentName'),
     );
+  }
+
+  // Thiếu/null/sai schema không có nghĩa phụ huynh đã mất toàn bộ liên kết.
+  // Chỉ danh sách ID đầy đủ, hợp lệ mới được dùng làm giới hạn scope của phiên.
+  static List<String>? _linkedStudentIds(Object? raw) {
+    if (raw is! List<Object?>) return null;
+    final ids = <String>{};
+    for (final item in raw) {
+      final value = switch (item) {
+        String() => item,
+        Map<String, Object?>() => item['_id'] ?? item['id'],
+        _ => null,
+      };
+      if (value is! String || value.trim().isEmpty) return null;
+      ids.add(value.trim());
+    }
+    return List<String>.unmodifiable(ids.toList()..sort());
   }
 
   static Tenant tenant(JsonMap json) {

@@ -1,0 +1,343 @@
+{
+  "schema_version": 1,
+  "assessment_date_vietnam": "2026-12-09",
+  "repository": "danhhoa20005/kindexa",
+  "scope": "Mobile client, existing APIs, UI/UX, mobile tests/tooling/CI only; no backend implementation.",
+  "branch": "codex/kindexa-developer-remediation",
+  "audit_base": "9c9cc7f0deb7463d459aaf276952f933e1131767",
+  "integrated_developer_base": "45d9c0056e1675c86375b076370c2d71f07f4afd",
+  "implementation_commit": null,
+  "local_full_gate": {
+    "status": "PASS",
+    "exit_code": 0,
+    "command": "CI=true BOT=true TZ=UTC bash tools/run_quality_gates.sh --full",
+    "environment": {
+      "os": "Debian GNU/Linux 13 (trixie)",
+      "flutter": "3.47.9",
+      "dart": "3.13.7",
+      "framework_revision": "c197ca5199e9ee5661e865596c9c07294dfab51c",
+      "engine_revision": "89c39edfdfae2949f6806e4a315c0c08522238b7",
+      "sdk_checkout_channel": "[user-branch]",
+      "timezone": "UTC",
+      "test_randomize_ordering_seed": 0,
+      "concurrency": 2
+    },
+    "recorded_at_utc": "2026-12-09T11:07:30.206060+00:00",
+    "git_head_during_run": "45d9c0056e1675c86375b076370c2d71f07f4afd",
+    "working_tree_dirty_during_run": true,
+    "tracked_diff_sha256_after_run": "8375000894601445c6cd438cf860267ff92ee714f3a94c2703b4ff6c224cb21d",
+    "source_manifest": "source-manifest.json",
+    "source_manifest_sha256": "c88bbab40d4034eb74ac0e629e5bb9e2ff99eade23c65fe0fcf6ac5463853e6e",
+    "changed_source_test_tool_workflow_files": 98,
+    "interpretation": "This local run used the base plus the exact changed input hashes in source-manifest.json. It is not a test run of the unmodified base commit. Documentation-only finalization is outside this input manifest.",
+    "log_sha256": "de5260763a19c43f79faf5b6ab694a47a7a6aed5b4be006a112d518fd9132a1e",
+    "tests": {
+      "non_golden": {
+        "passed": 1727,
+        "failed": 0
+      },
+      "golden": {
+        "passed": 14,
+        "failed": 0,
+        "png_comparisons": 16,
+        "tolerance_percent": 0
+      },
+      "timezone_Asia_Ho_Chi_Minh": {
+        "passed": 5,
+        "failed": 0
+      },
+      "timezone_America_Los_Angeles": {
+        "passed": 5,
+        "failed": 0
+      }
+    },
+    "static": {
+      "format_files": 1268,
+      "format_changes": 0,
+      "analyzer_issues": 0,
+      "architecture_violations": 0,
+      "file_cycles": 0,
+      "feature_cycles": 0,
+      "new_or_regressed_structural_violations": 0
+    },
+    "mutation_controls": {
+      "selected_mutants_killed": 8,
+      "selected_mutants_total": 8,
+      "requires_positive_control_and_specific_failure": true,
+      "scope": "Selected controls, not repository-wide mutation testing."
+    },
+    "coverage": {
+      "status": "PASS",
+      "lcov_sha256": "9c1f053257f7cf6451256bdcd7ea99c9ce92a11db8c5597142a1676b9c75b76f",
+      "measurements": {
+        "features": {
+          "accounting_ops": {
+            "lf": 6588,
+            "lh": 5778,
+            "pct": 87.7
+          },
+          "announcements": {
+            "lf": 600,
+            "lh": 508,
+            "pct": 84.67
+          },
+          "app_update": {
+            "lf": 776,
+            "lh": 677,
+            "pct": 87.24
+          },
+          "attendance": {
+            "lf": 1701,
+            "lh": 1493,
+            "pct": 87.77
+          },
+          "auth": {
+            "lf": 1307,
+            "lh": 1216,
+            "pct": 93.04
+          },
+          "chat": {
+            "lf": 2327,
+            "lh": 1924,
+            "pct": 82.68
+          },
+          "classrooms": {
+            "lf": 2727,
+            "lh": 2218,
+            "pct": 81.33
+          },
+          "daily_care": {
+            "lf": 2307,
+            "lh": 1911,
+            "pct": 82.83
+          },
+          "feedback": {
+            "lf": 385,
+            "lh": 315,
+            "pct": 81.82
+          },
+          "guard_ops": {
+            "lf": 5655,
+            "lh": 4884,
+            "pct": 86.37
+          },
+          "health": {
+            "lf": 832,
+            "lh": 743,
+            "pct": 89.3
+          },
+          "hr_ops": {
+            "lf": 6573,
+            "lh": 5314,
+            "pct": 80.85
+          },
+          "kitchen_ops": {
+            "lf": 6234,
+            "lh": 5080,
+            "pct": 81.49
+          },
+          "leave_requests": {
+            "lf": 971,
+            "lh": 856,
+            "pct": 88.16
+          },
+          "notifications": {
+            "lf": 1408,
+            "lh": 1223,
+            "pct": 86.86
+          },
+          "nutrition": {
+            "lf": 1852,
+            "lh": 1485,
+            "pct": 80.18
+          },
+          "parent_home": {
+            "lf": 1584,
+            "lh": 1366,
+            "pct": 86.24
+          },
+          "personal_profile": {
+            "lf": 865,
+            "lh": 712,
+            "pct": 82.31
+          },
+          "pickups": {
+            "lf": 2906,
+            "lh": 2546,
+            "pct": 87.61
+          },
+          "principal_ops": {
+            "lf": 8231,
+            "lh": 7070,
+            "pct": 85.89
+          },
+          "profile_requests": {
+            "lf": 1379,
+            "lh": 1156,
+            "pct": 83.83
+          },
+          "settings": {
+            "lf": 1972,
+            "lh": 1595,
+            "pct": 80.88
+          },
+          "staff_payroll": {
+            "lf": 797,
+            "lh": 649,
+            "pct": 81.43
+          },
+          "staff_tasks": {
+            "lf": 912,
+            "lh": 751,
+            "pct": 82.35
+          },
+          "staff_timekeeping": {
+            "lf": 1849,
+            "lh": 1518,
+            "pct": 82.1
+          },
+          "students": {
+            "lf": 616,
+            "lh": 564,
+            "pct": 91.56
+          },
+          "teacher_home": {
+            "lf": 1188,
+            "lh": 1031,
+            "pct": 86.78
+          },
+          "tuition": {
+            "lf": 1027,
+            "lh": 844,
+            "pct": 82.18
+          }
+        },
+        "risk_domains": {
+          "note": "Additional transparent denominator, reported separately from the historical critical_paths tier. Existing per-feature ratchets remain enforced; this is not a 90% critical-path claim.",
+          "safety_money": {
+            "lf": 17654,
+            "lh": 15108,
+            "pct": 85.58
+          },
+          "safety_money_features": [
+            "guard_ops",
+            "accounting_ops",
+            "health",
+            "nutrition",
+            "classrooms"
+          ]
+        },
+        "tiers": {
+          "critical_paths": {
+            "lf": 6406,
+            "lh": 5812,
+            "pct": 90.73
+          },
+          "domain_data_bloc": {
+            "lf": 26474,
+            "lh": 23182,
+            "pct": 87.57
+          },
+          "handwritten": {
+            "lf": 74548,
+            "lh": 63739,
+            "pct": 85.5
+          },
+          "total": {
+            "lf": 86696,
+            "lh": 69674,
+            "pct": 80.37
+          }
+        }
+      },
+      "floors": {
+        "tiers": {
+          "total": 78.5,
+          "handwritten": 84.0,
+          "domain_data_bloc": 85.5,
+          "critical_paths": 90.0
+        },
+        "features": {
+          "accounting_ops": 85.0,
+          "announcements": 82.0,
+          "app_update": 84.0,
+          "attendance": 85.0,
+          "auth": 90.0,
+          "chat": 80.0,
+          "classrooms": 80.0,
+          "daily_care": 81.0,
+          "feedback": 80.0,
+          "guard_ops": 84.0,
+          "health": 87.0,
+          "hr_ops": 80.0,
+          "kitchen_ops": 80.0,
+          "leave_requests": 86.0,
+          "notifications": 84.0,
+          "nutrition": 80.0,
+          "parent_home": 84.0,
+          "personal_profile": 81.0,
+          "pickups": 85.0,
+          "principal_ops": 84.0,
+          "profile_requests": 82.0,
+          "settings": 80.0,
+          "staff_payroll": 80.0,
+          "staff_tasks": 81.0,
+          "staff_timekeeping": 80.0,
+          "students": 90.0,
+          "teacher_home": 85.0,
+          "tuition": 80.0
+        }
+      },
+      "passed_feature_floors": 28,
+      "total_feature_floors": 28
+    }
+  },
+  "asset_pipeline": {
+    "status": "PASS",
+    "python_tests": 28,
+    "manifest_validation": "PASS",
+    "registry_strict_unused": "PASS",
+    "log_sha256": "0cf33bb4c6f259891334952c6548b9215300df62db2fdc7b67972258d245a1c0"
+  },
+  "ci": {
+    "status": "PENDING",
+    "required_environment": "Ubuntu 24.04 canonical golden and workflow checks at the implementation SHA; Android/iOS build smoke results recorded separately."
+  },
+  "spec_kit": {
+    "version": "1.4.8",
+    "constitution_version": "2.0.0",
+    "feature": "006-hoa-nang-9-10-upgrade",
+    "phases": [
+      15,
+      16
+    ],
+    "task_range": "T064-T092",
+    "total_new_tasks": 29,
+    "completed_new_tasks": 26,
+    "pending_tasks": [
+      "T078",
+      "T088",
+      "T089"
+    ],
+    "read_only_review": {
+      "constitution_principles": 6,
+      "functional_requirements": 25,
+      "success_criteria": 8,
+      "overlapping_client_contract_obligations": 6,
+      "remaining_actionable_mobile_code_gaps": 0
+    },
+    "status": "LOCAL_VERIFIED_WAITING_CANONICAL_CI_AND_FINAL_HANDOFF"
+  },
+  "not_run": [
+    "Authorized live API journeys for seven roles and server-side behavior verification.",
+    "Physical Android/iOS journeys including TalkBack/VoiceOver, camera/QR, push delivery, installer and performance.",
+    "Organization signing, Store submission and production deployment."
+  ],
+  "client_contract_limits": [
+    "Payment POST is Future<void>; no invented success-body schema.",
+    "Payment pending intent/key survives modal close/reopen within the same BLoC; not persisted across process/BLoC destruction.",
+    "Staff task list uses documented limit 50; no undocumented pagination or completeness claim beyond that limit.",
+    "OTP verification without an available receipt API stays unknown after an ambiguous write.",
+    "Synthetic fixtures validate client behavior and do not certify a live service."
+  ]
+}

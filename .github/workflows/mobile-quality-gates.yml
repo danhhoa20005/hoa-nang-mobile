@@ -3,7 +3,7 @@ name: Mobile Engineering Quality Gates
 # Cổng kiểm định chất lượng tự động bổ trợ cho mobile-asset-pipeline-ci.yml:
 # kiểm tra chuẩn hóa .agents/, định dạng, phân tích tĩnh VGA 10.3.0 + strict modes,
 # Clean Architecture / Zero-Cubit / BLoC / Bảo mật, Baseline Ratchet, test + coverage,
-# golden tests trên macOS arm64 (0.00% pixel diff) và kích thước PR.
+# golden tests trên Linux Ubuntu 24.04 (0.00% pixel diff) và kích thước PR.
 # Hỗ trợ đồng thời cả bố cục monorepo (`mobile/`) và repo độc lập (`kindexa`).
 
 on:
@@ -129,7 +129,6 @@ jobs:
           python3 tools/verify_doc_inventory.py --self-test
           python3 tools/verify_doc_inventory.py
           python3 tools/verify_guard_mutations.py --self-test
-          python3 tools/verify_guard_mutations.py
 
       - name: Check bash syntax of hooks and gate scripts
         run: |
@@ -156,6 +155,10 @@ jobs:
           dart run tools/merge_arb.dart
           flutter gen-l10n
           git diff --exit-code lib/l10n/arb/app_vi.arb lib/l10n/arb/app_en.arb
+
+      - name: Verify mutation controls and real Dart safety mutant
+        working-directory: ${{ steps.layout.outputs.mobile_dir }}
+        run: python3 tools/verify_guard_mutations.py
 
       - name: Verify Dart formatting (page_width=120)
         working-directory: ${{ steps.layout.outputs.mobile_dir }}
@@ -205,7 +208,9 @@ jobs:
         working-directory: ${{ steps.layout.outputs.mobile_dir }}
         run: |
           flutter pub get --enforce-lockfile
-          TZ=UTC flutter test --exclude-tags=golden --coverage -r compact
+          dart run tools/merge_arb.dart
+          flutter gen-l10n
+          TZ=UTC flutter test --exclude-tags=golden --coverage --concurrency=2 --test-randomize-ordering-seed=0 -r compact
 
       - name: Verify 4-tier & 28-feature LCOV coverage ratchet (HN9-015)
         working-directory: ${{ steps.layout.outputs.mobile_dir }}
@@ -213,11 +218,19 @@ jobs:
           python3 tools/verify_coverage_ratchet.py --self-test
           python3 tools/verify_coverage_ratchet.py --lcov coverage/lcov.info --baseline tools/coverage_baseline.json
 
+      - name: Record coverage provenance even after failure
+        if: always()
+        working-directory: ${{ steps.layout.outputs.mobile_dir }}
+        run: python3 tools/record_coverage_provenance.py
+
       - name: Upload LCOV coverage artifact
+        if: always()
         uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
         with:
           name: mobile-quality-gates-lcov
-          path: ${{ steps.layout.outputs.mobile_prefix }}coverage/lcov.info
+          path: |
+            ${{ steps.layout.outputs.mobile_prefix }}coverage/lcov.info
+            ${{ steps.layout.outputs.mobile_prefix }}coverage/provenance.json
           retention-days: 14
 
   golden-tests-linux:

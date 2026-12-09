@@ -166,7 +166,9 @@ class _AccountantTuitionViewState extends State<AccountantTuitionView> {
               },
               builder: (context, state) {
                 return AsyncContent(
-                  status: state.status,
+                  // Keep the frozen payment and its recovery actions reachable
+                  // even when refreshing unrelated dashboard data has failed.
+                  status: state.pendingPayment != null ? LoadStatus.success : state.status,
                   failure: state.failure,
                   onRetry: () => bloc.add(AccountantTuitionStarted(month: state.month)),
                   onRefresh: () async {
@@ -185,6 +187,10 @@ class _AccountantTuitionViewState extends State<AccountantTuitionView> {
                               failure: state.writeRecoveryFailure,
                               onReload: () => bloc.add(const AccountantTuitionRefreshed()),
                             ),
+                          if (state.pendingPayment != null) ...[
+                            PendingTuitionPaymentCard(bloc: bloc, state: state),
+                            const SizedBox(height: AppSpacing.sm),
+                          ],
                           AccountingMonthSwitcher(
                             month: state.month,
                             periodInfo: state.periodInfo,
@@ -192,12 +198,12 @@ class _AccountantTuitionViewState extends State<AccountantTuitionView> {
                           ),
                           if (state.periodInfo?.isClosed ?? false)
                             PeriodClosedBanner(monthLabel: state.month.displayLabel),
-                          if (state.partialFailure != null) ...[
+                          if (state.partialFailure != null || state.failure != null) ...[
                             const SizedBox(height: AppSpacing.sm),
                             AppNoticeBanner(
                               tone: StatusTone.warning,
                               title: l10n.acctPartialData,
-                              message: failureMessage(l10n, state.partialFailure!),
+                              message: failureMessage(l10n, state.partialFailure ?? state.failure!),
                               actionLabel: l10n.acctRetry,
                               onAction: () => bloc.add(const AccountantTuitionRefreshed()),
                             ),

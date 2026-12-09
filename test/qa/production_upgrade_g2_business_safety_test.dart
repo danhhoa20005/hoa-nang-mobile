@@ -261,6 +261,31 @@ void main() {
         const GuardRequestOtpParams(studentId: 'stu-1', fullName: 'Chú Hùng', relationship: 'Chú', phone: '0901234567'),
       );
       final guardRepo = _MockGuardRepo();
+      when(() => guardRepo.getPickupClassrooms(cancellation: any(named: 'cancellation')))
+          .thenAnswer((_) async => const Result.success([GuardClassroom(id: 'cls-1', name: 'Mầm 1')]));
+      when(
+        () => guardRepo.getGateEvents(
+          dateKey: any(named: 'dateKey'),
+          cancellation: any(named: 'cancellation'),
+        ),
+      ).thenAnswer((_) async => const Result.success(<GuardGateEvent>[]));
+      when(
+        () => guardRepo.searchGuardStudents(
+          search: any(named: 'search'),
+          cancellation: any(named: 'cancellation'),
+        ),
+      ).thenAnswer((_) async => const Result.success(<GuardStudentSummary>[]));
+      when(
+        () => guardRepo.getPickupRoster(
+          classroomId: 'cls-1',
+          pickupDate: '2026-12-08',
+          cancellation: any(named: 'cancellation'),
+        ),
+      ).thenAnswer(
+        (_) async => const Result.success(
+          GuardPickupRoster(classroomId: 'cls-1', classroomName: 'Mầm 1', pickupDate: '2026-12-08'),
+        ),
+      );
       when(
         () => guardRepo.getScheduledPickups(
           pickupDate: any(named: 'pickupDate'),
@@ -278,6 +303,17 @@ void main() {
       final now = DateTime.utc(2026, 12, 8, 9, 0);
       final guardBloc = GuardGatePickupBloc(guardRepo, clock: () => now);
       addTearDown(guardBloc.close);
+
+      // Mutations require a successfully loaded current school day.
+      guardBloc.add(const GuardGateStarted());
+      await guardBloc.stream.firstWhere((state) => state.status == LoadStatus.success);
+      verify(
+        () => guardRepo.getScheduledPickups(
+          pickupDate: any(named: 'pickupDate'),
+          classroomId: any(named: 'classroomId'),
+          cancellation: any(named: 'cancellation'),
+        ),
+      ).called(1);
 
       // 1) 409 Conflict tự động tải lại danh sách đón
       guardBloc.add(
@@ -323,6 +359,8 @@ void main() {
       // 3) Guard OTP hết hạn ở client bị chặn không gọi verifyPickupOtp
       final guardBloc2 = GuardGatePickupBloc(guardRepo, clock: () => now);
       addTearDown(guardBloc2.close);
+      guardBloc2.add(const GuardGateStarted());
+      await guardBloc2.stream.firstWhere((state) => state.status == LoadStatus.success);
       when(() => guardRepo.requestPickupOtp(any())).thenAnswer(
         (_) async => Result.success(
           GuardPickupOtpChallenge(
@@ -338,6 +376,8 @@ void main() {
         ),
       );
       await Future<void>.delayed(const Duration(milliseconds: 20));
+      expect(guardBloc2.state.otpChallenge?.challengeId, 'ch-expired');
+      verify(() => guardRepo.requestPickupOtp(any())).called(1);
       guardBloc2.add(const GuardGateOtpVerified(challengeId: 'ch-expired', otp: '123456'));
       await Future<void>.delayed(const Duration(milliseconds: 20));
       verifyNever(

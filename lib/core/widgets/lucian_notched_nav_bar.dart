@@ -27,7 +27,7 @@ class LucianNotchedNavItem {
   final int badgeCount;
 }
 
-/// Thanh điều hướng đáy gọn `54dp` chuẩn **Facebook × Duolingo** tối ưu tối đa không gian hiển thị:
+/// Thanh điều hướng đáy cao tối thiểu `54dp`, tăng số hàng khi chữ lớn không vừa:
 /// - Bề mặt Snow/Night phẳng, viền đỉnh `1.5dp` (`#E5E5E5` / `#37464F`) không bóng mờ.
 /// - Thanh chỉ báo trượt `3dp` màu **Macaw Blue** (`#1CB0F6` / `#49C0F8`) chạy mượt sát cạnh trên
 ///   kiểu Facebook kết hợp icon sắc nét, vầng nền dịu nhẹ và badge **Cardinal Red** (`#FF4B4B`).
@@ -100,6 +100,23 @@ class _LucianNotchedNavBarState extends State<LucianNotchedNavBar> with SingleTi
     _select((widget.selectedIndex + delta + widget.items.length) % widget.items.length);
   }
 
+  int _columnsFor(BuildContext context, double availableWidth) {
+    final style = _navLabelStyle(Theme.of(context), selected: true);
+    var minimumWidth = AppSizes.minTouch;
+    for (final item in widget.items) {
+      final painter = TextPainter(
+        text: TextSpan(text: item.label, style: style),
+        textDirection: Directionality.of(context),
+        textScaler: MediaQuery.textScalerOf(context),
+        locale: Localizations.maybeLocaleOf(context),
+      )..layout();
+      // Đo theo font thật ở weight đang chọn để tab không đổi hàng khi chọn.
+      minimumWidth = math.max(minimumWidth, painter.minIntrinsicWidth.ceilToDouble() + AppSpacing.xxs);
+      painter.dispose();
+    }
+    return (availableWidth / minimumWidth).floor().clamp(1, widget.items.length);
+  }
+
   @override
   Widget build(BuildContext context) {
     if (widget.items.isEmpty) return const SizedBox.shrink();
@@ -136,8 +153,48 @@ class _LucianNotchedNavBarState extends State<LucianNotchedNavBar> with SingleTi
               builder: (context, constraints) {
                 final width = constraints.maxWidth;
                 final hPad = width < 340 ? 2.0 : 4.0;
-                final slotWidth = (width - hPad * 2) / count;
+                final availableWidth = width - hPad * 2;
+                final columns = _columnsFor(context, availableWidth);
+                final slotWidth = availableWidth / columns;
                 final indicatorWidth = math.min(slotWidth * 0.68, 52.0);
+                final tabs = [
+                  for (var i = 0; i < count; i++)
+                    SizedBox(
+                      width: slotWidth,
+                      child: _NavTabSlot(
+                        item: widget.items[i],
+                        selected: i == safeSelectedIndex,
+                        reducedMotion: reducedMotion,
+                        activeColor: activeColor,
+                        activePillBg: activePillBg,
+                        idleColor: idleColor,
+                        onTap: () => _select(i),
+                      ),
+                    ),
+                ];
+
+                if (columns < count) {
+                  return Padding(
+                    padding: EdgeInsets.symmetric(horizontal: hPad),
+                    child: Wrap(
+                      alignment: WrapAlignment.center,
+                      children: [
+                        for (var i = 0; i < count; i++)
+                          DecoratedBox(
+                            decoration: BoxDecoration(
+                              border: Border(
+                                top: BorderSide(
+                                  color: i == safeSelectedIndex ? indicatorColor : Colors.transparent,
+                                  width: 3,
+                                ),
+                              ),
+                            ),
+                            child: tabs[i],
+                          ),
+                      ],
+                    ),
+                  );
+                }
 
                 return Stack(
                   alignment: Alignment.center,
@@ -164,22 +221,7 @@ class _LucianNotchedNavBarState extends State<LucianNotchedNavBar> with SingleTi
                     ),
                     Padding(
                       padding: EdgeInsets.symmetric(horizontal: hPad),
-                      child: Row(
-                        children: [
-                          for (var i = 0; i < count; i++)
-                            Expanded(
-                              child: _NavTabSlot(
-                                item: widget.items[i],
-                                selected: i == safeSelectedIndex,
-                                reducedMotion: reducedMotion,
-                                activeColor: activeColor,
-                                activePillBg: activePillBg,
-                                idleColor: idleColor,
-                                onTap: () => _select(i),
-                              ),
-                            ),
-                        ],
-                      ),
+                      child: Row(children: tabs),
                     ),
                   ],
                 );
@@ -191,6 +233,9 @@ class _LucianNotchedNavBarState extends State<LucianNotchedNavBar> with SingleTi
     );
   }
 }
+
+TextStyle _navLabelStyle(ThemeData theme, {required bool selected}) => (theme.textTheme.labelSmall ?? const TextStyle())
+    .copyWith(fontSize: 12, height: 1.18, fontWeight: selected ? FontWeight.w800 : FontWeight.w600);
 
 class _NavTabSlot extends StatefulWidget {
   const _NavTabSlot({
@@ -313,20 +358,11 @@ class _NavTabSlotState extends State<_NavTabSlot> {
                       const SizedBox(height: 2),
                       AnimatedDefaultTextStyle(
                         duration: duration,
-                        style:
-                            theme.textTheme.labelSmall?.copyWith(
-                              fontSize: 12,
-                              height: 1.18,
-                              fontWeight: widget.selected ? FontWeight.w800 : FontWeight.w600,
-                              color: widget.selected ? widget.activeColor : widget.idleColor,
-                            ) ??
-                            TextStyle(color: widget.activeColor, fontSize: 12),
-                        child: AppReadableText(
-                          widget.item.label,
-                          textAlign: TextAlign.center,
-                          preferSingleLine: true,
-                          minSingleLineScale: 0.88,
-                        ),
+                        style: _navLabelStyle(
+                          theme,
+                          selected: widget.selected,
+                        ).copyWith(color: widget.selected ? widget.activeColor : widget.idleColor),
+                        child: AppReadableText(widget.item.label, textAlign: TextAlign.center),
                       ),
                     ],
                   ),

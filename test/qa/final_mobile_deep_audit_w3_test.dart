@@ -145,11 +145,12 @@ class _ControllableBindingGateway implements PushDeviceBindingGateway {
   }
 
   @override
-  Future<void> revokeCurrentDevice() async {
+  Future<PushBackendRevocationStatus> revokeCurrentDevice() async {
     callOrder.add('binding.revoke');
     if (revokeGate != null) {
       await revokeGate!.future;
     }
+    return PushBackendRevocationStatus.confirmed;
   }
 }
 

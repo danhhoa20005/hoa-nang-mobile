@@ -156,13 +156,21 @@ jobs:
 
       - name: Run Flutter unit, BLoC, widget & responsive suite with coverage (TZ=UTC)
         working-directory: ${{ steps.layout.outputs.mobile_dir }}
-        run: TZ=UTC flutter test --exclude-tags=golden --coverage -r compact
+        run: TZ=UTC flutter test --exclude-tags=golden --coverage --concurrency=2 --test-randomize-ordering-seed=0 -r compact
+
+      - name: Record coverage provenance even after failure
+        if: always()
+        working-directory: ${{ steps.layout.outputs.mobile_dir }}
+        run: python3 tools/record_coverage_provenance.py
 
       - name: Upload redacted coverage artifact
+        if: always()
         uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
         with:
           name: flutter-lcov-coverage
-          path: ${{ steps.layout.outputs.mobile_prefix }}coverage/lcov.info
+          path: |
+            ${{ steps.layout.outputs.mobile_prefix }}coverage/lcov.info
+            ${{ steps.layout.outputs.mobile_prefix }}coverage/provenance.json
           retention-days: 14
 
   golden-tests-linux:

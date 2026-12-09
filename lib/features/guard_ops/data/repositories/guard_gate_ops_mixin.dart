@@ -1,3 +1,4 @@
+import '../../../../core/errors/failure.dart';
 import '../../../../core/network/api_endpoints.dart';
 import '../../../../core/network/api_response.dart';
 import '../../../../core/result/cancellation.dart';
@@ -23,14 +24,25 @@ mixin GuardGateOpsMixin on GuardOpsBaseRepository {
     required String classroomId,
     required String pickupDate,
     Cancellation? cancellation,
-  }) => guardResult(() async {
-    final body = await api.get(
-      ApiEndpoints.pickupRoster(classroomId),
-      query: {'pickupDate': pickupDate},
-      cancellation: cancellation,
-    );
-    return GuardGateMapper.pickupRoster(requireDataMap(body));
-  });
+  }) {
+    final targetClass = classroomId.trim();
+    final targetDate = pickupDate.trim();
+    if (targetClass.isEmpty || !GuardGateMapper.isValidDateKey(targetDate)) {
+      return Future.value(const Result.failure(ValidationFailure()));
+    }
+    return guardResult(() async {
+      final body = await api.get(
+        ApiEndpoints.pickupRoster(targetClass),
+        query: {'pickupDate': targetDate},
+        cancellation: cancellation,
+      );
+      return GuardGateMapper.pickupRoster(
+        requireDataMap(body),
+        expectedClassroomId: targetClass,
+        expectedPickupDate: targetDate,
+      );
+    });
+  }
 
   Future<Result<List<GuardPickupRecord>>> getScheduledPickups({
     required String pickupDate,

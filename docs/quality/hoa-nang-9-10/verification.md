@@ -1,3 +1,5 @@
+> Cập nhật phạm vi09/12/2026: đợt hiện tại chỉ hoàn thiện mobile theo API hiện có. Các kết quả/điểm và yêu cầu full-stack bên dưới thuộc hồ sơ lịch sử; xem [hồ sơ mobile hiện hành](../mobile-remediation-2026-12-09/README.md) để biết thay đổi và bằng chứng của nhánh remediation.
+
 # Kindexa (Hoa Nắng Mobile) — Hồ sơ Bằng chứng Kiểm chứng Thực tế (`verification.md`)
 
 - **Snapshot mã nguồn được kiểm chứng**: Nhánh `developer`, base commit `b94da6b079f0673501cc3c430c0b73aa878a3e49` + working-tree triển khai trọn vẹn `specs/006-hoa-nang-9-10-upgrade` (`Phase 1` → `Phase 14`, `63/63` tasks `[X]`, `school_mobile` `0.2.5+7`).

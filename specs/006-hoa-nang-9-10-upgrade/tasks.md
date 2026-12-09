@@ -270,3 +270,47 @@ T036 (hr_ops) || T037 (kitchen_ops) || T038 (principal_ops) || T039 (accounting_
 
 1. **Risk-First Delivery (`W1 → W2 → W3 → W4 → W5 → W6`)**: Upgrade `Flutter 3.47.9` (`GHSA-frr6-h895-5pxp`) and shared safety primitives first, close all child-safety/unknown-write/RBAC `P1` defects (`US1`–`US3`), close accessibility/scaling `P1` defects (`US4`), complete push/chat/URL/diagnostic integrations (`US5`), then lock coverage ratchet, 7-role E2E, debt reduction, and `docs/quality/hoa-nang-9-10/` (`US6` + Polish).
 2. **Falsifiable TDD**: Write and run the failing regression test (`T007`–`T009`, `T014`–`T017`, `T023`, `T026`–`T027`, `T031`–`T032`) before applying each corresponding behavioral fix, then re-run to confirm green.
+
+
+## Phase 15: Convergence
+
+Developer audit base `9c9cc7f0deb7463d459aaf276952f933e1131767`; existing checkboxes are preserved as history, not substituted for current verification.
+
+- [X] T064 CRITICAL: Preserve guard unknown-write lock across failed/unrelated GET, OTP/arrival success and undo; add regression tests in guard_ops per Constitution III; FR-002; SC-002 (contradicts)
+- [X] T065 CRITICAL: Freeze finance payment intent and idempotency key, block all mutations while unknown, reconcile the exact invoice and preserve lock on failure per Constitution III; FR-002; SC-002 (contradicts)
+- [X] T066 CRITICAL: Validate guard roster class/date, required list, unique student IDs and linked pickup identity in mapper and BLoC per Constitution I; FR-006; SC-002 (contradicts)
+- [X] T067 CRITICAL: Make guard rosters stale at school midnight and block date-scoped mutation until a current-day reload per Constitution III; FR-006; SC-002 (contradicts)
+- [X] T068 CRITICAL: Invalidate linked-child authorization, selection, badges/cache and stale responses on same-identity rights changes per Constitution I/III; FR-020; SC-002 (partial)
+- [X] T069 CRITICAL: Replace false mutation kills with positive-control, single-mutation and specific-rule classification; reject tool/setup errors per Constitution V; FR-024; SC-008 (contradicts)
+- [X] T070 CRITICAL: Preserve full OS text scaling in adaptive text and actual 3/4/5-tab navigation; test paint bounds at 320dp/200% per Constitution IV; FR-011; SC-004 (contradicts)
+- [X] T071 Provide >=48dp selectable attendance days on narrow/large-text layouts including missing and future dates per Constitution IV; FR-009; SC-004 (partial)
+- [X] T072 Require explicit valid chat report acknowledgment in repository and BLoC; test false/missing/malformed/timeout per Constitution III/V; FR-013/023 (partial)
+- [X] T073 Preserve updater accepted-operation ownership under duplicate install, cancel/retry and session changes per Constitution III; FR-020 (partial)
+- [X] T074 Track push backend revocation pending/confirmed/unavailable without blind DELETE replay or cross-account credentials per Constitution I/III; FR-012/022 (partial)
+- [X] T075 Align Light-only active docs and 100% OS text-scale contract; record governance amendment and standalone/backend scope per FR-011/020; SC-004/006 (contradicts)
+- [X] T076 Normalize CI prepare steps and test seed/timezone; always retain available LCOV and metadata even when coverage gates fail per Constitution V; FR-015/024; SC-006 (partial)
+- [X] T077 Add meaningful business/critical-path coverage, keep all existing floors and transparently include safety/money domains in risk reports per FR-015/024; SC-006 (partial)
+- [ ] T078 Render and visually review canonical Linux golden updates after intentional UI changes; retain zero pixel tolerance per Constitution V; SC-004/006 (partial)
+- [X] T079 Verify mobile HTTP method/path/payload/response/error contracts against the existing documented APIs; remove optional backend source-token assertions from mobile tests per FR-020 and user mobile-only scope (partial)
+- [X] T080 Preserve previously repaired teacher/student/principal/allergy invariants under the full regression suite per FR-002/003/004/006/010; SC-002/003 (partial)
+- [X] T081 Verify mobile student-create idempotency intent and bounded reconciliation behavior through existing APIs; expose ambiguity honestly without adding endpoints per FR-003 and user mobile-only scope (partial)
+- [X] T082 Verify the existing bounded mobile staff-task list (`limit: 50`), filters, scope/cancellation and truthful empty/error states; do not invent undocumented pagination or claim completeness beyond the limit per Constitution III and user mobile-only scope (partial)
+- [X] T083 Verify mobile chat report/block UI, strict acknowledgment and existing HTTP contracts using real mobile repository boundaries per FR-013 and user mobile-only scope (partial)
+- [X] T084 Verify mobile push registration/revocation/account-transfer behavior and unavailable-provider UI through existing adapter/API contracts per FR-012 and user mobile-only scope (partial)
+- [X] T085 Run mobile role/tenant isolation, route and stale-response acceptance with synthetic API fixtures for seven mobile roles per FR-016 and user mobile-only scope (partial)
+- [X] T086 Verify mobile accessibility layouts and performance budgets available on Linux; document optional physical-device validation separately from code completion per FR-017 and user mobile-only scope (partial)
+- [X] T087 Verify mobile release/privacy/support/deletion configuration gates using existing API/URL settings; keep organization signing and publication outside this change per FR-014/018 and user mobile-only scope (partial)
+- [ ] T088 Run full quality gates at final code SHA, review all diffs independently and record exact command/environment/results per Constitution V; FR-020/024; SC-006 (partial)
+- [ ] T089 Reassess all previous and new tasks, deliver honest score/evidence/handoff and final converge without self-certifying blocked work per FR-020/025; SC-006/008 (partial)
+
+### Scope amendment from the owner — 2026-12-09
+
+This execution is **mobile only**, as explicitly clarified during implementation. Phase 15 tasks above concern mobile source, UI/UX, existing API integration and mobile tests. Historical backend tasks/claims in prior phases are preserved for traceability and are not acceptance prerequisites or work to implement in this change. No backend runner, backend checkout, schema changes or invented endpoints are included. Live service credentials, signing and physical devices remain optional external validation, never represented as local PASS.
+
+## Phase 16: Convergence
+
+Final read-only Spec Kit review found two remaining items in the mobile implementation. Existing tasks and historical completion records remain unchanged.
+
+- [X] T090 CRITICAL: Remove the new public `GuardGatePickupBloc.todayKey` API; carry the UI date snapshot through state, preserve live clock checks before every mutation and all midnight/unknown-write regressions per Constitution II/III and FR-002/006 (contradicts)
+- [X] T091 Align the current remediation README with the documented chat acknowledgment variants (`success: true` or valid `reportId`) and retain explicit false/malformed rejection in evidence per FR-013/020 and T072/T083 (partial)
+- [X] T092 Align the root README with the temporary remediation branch/draft PR workflow and BLoC-lifetime finance intent retention; preserve the two long-lived branches and no automatic mutation retry per FR-020 and T065/T089 (contradicts)

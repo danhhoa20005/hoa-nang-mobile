@@ -56,7 +56,7 @@ description: "Quy chuẩn kiến trúc Flutter 3.44.4, Dart 3.12.2, Feature-firs
   - Đo không gian bằng `MediaQuery.sizeOf(context)` hoặc `LayoutBuilder`; không đoán loại thiết bị bằng `OrientationBuilder` hay tỷ lệ màn hình cứng.
   - Tách khối UI lớn thành **`const StatelessWidget`** riêng thay vì viết hàm `_buildHeader()` trong `State` (tối ưu rebuild và tận dụng `const`).
   - Dùng `BlocSelector` / `buildWhen` để khoanh vùng rebuild; dùng `Padding`, `SizedBox`, `ColoredBox`, `DecoratedBox` thay `Container` không cần thiết.
-  - `ValueKey` cho item danh sách động; luôn giữ `320dp + 200%` font scaling và Light/Dark Mode sạch lỗi tràn khung.
+  - `ValueKey` cho item danh sách động; luôn giữ `320dp + 200%` font scaling và giao diện Sáng đang được phát hành (Dark chỉ kiểm tra tương thích component) sạch lỗi tràn khung.
 
 ## 5. Tài liệu DartDoc (`///`)
 

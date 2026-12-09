@@ -99,6 +99,8 @@ void main() {
     );
     const state = GuardGatePickupState(
       status: LoadStatus.success,
+      dateKey: '2026-12-03',
+      todayKey: '2026-12-03',
       classrooms: [GuardClassroom(id: 'c1', name: 'Mầm 1')],
       selectedClassroomId: 'c1',
       roster: GuardPickupRoster(

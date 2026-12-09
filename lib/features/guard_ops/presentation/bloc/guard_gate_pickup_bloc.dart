@@ -14,6 +14,7 @@ import '../../domain/repositories/guard_ops_repository.dart';
 
 part 'guard_gate_pickup_event.dart';
 part 'guard_gate_pickup_handlers.dart';
+part 'guard_gate_pickup_reconciliation.dart';
 part 'guard_gate_pickup_state.dart';
 
 /// BLoC điều phối Tab 2 — **Cổng đón trẻ, QR & OTP** (`/guard/gate`).
@@ -29,13 +30,22 @@ class GuardGatePickupBloc extends Bloc<GuardGatePickupEvent, GuardGatePickupStat
       super(const GuardGatePickupState()) {
     on<GuardGateStarted>(_onStarted, transformer: restartable());
     on<GuardGateRefreshed>(_onRefreshed, transformer: droppable());
+    on<GuardGateClockChecked>((event, emit) async {
+      final today = SchoolTime.todayKey(_clock());
+      if (state.followsToday && state.dateKey != today) {
+        await _onRefreshed(const GuardGateRefreshed(), emit);
+      } else if (state.todayKey != today) {
+        emit(state.copyWith(todayKey: today));
+      }
+    }, transformer: droppable());
     on<GuardGateUiStateEvent>(
       (e, emit) => emit(switch (e) {
         GuardGateSegmentChanged(:final segment) => state.copyWith(segment: segment),
         GuardGateQrCleared() => state.copyWith(clearQrResult: true),
-        GuardGateOtpReset() => state.copyWith(clearOtpChallenge: true, clearVerifiedOtpPickup: true),
+        GuardGateOtpReset() =>
+          state.isSubmitting ? state : state.copyWith(clearOtpChallenge: true, clearVerifiedOtpPickup: true),
         GuardGateFeedbackCleared() => state.copyWith(
-          submitStatus: SubmitStatus.idle,
+          submitStatus: state.isSubmitting ? SubmitStatus.submitting : SubmitStatus.idle,
           clearSubmitFailure: true,
           clearFeedback: true,
         ),
@@ -54,6 +64,7 @@ class GuardGatePickupBloc extends Bloc<GuardGatePickupEvent, GuardGatePickupStat
 
   final GuardOpsRepository _repo;
   final DateTime Function() _clock;
+
   int _loadEpoch = 0;
   int _rosterGen = 0;
   Cancellation? _loadCancel;
@@ -88,14 +99,44 @@ class GuardGatePickupBloc extends Bloc<GuardGatePickupEvent, GuardGatePickupStat
   String _effectiveDateKey() => state.dateKey.isNotEmpty ? state.dateKey : SchoolTime.todayKey(_clock());
 
   Future<void> _onStarted(GuardGateStarted event, Emitter<GuardGatePickupState> emit) async {
-    final targetDate = event.dateKey?.isNotEmpty == true ? event.dateKey! : SchoolTime.todayKey(_clock());
-    emit(state.copyWith(status: LoadStatus.loading, dateKey: targetDate, clearFailure: true));
+    final today = SchoolTime.todayKey(_clock());
+    final targetDate = event.dateKey?.isNotEmpty == true ? event.dateKey! : today;
+    emit(
+      state.copyWith(
+        status: LoadStatus.loading,
+        dateKey: targetDate,
+        todayKey: today,
+        followsToday: event.dateKey?.isNotEmpty != true,
+        clearRoster: targetDate != state.dateKey,
+        scheduledPickups: targetDate != state.dateKey ? const [] : null,
+        gateEvents: targetDate != state.dateKey ? const [] : null,
+        clearQrResult: targetDate != state.dateKey,
+        clearVerifiedOtpPickup: targetDate != state.dateKey,
+        clearOtpChallenge: targetDate != state.dateKey,
+        clearFailure: true,
+      ),
+    );
     await _loadInitial(emit, targetDate);
   }
 
   Future<void> _onRefreshed(GuardGateRefreshed event, Emitter<GuardGatePickupState> emit) async {
-    final targetDate = _effectiveDateKey();
-    if (state.status.hasContent) emit(state.copyWith(status: LoadStatus.refreshing, clearFailure: true));
+    final today = SchoolTime.todayKey(_clock());
+    final targetDate = state.followsToday ? today : _effectiveDateKey();
+    final dayChanged = targetDate != state.dateKey;
+    emit(
+      state.copyWith(
+        status: state.status.hasContent ? LoadStatus.refreshing : LoadStatus.loading,
+        dateKey: targetDate,
+        todayKey: today,
+        clearRoster: dayChanged,
+        scheduledPickups: dayChanged ? const [] : null,
+        gateEvents: dayChanged ? const [] : null,
+        clearQrResult: dayChanged,
+        clearVerifiedOtpPickup: dayChanged,
+        clearOtpChallenge: dayChanged,
+        clearFailure: true,
+      ),
+    );
     await _loadInitial(emit, targetDate);
   }
 
@@ -113,7 +154,13 @@ class GuardGatePickupBloc extends Bloc<GuardGatePickupEvent, GuardGatePickupStat
     if (classrooms == null) {
       final failure = classroomsRes.failureOrNull ?? UnknownFailure(message: PureL10n.pGuardErrLoadClassrooms());
       if (failure is CancelledFailure) return;
-      emit(state.copyWith(status: LoadStatus.failure, failure: failure));
+      emit(
+        state.copyWith(
+          status: state.status.hasContent ? LoadStatus.success : LoadStatus.failure,
+          todayKey: SchoolTime.todayKey(_clock()),
+          failure: failure,
+        ),
+      );
       return;
     }
 
@@ -130,9 +177,11 @@ class GuardGatePickupBloc extends Bloc<GuardGatePickupEvent, GuardGatePickupStat
         _repo.getScheduledPickups(pickupDate: dateKey, classroomId: selectedId, cancellation: cancellation),
       ).wait;
       if (emit.isDone || cancellation.isCancelled || epoch != _loadEpoch) return;
-      roster = rosterRes.valueOrNull;
+      final candidate = rosterRes.valueOrNull;
+      final scopeFailure = _rosterScopeFailure(candidate, selectedId, dateKey);
+      roster = scopeFailure == null ? candidate : null;
       pickups = pickupsRes.valueOrNull ?? const [];
-      final rf = rosterRes.failureOrNull ?? pickupsRes.failureOrNull;
+      final rf = rosterRes.failureOrNull ?? pickupsRes.failureOrNull ?? scopeFailure;
       if (rf != null && rf is! CancelledFailure) rosterFailure = rf;
     }
 
@@ -143,10 +192,13 @@ class GuardGatePickupBloc extends Bloc<GuardGatePickupEvent, GuardGatePickupStat
       state.copyWith(
         status: LoadStatus.success,
         dateKey: dateKey,
+        todayKey: SchoolTime.todayKey(_clock()),
         classrooms: classrooms,
         selectedClassroomId: selectedId,
-        roster: roster,
-        clearRoster: roster == null,
+        roster:
+            roster ??
+            (state.roster?.classroomId == selectedId && state.roster?.pickupDate == dateKey ? state.roster : null),
+        clearRoster: roster == null && (state.roster?.classroomId != selectedId || state.roster?.pickupDate != dateKey),
         rosterLoading: false,
         rosterFailure: rosterFailure,
         clearRosterFailure: rosterFailure == null,
@@ -160,26 +212,34 @@ class GuardGatePickupBloc extends Bloc<GuardGatePickupEvent, GuardGatePickupStat
         gateEvents: gateEventsRes.valueOrNull ?? state.gateEvents,
         lastUpdated: _clock(),
         clearFailure: true,
-        clearUnknownOutcome: true,
       ),
     );
+    await _reconcilePendingWrite(emit, cancellation);
   }
 
   Future<void> _onClassroomSelected(GuardGateClassroomSelected event, Emitter<GuardGatePickupState> emit) async {
     _loadCancel?.cancel();
     _loadEpoch++;
-    final dateKey = _effectiveDateKey();
+    final today = SchoolTime.todayKey(_clock());
+    final dateKey = state.followsToday ? today : _effectiveDateKey();
+    final dayChanged = dateKey != state.dateKey;
     final classroomChanged = state.selectedClassroomId != event.classroomId;
     emit(
       state.copyWith(
         selectedClassroomId: event.classroomId,
-        clearRoster: classroomChanged,
-        scheduledPickups: classroomChanged ? const [] : state.scheduledPickups,
+        dateKey: dateKey,
+        todayKey: today,
+        clearRoster: classroomChanged || dayChanged,
+        scheduledPickups: classroomChanged || dayChanged ? const [] : state.scheduledPickups,
+        gateEvents: dayChanged ? const [] : null,
+        clearQrResult: dayChanged,
+        clearVerifiedOtpPickup: dayChanged,
+        clearOtpChallenge: dayChanged,
         rosterLoading: true,
         clearRosterFailure: true,
       ),
     );
-    await _reloadRosterAndPickups(emit, event.classroomId, dateKey, preserveOnError: !classroomChanged);
+    await _reloadRosterAndPickups(emit, event.classroomId, dateKey, preserveOnError: !classroomChanged && !dayChanged);
   }
 
   Future<void> _reloadRosterAndPickups(
@@ -192,13 +252,18 @@ class GuardGatePickupBloc extends Bloc<GuardGatePickupEvent, GuardGatePickupStat
     final cancellation = _resetRosterCancel();
     if (classroomId.isEmpty) {
       final pickupsRes = await _repo.getScheduledPickups(pickupDate: dateKey, cancellation: cancellation);
-      if (emit.isDone || cancellation.isCancelled || gen != _rosterGen || state.selectedClassroomId.isNotEmpty) {
+      if (emit.isDone ||
+          cancellation.isCancelled ||
+          gen != _rosterGen ||
+          state.selectedClassroomId.isNotEmpty ||
+          state.dateKey != dateKey) {
         return;
       }
       if (pickupsRes.failureOrNull is CancelledFailure) return;
       final pickupsFailure = pickupsRes.failureOrNull;
       emit(
         state.copyWith(
+          todayKey: SchoolTime.todayKey(_clock()),
           scheduledPickups: pickupsRes.valueOrNull ?? (preserveOnError ? state.scheduledPickups : const []),
           rosterLoading: false,
           rosterFailure: pickupsFailure,
@@ -212,15 +277,22 @@ class GuardGatePickupBloc extends Bloc<GuardGatePickupEvent, GuardGatePickupStat
       _repo.getPickupRoster(classroomId: classroomId, pickupDate: dateKey, cancellation: cancellation),
       _repo.getScheduledPickups(pickupDate: dateKey, classroomId: classroomId, cancellation: cancellation),
     ).wait;
-    if (emit.isDone || cancellation.isCancelled || gen != _rosterGen || state.selectedClassroomId != classroomId) {
+    if (emit.isDone ||
+        cancellation.isCancelled ||
+        gen != _rosterGen ||
+        state.selectedClassroomId != classroomId ||
+        state.dateKey != dateKey) {
       return;
     }
     if (rosterRes.failureOrNull is CancelledFailure || pickupsRes.failureOrNull is CancelledFailure) return;
-    final rosterFailure = rosterRes.failureOrNull ?? pickupsRes.failureOrNull;
-    final nextRoster = rosterRes.valueOrNull ?? (preserveOnError ? state.roster : null);
+    final scopeFailure = _rosterScopeFailure(rosterRes.valueOrNull, classroomId, dateKey);
+    final rosterFailure = rosterRes.failureOrNull ?? pickupsRes.failureOrNull ?? scopeFailure;
+    final incomingRoster = scopeFailure == null ? rosterRes.valueOrNull : null;
+    final nextRoster = incomingRoster ?? (preserveOnError ? state.roster : null);
     final nextPickups = pickupsRes.valueOrNull ?? (preserveOnError ? state.scheduledPickups : const []);
     emit(
       state.copyWith(
+        todayKey: SchoolTime.todayKey(_clock()),
         roster: nextRoster,
         clearRoster: nextRoster == null,
         scheduledPickups: nextPickups,
@@ -230,6 +302,7 @@ class GuardGatePickupBloc extends Bloc<GuardGatePickupEvent, GuardGatePickupStat
         lastUpdated: _clock(),
       ),
     );
+    await _reconcilePendingWrite(emit, cancellation);
   }
 
   Future<void> _onSearchChanged(GuardGateStudentSearchChanged event, Emitter<GuardGatePickupState> emit) async {
@@ -295,38 +368,46 @@ class GuardGatePickupBloc extends Bloc<GuardGatePickupEvent, GuardGatePickupStat
   }
 
   Future<void> _onArrivalRecorded(GuardGateArrivalRecorded event, Emitter<GuardGatePickupState> emit) async {
+    if (_rejectWrite(emit, PureL10n.pGuardActionRecordArrival(event.studentName))) return;
     final dateKey = _effectiveDateKey();
+    final pending = _pendingFor(GuardPendingWriteKind.arrival, studentId: event.studentId);
     emit(state.copyWith(submitStatus: SubmitStatus.submitting, clearSubmitFailure: true, clearFeedback: true));
     final res = await _repo.recordStudentArrival(studentId: event.studentId, method: event.method, note: event.note);
     if (emit.isDone) return;
-    await res.fold((f) async => _emitWriteFailure(emit, f, PureL10n.pGuardActionRecordArrival(event.studentName)), (
-      _,
-    ) async {
-      final gateEventsRes = await _repo.getGateEvents(dateKey: dateKey);
-      if (emit.isDone) return;
-      emit(
-        state.copyWith(
-          submitStatus: SubmitStatus.success,
-          feedbackMessage: PureL10n.pGuardFeedbackArrivalRecorded(event.studentName),
-          gateEvents: gateEventsRes.valueOrNull ?? state.gateEvents,
-          clearQrResult: true,
-          clearUnknownOutcome: true,
-        ),
-      );
-      if (emit.isDone) return;
-      emit(state.copyWith(submitStatus: SubmitStatus.idle));
-    });
+    await res.fold(
+      (f) async => _emitWriteFailure(emit, f, PureL10n.pGuardActionRecordArrival(event.studentName), pending: pending),
+      (_) async {
+        final gateEventsRes = await _repo.getGateEvents(dateKey: dateKey);
+        if (emit.isDone) return;
+        emit(
+          state.copyWith(
+            submitStatus: SubmitStatus.success,
+            feedbackMessage: PureL10n.pGuardFeedbackArrivalRecorded(event.studentName),
+            gateEvents: state.dateKey == dateKey ? gateEventsRes.valueOrNull : null,
+            clearQrResult: true,
+          ),
+        );
+        if (emit.isDone) return;
+        emit(state.copyWith(submitStatus: SubmitStatus.idle));
+      },
+    );
   }
 
   /// Ghi nhận lỗi thao tác ghi và bật trạng thái `unknownOutcome` khi gặp timeout/mất mạng.
-  void _emitWriteFailure(Emitter<GuardGatePickupState> emit, Failure failure, String actionLabel) {
-    final isUnknown = failure is TimeoutFailure || failure is NetworkFailure;
+  void _emitWriteFailure(
+    Emitter<GuardGatePickupState> emit,
+    Failure failure,
+    String actionLabel, {
+    required GuardPendingWrite pending,
+  }) {
+    final isUnknown = failure is TimeoutFailure || failure is NetworkFailure || failure is MalformedResponseFailure;
     emit(
       state.copyWith(
         submitStatus: SubmitStatus.failure,
         submitFailure: failure,
         unknownOutcome: isUnknown ? true : state.unknownOutcome,
         unknownOutcomeMessage: isUnknown ? PureL10n.pGuardUnknownOutcomeMsg(actionLabel) : state.unknownOutcomeMessage,
+        pendingWrite: isUnknown ? pending : null,
       ),
     );
   }

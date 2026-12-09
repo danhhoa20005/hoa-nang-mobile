@@ -17,6 +17,15 @@ import '../config/app_config.dart';
 import '../di/injector.dart';
 import 'unread_badges_bloc.dart';
 
+/// Nhận biết thay đổi quyền con trong cùng phiên, không coi khác thứ tự ID là đổi quyền.
+bool didParentChildAuthorizationChange(AuthSession? previous, AuthSession? current) {
+  if (previous?.user.role != UserRole.parent || current?.user.role != UserRole.parent) return false;
+  final before = previous!.user;
+  final after = current!.user;
+  return before.linkedStudentIdsProvided != after.linkedStudentIdsProvided ||
+      !setEquals(before.linkedStudentIds.toSet(), after.linkedStudentIds.toSet());
+}
+
 /// Đọc số thông báo chưa đọc từ `UnreadBadgesBloc` cấp phiên; trả [fallback] khi widget test không cung cấp BLoC.
 int watchNotificationUnreadCount(BuildContext context, {int fallback = 0}) {
   try {
@@ -85,6 +94,8 @@ class _SessionScopeState extends State<SessionScope> {
   StreamSubscription<ChildSelectorState>? _childSub;
   String? _sessionKey;
   String? _modulesKey;
+  AuthSession? _authorizationSession;
+  int _childAuthorizationRevision = 0;
 
   @override
   void initState() {
@@ -95,6 +106,7 @@ class _SessionScopeState extends State<SessionScope> {
     final session = _currentSession(context.read<AuthBloc>().state);
     _sessionKey = _keyFor(session);
     _modulesKey = _modulesKeyFor(session);
+    _authorizationSession = session;
     _bindChildScopeListener(session);
     _startFor(session);
     widget.resumeListenable?.addListener(_onAppResumed);
@@ -140,7 +152,7 @@ class _SessionScopeState extends State<SessionScope> {
       final currentSession = _currentSession(context.read<AuthBloc>().state);
       if (currentSession == null) return;
       final loaded = childState.status == LoadStatus.success || childState.status == LoadStatus.empty;
-      if (!loaded) return;
+      if (!loaded || childState.authorizationRevision != _childAuthorizationRevision) return;
       final ids = childState.children.map((c) => c.id).where((id) => id.isNotEmpty).toSet();
       _syncUnreadSessionContext(currentSession, allowedStudentIds: ids, childScopeVerified: true);
     });
@@ -189,7 +201,9 @@ class _SessionScopeState extends State<SessionScope> {
   void _refreshBadgesFor(AuthSession? session) {
     if (session == null) return;
     final isParent = session.user.role == UserRole.parent;
-    final childLoaded = _childBloc.state.status == LoadStatus.success || _childBloc.state.status == LoadStatus.empty;
+    final childLoaded =
+        _childBloc.state.authorizationRevision == _childAuthorizationRevision &&
+        (_childBloc.state.status == LoadStatus.success || _childBloc.state.status == LoadStatus.empty);
     final allowedIds = isParent && childLoaded
         ? _childBloc.state.children.map((c) => c.id).where((id) => id.isNotEmpty).toSet()
         : null;
@@ -209,13 +223,28 @@ class _SessionScopeState extends State<SessionScope> {
   void _onAppResumed() {
     if (!mounted) return;
     final session = _currentSession(context.read<AuthBloc>().state);
+    if (session?.user.role == UserRole.parent) {
+      _revalidateChildScope(session!);
+      return;
+    }
     _refreshBadgesFor(session);
+  }
+
+  void _revalidateChildScope(AuthSession session) {
+    _childAuthorizationRevision++;
+    // Đóng allowlist trước khi event tải lại chạy để push không dùng scope cũ trong khoảng async.
+    _syncUnreadSessionContext(session, allowedStudentIds: const {}, childScopeVerified: false);
+    _childBloc.add(
+      ChildSelectorAuthorizationChanged(
+        allowedStudentIds: session.user.linkedStudentIdsProvided ? session.user.linkedStudentIds.toSet() : null,
+      ),
+    );
   }
 
   void _startFor(AuthSession? session) {
     if (session == null) return;
     if (session.user.role == UserRole.parent) {
-      _childBloc.add(const ChildSelectorStarted());
+      _revalidateChildScope(session);
     } else if (session.user.role.canReadAllClassrooms) {
       // SECURITY: chỉ teacher, principal, hr được gọi GET /classrooms (chef/accountant/guard dùng API riêng).
       _classBloc.add(const ClassSelectorStarted());
@@ -227,7 +256,14 @@ class _SessionScopeState extends State<SessionScope> {
     final session = _currentSession(state);
     final nextKey = _keyFor(session);
     final nextModulesKey = _modulesKeyFor(session);
+    final childAuthorizationChanged = didParentChildAuthorizationChange(_authorizationSession, session);
+    _authorizationSession = session;
     if (nextKey == _sessionKey) {
+      if (childAuthorizationChanged && session != null) {
+        _modulesKey = nextModulesKey;
+        _revalidateChildScope(session);
+        return;
+      }
       if (nextModulesKey != _modulesKey) {
         _modulesKey = nextModulesKey;
         _refreshBadgesFor(session);
@@ -243,6 +279,7 @@ class _SessionScopeState extends State<SessionScope> {
       _sessionKey = nextKey;
       _modulesKey = nextModulesKey;
       _childBloc = sl<ChildSelectorBloc>();
+      _childAuthorizationRevision = _childBloc.state.authorizationRevision;
       _classBloc = sl<ClassSelectorBloc>();
       _unreadBloc = sl.isRegistered<UnreadBadgesBloc>() ? sl<UnreadBadgesBloc>() : null;
       _bindChildScopeListener(session);
@@ -275,7 +312,8 @@ class _SessionScopeState extends State<SessionScope> {
         BlocListener<AuthBloc, AuthState>(
           listenWhen: (a, b) =>
               _keyFor(_currentSession(a)) != _keyFor(_currentSession(b)) ||
-              _modulesKeyFor(_currentSession(a)) != _modulesKeyFor(_currentSession(b)),
+              _modulesKeyFor(_currentSession(a)) != _modulesKeyFor(_currentSession(b)) ||
+              didParentChildAuthorizationChange(_currentSession(a), _currentSession(b)),
           listener: (_, state) => _syncSession(state),
         ),
         if (pushBloc != null)

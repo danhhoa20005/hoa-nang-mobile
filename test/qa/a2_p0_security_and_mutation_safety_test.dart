@@ -590,7 +590,9 @@ void main() {
       await tester.pumpAndSettle();
 
       final pickupBloc = _MockGuardGatePickupBloc();
-      when(() => pickupBloc.state).thenReturn(const GuardGatePickupState(status: LoadStatus.success));
+      when(() => pickupBloc.state).thenReturn(
+        const GuardGatePickupState(status: LoadStatus.success, dateKey: '2026-12-07', todayKey: '2026-12-07'),
+      );
       const pickupRecord = GuardPickupRecord(
         id: 'pk1',
         studentId: 's1',

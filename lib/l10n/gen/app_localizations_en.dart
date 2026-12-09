@@ -1931,6 +1931,13 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get acctPendingPaymentFixedIntent =>
+      'This payment is awaiting confirmation. Its amount and details stay unchanged. After reloading the ledger, you can confirm the same request again; the app never resends it automatically.';
+
+  @override
+  String get acctRetryPendingPayment => 'Confirm the pending payment again';
+
+  @override
   String get announcementsTitle => 'Class announcements';
 
   @override
@@ -4025,6 +4032,10 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get guardUnknownOutcomeFallback =>
       'The submitted action lost connection or timed out. Please reload status from the server to verify before retrying.';
+
+  @override
+  String get guardUnknownOtpOutcomeHint =>
+      'The OTP request or verification result is unconfirmed. Reloading the list cannot verify this action. Check with the responsible staff member before continuing; write actions remain locked to prevent duplicate requests.';
 
   @override
   String get guardReloadStatusBtn => 'Reload status';

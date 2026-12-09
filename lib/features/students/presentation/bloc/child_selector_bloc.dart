@@ -26,12 +26,27 @@ class ChildSelectorBloc extends Bloc<ChildSelectorEvent, ChildSelectorState> {
 
   final GetMyChildren _getChildren;
   Cancellation? _activeCancellation;
+  Set<String>? _allowedStudentIds;
+  String? _selectionToRestore;
 
   Future<void> _load(ChildSelectorLoadEvent event, Emitter<ChildSelectorState> emit) async {
     _activeCancellation?.cancel();
     final cancellation = Cancellation();
     _activeCancellation = cancellation;
 
+    if (event is ChildSelectorAuthorizationChanged) {
+      final allowed = event.allowedStudentIds;
+      final selected = state.selectedId ?? _selectionToRestore;
+      _allowedStudentIds = allowed == null ? null : Set<String>.unmodifiable(allowed);
+      _selectionToRestore = allowed == null || allowed.contains(selected) ? selected : null;
+      // Thu hồi quyền phải bỏ ngay dữ liệu cũ; refresh lỗi không được phục hồi quyền đã mất.
+      emit(ChildSelectorState(authorizationRevision: state.authorizationRevision + 1));
+    }
+    if (_allowedStudentIds?.isEmpty ?? false) {
+      _selectionToRestore = null;
+      emit(ChildSelectorState(status: LoadStatus.empty, authorizationRevision: state.authorizationRevision));
+      return;
+    }
     emit(state.copyWith(status: state.children.isEmpty ? LoadStatus.loading : LoadStatus.refreshing));
     final result = await _getChildren(cancellation: cancellation);
     if (emit.isDone || cancellation.isCancelled) return;
@@ -43,14 +58,28 @@ class ChildSelectorBloc extends Bloc<ChildSelectorEvent, ChildSelectorState> {
           state.copyWith(status: state.children.isEmpty ? LoadStatus.failure : LoadStatus.success, failure: failure),
         );
       },
-      (children) {
+      (loadedChildren) {
+        final allowed = _allowedStudentIds;
+        final children = List<StudentSummary>.unmodifiable(
+          allowed == null ? loadedChildren : loadedChildren.where((child) => allowed.contains(child.id)),
+        );
         if (children.isEmpty) {
-          emit(const ChildSelectorState(status: LoadStatus.empty));
+          _selectionToRestore = null;
+          emit(ChildSelectorState(status: LoadStatus.empty, authorizationRevision: state.authorizationRevision));
           return;
         }
         // NOTE: giữ lựa chọn cũ nếu con đó vẫn còn trong phạm vi quyền.
-        final keep = children.any((c) => c.id == state.selectedId) ? state.selectedId : children.first.id;
-        emit(ChildSelectorState(status: LoadStatus.success, children: children, selectedId: keep));
+        final preferred = state.selectedId ?? _selectionToRestore;
+        final keep = children.any((c) => c.id == preferred) ? preferred : children.first.id;
+        _selectionToRestore = null;
+        emit(
+          ChildSelectorState(
+            status: LoadStatus.success,
+            children: children,
+            selectedId: keep,
+            authorizationRevision: state.authorizationRevision,
+          ),
+        );
       },
     );
   }

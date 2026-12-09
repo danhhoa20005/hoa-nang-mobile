@@ -1494,6 +1494,8 @@
       }
     }
   },
+  "acctPendingPaymentFixedIntent": "This payment is awaiting confirmation. Its amount and details stay unchanged. After reloading the ledger, you can confirm the same request again; the app never resends it automatically.",
+  "acctRetryPendingPayment": "Confirm the pending payment again",
   "announcementsTitle": "Class announcements",
   "announcementsNewTitle": "New class announcement",
   "announcementsNewAction": "New announcement",
@@ -2654,6 +2656,7 @@
   "guardGateQrOtpTab": "QR & OTP",
   "guardUnknownOutcomeTitle": "Action result unconfirmed",
   "guardUnknownOutcomeFallback": "The submitted action lost connection or timed out. Please reload status from the server to verify before retrying.",
+  "guardUnknownOtpOutcomeHint": "The OTP request or verification result is unconfirmed. Reloading the list cannot verify this action. Check with the responsible staff member before continuing; write actions remain locked to prevent duplicate requests.",
   "guardReloadStatusBtn": "Reload status",
   "guardHomeEyebrow": "GATE SECURITY",
   "guardHomeTitle": "Gate duty · {date}",

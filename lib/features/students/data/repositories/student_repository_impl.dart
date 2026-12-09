@@ -58,8 +58,15 @@ class StudentRepositoryImpl implements StudentRepository {
           throw const AppException(ForbiddenFailure());
         }
       }
-      final info = PageInfo.fromJson(requireMap(body).obj('pagination'), fallbackCount: items.length);
-      return StudentPage(items: items, page: info.page, hasMore: info.hasMore, total: info.total);
+      final pagination = requireMap(body).obj('pagination');
+      final info = PageInfo.fromJson(pagination, fallbackCount: items.length);
+      return StudentPage(
+        items: items,
+        page: info.page,
+        hasMore: info.hasMore,
+        total: info.total,
+        paginationVerified: _isStudentPaginationVerified(pagination, requestedPage: page, itemCount: items.length),
+      );
     });
   }
 
@@ -169,4 +176,21 @@ class StudentRepositoryImpl implements StudentRepository {
       return detail;
     });
   }
+}
+
+bool _isStudentPaginationVerified(JsonMap? metadata, {required int requestedPage, required int itemCount}) {
+  if (metadata == null) return false;
+  final page = metadata.strictInt('page');
+  final limit = metadata.strictInt('limit');
+  final total = metadata.strictInt('total');
+  final totalPages = metadata.strictInt('totalPages');
+  if (page == null || limit == null || total == null || totalPages == null) return false;
+  if (page < 1 || page != requestedPage || limit <= 0 || total < 0 || itemCount > limit || itemCount > total) {
+    return false;
+  }
+  if (total == 0) {
+    // Both existing empty-page conventions are usable; neither may carry items.
+    return itemCount == 0 && page == 1 && (totalPages == 0 || totalPages == 1);
+  }
+  return totalPages >= 1 && page <= totalPages;
 }

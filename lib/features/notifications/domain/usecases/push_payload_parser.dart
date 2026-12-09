@@ -121,6 +121,16 @@ final class PushSessionContext extends Equatable {
   ];
 }
 
+/// Scope đã xác minh bị đổi/mất hiệu lực phải hủy mọi đích push đang chờ của scope cũ.
+/// Lần tải đầu chưa xác minh vẫn được giữ cold-start tap cho tới khi có danh sách con.
+bool didVerifiedParentChildScopeChange(PushSessionContext? previous, PushSessionContext current) {
+  if (previous == null || previous.role != UserRole.parent || !previous.isChildScopeVerified) return false;
+  if (!current.isChildScopeVerified) return true;
+  final before = previous.allowedStudentIds!;
+  final after = current.allowedStudentIds!;
+  return before.length != after.length || !before.containsAll(after);
+}
+
 /// Bộ phân tích nghiêm ngặt payload `data` phiên bản `v = "1"` (`§9.2`, `§9.3`, `MTEST-13`, `AUD-06`).
 abstract final class PushPayloadParser {
   static const Set<String> supportedTypes = {
