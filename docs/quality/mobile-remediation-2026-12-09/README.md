@@ -4,7 +4,9 @@
 
 **Mốc audit:** 9c9cc7f0deb7463d459aaf276952f933e1131767. **Mốc developer đã tích hợp:** 45d9c0056e1675c86375b076370c2d71f07f4afd. **Nhánh công việc:** codex/kindexa-developer-remediation. Cập nhật developer về kiểm thử và golden đã được giữ; bốn ảnh menu/trang chủ phụ huynh thay đổi tiếp theo bố cục chữ mới.
 
-**Trạng thái kiểm định:** cổng mobile toàn bộ trên Linux local đã **PASS, exit 0**. Canonical CI trên Ubuntu và final convergence đang chờ commit được công bố. Điểm và tuyên bố full-stack của hồ sơ cũ là lịch sử, không thay bằng chứng mobile hiện tại.
+**Trạng thái kiểm định:** **CONVERGED & VERIFIED trong phạm vi mobile đã chốt**. Full local gate trả exit 0; cả hai workflow Quality và Hardening trên GitHub đã SUCCESS, gồm canonical golden Ubuntu và build Android/iOS Simulator. Điểm và tuyên bố full-stack của hồ sơ cũ là lịch sử, không thay bằng chứng mobile hiện tại.
+
+**Commit mã đã kiểm chứng:** [`a64c010a11fb232f7ee09de1907b704997e713df`](https://github.com/danhhoa20005/kindexa/commit/a64c010a11fb232f7ee09de1907b704997e713df). **Bản review:** [draft PR #15 vào developer](https://github.com/danhhoa20005/kindexa/pull/15). Các commit chốt hồ sơ sau mốc này chỉ cập nhật tài liệu; kết quả dưới đây giữ nguyên attribution cho commit mã đã chạy.
 
 ## 1. Tài liệu để sử dụng và review
 
@@ -92,9 +94,39 @@ Lệnh `CI=true BOT=true TZ=UTC bash tools/run_quality_gates.sh --full` trả **
 
 LCOV SHA-256: `9c1f053257f7cf6451256bdcd7ea99c9ce92a11db8c5597142a1676b9c75b76f`. Source-manifest SHA-256: `c88bbab40d4034eb74ac0e629e5bb9e2ff99eade23c65fe0fcf6ac5463853e6e`.
 
-Local OS là Debian 13; canonical golden CI dùng Ubuntu 24.04. Không gọi lượt local này là canonical Ubuntu PASS. GitHub checks sẽ xác nhận bản commit công bố; kết quả API thật, thiết bị thật và ký phát hành vẫn được ghi riêng.
+Local OS là Debian 13; canonical golden CI dùng Ubuntu 24.04. Hai kết quả được ghi riêng. Kết quả API thật, thiết bị thật và ký phát hành vẫn cần bằng chứng đúng môi trường.
 
-## 6. Cách chạy lại
+## 6. Kết quả GitHub CI trên commit mã bàn giao
+
+- [Mobile Engineering Quality Gates — SUCCESS](https://github.com/danhhoa20005/kindexa/actions/runs/48288541326).
+- [Mobile Production Hardening & Asset Pipeline CI — SUCCESS](https://github.com/danhhoa20005/kindexa/actions/runs/48288541310).
+
+Cả hai run có head `a64c010a11fb232f7ee09de1907b704997e713df`. Theo cơ chế pull request, runner checkout merge thử `fa05583dfbdbf56ed0b4e9cab688ade824a6c3b9`. Git-data API xác nhận hai commit có cùng toàn bộ tree `49e8850d0e721aa6dc75bea698b0768bc37341ec`. Đây là bằng chứng source đã công bố khớp source mà CI kiểm tra.
+
+| Kiểm tra CI | Kết quả |
+|---|---|
+| Unit/BLoC/widget | **1.727/1.727 PASS** |
+| Golden Ubuntu 24.04 | **14/14 PASS**, so sánh với tolerance 0%, không cập nhật baseline |
+| Static/architecture/structural ratchet | **PASS**, 0 issues/violations/cycles mới |
+| Mutation controls được chọn | **8/8**, có positive control và diagnostic phù hợp |
+| Asset pipeline | **28/28 Python tests**, 25 assets validation và registry đạt |
+| Flutter SVG compiler | **25/25 SVG** biên dịch thành `.vec` |
+| Android debug APK | **Build PASS** |
+| Android ELF | **7/7 thư viện 64-bit đạt**; 3 thư viện 32-bit không thuộc phép kiểm này |
+| Android release khi thiếu khóa | **Bị chặn đúng HN-005**, có diagnostic yêu cầu keystore; không suy ra PASS từ một lỗi build bất kỳ |
+| iOS Simulator | **Build debug/no-codesign PASS**, Xcode 26.6 (17F113) |
+| Privacy manifest iOS | **PrivacyInfo.xcprivacy: OK** |
+
+| Mẫu số coverage | CI | Floor |
+|---|---:|---:|
+| Total | **80,14%** | 78,50% |
+| Handwritten | **85,24%** | 84,00% |
+| Domain/data/BLoC | **86,86%** | 85,50% |
+| Critical paths | **90,48%** | 90,00% |
+
+**28/28 feature đạt floor riêng** trên CI; safety/money bổ sung đạt **85,32%**. Số đo CI và local không bị gộp hoặc thay thế bằng số cao hơn. [LCOV/provenance artifact của Quality CI](https://github.com/danhhoa20005/kindexa/actions/runs/48288541326/artifacts/16276193282) và verification.json giữ traceability. Job manual export golden bị skip đúng điều kiện; job so sánh golden thực sự đã chạy đạt. Các suite lặp giữa hai workflow không được cộng thành số test mới.
+
+## 7. Cách chạy lại
 
     export CI=true BOT=true
     flutter --suppress-analytics pub get --enforce-lockfile
@@ -103,7 +135,7 @@ Local OS là Debian 13; canonical golden CI dùng Ubuntu 24.04. Không gọi lư
 
 Toolchain pin Flutter 3.47.9 / Dart 3.13.7. CI/BOT giữ Flutter ở chế độ CI và tránh tự dò cloud metadata. Cổng local gồm strict analyze, architecture, structural ratchet, l10n, non-golden coverage, golden 0% sai khác và hai múi giờ bổ sung. Kết quả CI theo commit được GitHub công bố trong checks của nhánh/PR; không suy ra PASS từ việc có artifact.
 
-## 7. Ranh giới kiểm chứng trong phạm vi mobile
+## 8. Ranh giới kiểm chứng trong phạm vi mobile
 
 1. **Finance ACK:** POST payment hiện trả `Future<void>` và không yêu cầu body success. Không thêm ACK schema cho finance; test BLoC nhận MalformedResponseFailure không chứng minh mọi body 2xx lỗi của dịch vụ thật đều được phát hiện.
 2. **Vòng đời pending:** intent/key khoản thu được giữ trong RAM theo lifetime BLoC, gồm đóng/mở modal và đổi bộ lọc. Không bổ sung lưu dữ liệu tài chính xuống đĩa hoặc cam kết giữ qua process restart/hủy BLoC.
@@ -111,10 +143,10 @@ Toolchain pin Flutter 3.47.9 / Dart 3.13.7. CI/BOT giữ Flutter ở chế độ
 4. **Dịch vụ thật:** synthetic API fixtures chứng minh xử lý mobile, không chứng nhận idempotency, push delivery hay snapshot server. API chưa đủ bằng chứng thì mobile giữ trạng thái chưa rõ.
 5. **Thiết bị/phát hành:** TalkBack/VoiceOver trên điện thoại, camera/QR, push thật, installer, pin/nhiệt/jank và ký/phát hành Store cần môi trường tương ứng. Ghi riêng các bước này, không biến thành yêu cầu xây backend hoặc giả làm local PASS.
 
-## 8. Spec Kit và nguyên tắc chấm điểm
+## 9. Spec Kit và nguyên tắc chấm điểm
 
 Tiếp tục Spec Kit 1.4.8 đang có, spec 006, Phase 15–16 T064–T092. Không tạo dự án spec mới. Constitution 2.0.0 đồng bộ quyết định Light-only đã có, giữ chuẩn chữ OS 100% và vùng chạm 48dp. Checkbox full-stack lịch sử được giữ để truy vết, có scope amendment rõ theo chỉ đạo chỉ làm mobile.
 
 Mục tiêu 9–10 được chuyển thành tiêu chí kiểm chứng trong ma trận nghiệm thu. Không sao chép điểm lịch sử hoặc gán 10/10 cho phần chưa chạy. Nghiệm thu cuối dựa trên source đã kiểm tra, kết quả cổng, review độc lập và giới hạn nêu trên.
 
-Review độc lập đã đối chiếu 6 nguyên tắc constitution, 25 yêu cầu chức năng, 8 tiêu chí thành công, 6 nghĩa vụ client giao nhau và 29 task mới T064–T092. Không còn gap mã mobile có thể xử lý được phát hiện trong vòng review này. **26/29 task đã hoàn thành**; T078, T088 và T089 chờ canonical CI, bằng chứng đúng commit và chốt handoff/convergence. Chưa công bố `CONVERGED & VERIFIED` khi ba bước xác minh đó còn chờ.
+Review độc lập đã đối chiếu 6 nguyên tắc constitution, 25 yêu cầu chức năng, 8 tiêu chí thành công, 6 nghĩa vụ client giao nhau và 29 task mới T064–T092. Không còn gap mã mobile có thể xử lý được phát hiện trong vòng review này. **29/29 task đã hoàn thành**; T078 có canonical Ubuntu golden, T088 có checks đúng commit/cùng tree và T089 có bảng đánh giá, evidence, handoff cùng đối chiếu convergence. Kết luận `CONVERGED & VERIFIED` áp dụng cho các công việc mobile này; không chứng nhận API thật, thiết bị thật hoặc bản Store đã phát hành.

@@ -18,7 +18,7 @@ Chấm theo bước 0,5 điểm. Độ tin cậy được ghi riêng; thiếu b�
 
 ## 2. Đánh giá theo hạng mục
 
-**Mốc đánh giá ban đầu:** focused regression, review và full local gate đã hoàn tất; canonical CI đúng commit còn đang chờ. Bằng chứng cuối và giới hạn sử dụng điểm nằm trong README.
+**Mốc đánh giá cuối:** focused regression, full local gate, review độc lập và hai workflow CI đã hoàn tất cho commit mã `a64c010`. Canonical golden, Android debug và iOS Simulator đều đạt. Bằng chứng cuối và giới hạn sử dụng điểm nằm trong README; các phép thử build không thay nghiệm thu hành trình trên thiết bị/API thật.
 
 | Hạng mục | Điểm | Độ tin cậy | Căn cứ và phần cần thêm để đạt 9 |
 |---|---:|---|---|
@@ -27,9 +27,9 @@ Chấm theo bước 0,5 điểm. Độ tin cậy được ghi riêng; thiếu b�
 | Phân quyền, cô lập dữ liệu phiên | **8,5** | Khá trong phạm vi mã và test | Quyền con thay đổi trong cùng tài khoản làm mất hiệu lực selection/cache/deep link/response cũ. Có kiểm tra role/module và push binding giữa tài khoản. Cần nghiệm thu thu hồi quyền, đăng xuất/đổi tài khoản và push trên môi trường tích hợp. Đây không phải điểm bảo mật toàn hệ thống. |
 | UI/UX và khả năng hoàn thành thao tác | **8,5** | Khá với màn và fixture đã kiểm tra | Đã sửa chữ co ngược OS, điều hướng/segmented tabs, lịch thiếu vùng chạm, FAB che Retry và thu tiền sau đóng/mở form. Để đạt 9 cần review sử dụng trên thiết bị đại diện với bàn phím, dữ liệu dài, chuyển nền/quay lại và hành trình liên màn. Golden chỉ bao phủ các ảnh fixture được chọn. |
 | Khả năng tiếp cận, ngôn ngữ | **8,0** | Trung bình–khá | Có VI/EN, 320dp/200%, OS TextScaler, vùng chạm và semantic actions ở các thành phần đã sửa. Để đạt 9 cần TalkBack/VoiceOver thật, thứ tự focus xuyên trang/modal, bàn phím và đọc hết nội dung trong hành trình đại diện. |
-| Kiến trúc, khả năng bảo trì, đặc tả | **8,5** | Khá | BLoC/repository, component chung và Spec Kit có truy vết; contradiction về public API Guard BLoC đã sửa. Chờ full gate/CI và đối chiếu cuối constitution–spec–plan–tasks trước khi nâng đánh giá hạng mục mã này. |
-| Kiểm thử và khả năng tái lập | **8,5** | Khá cho các lượt đã hoàn tất | Có RED→GREEN, mutation positive controls, coverage floors giữ nguyên, hash/provenance và golden. Chờ full gate cùng CI đúng commit; không cộng suite trùng lặp hoặc xem coverage là chứng minh mọi nghiệp vụ. |
-| Native và môi trường tích hợp thực | **Chưa đủ bằng chứng để chấm** | Chưa đủ | Build Android/iOS, quyền camera/QR, FCM/APNs, background/resume, installer và hiệu năng cần kết quả đúng môi trường. Build thành công cũng không chứng nhận các thao tác native đã được sử dụng trên điện thoại. |
+| Kiến trúc, khả năng bảo trì, đặc tả | **9,0** | Cao trong phạm vi mã đã review | BLoC/repository, component chung và Spec Kit có truy vết; contradiction về public API Guard BLoC đã sửa. Full local gate và CI đạt; review 6 nguyên tắc/25 FR/8 SC cùng 29 task mới không còn gap mobile có thể xử lý được phát hiện. Điểm 9 áp dụng cho hạng mục mã/đặc tả, không thay kết quả trải nghiệm thực tế. |
+| Kiểm thử và khả năng tái lập | **9,0** | Cao trong phạm vi tự động | RED→GREEN, mutation positive controls, 4-tier/28-feature floors giữ nguyên, hash/provenance và golden; local cùng CI trên source có tree khớp đều đạt. CI có 1.727 test và 14 golden; không cộng suite trùng lặp hoặc xem coverage là chứng minh mọi nghiệp vụ. |
+| Native và môi trường tích hợp thực | **Chưa đủ bằng chứng để chấm trải nghiệm** | Cao cho build, chưa đủ cho sử dụng | Android debug, 7/7 ELF 64-bit, chặn release thiếu keystore, iOS Simulator và privacy manifest đã PASS. Quyền camera/QR, FCM/APNs, background/resume, installer và hiệu năng vẫn cần kiểm tra sử dụng. Build thành công không chứng nhận các thao tác này đã chạy đúng trên điện thoại. |
 
 ## 3. Những giới hạn cần giữ đúng khi nghiệm thu
 

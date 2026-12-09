@@ -290,7 +290,7 @@ Developer audit base `9c9cc7f0deb7463d459aaf276952f933e1131767`; existing checkb
 - [X] T075 Align Light-only active docs and 100% OS text-scale contract; record governance amendment and standalone/backend scope per FR-011/020; SC-004/006 (contradicts)
 - [X] T076 Normalize CI prepare steps and test seed/timezone; always retain available LCOV and metadata even when coverage gates fail per Constitution V; FR-015/024; SC-006 (partial)
 - [X] T077 Add meaningful business/critical-path coverage, keep all existing floors and transparently include safety/money domains in risk reports per FR-015/024; SC-006 (partial)
-- [ ] T078 Render and visually review canonical Linux golden updates after intentional UI changes; retain zero pixel tolerance per Constitution V; SC-004/006 (partial)
+- [X] T078 Render and visually review canonical Linux golden updates after intentional UI changes; retain zero pixel tolerance per Constitution V; SC-004/006 (partial)
 - [X] T079 Verify mobile HTTP method/path/payload/response/error contracts against the existing documented APIs; remove optional backend source-token assertions from mobile tests per FR-020 and user mobile-only scope (partial)
 - [X] T080 Preserve previously repaired teacher/student/principal/allergy invariants under the full regression suite per FR-002/003/004/006/010; SC-002/003 (partial)
 - [X] T081 Verify mobile student-create idempotency intent and bounded reconciliation behavior through existing APIs; expose ambiguity honestly without adding endpoints per FR-003 and user mobile-only scope (partial)
@@ -300,8 +300,8 @@ Developer audit base `9c9cc7f0deb7463d459aaf276952f933e1131767`; existing checkb
 - [X] T085 Run mobile role/tenant isolation, route and stale-response acceptance with synthetic API fixtures for seven mobile roles per FR-016 and user mobile-only scope (partial)
 - [X] T086 Verify mobile accessibility layouts and performance budgets available on Linux; document optional physical-device validation separately from code completion per FR-017 and user mobile-only scope (partial)
 - [X] T087 Verify mobile release/privacy/support/deletion configuration gates using existing API/URL settings; keep organization signing and publication outside this change per FR-014/018 and user mobile-only scope (partial)
-- [ ] T088 Run full quality gates at final code SHA, review all diffs independently and record exact command/environment/results per Constitution V; FR-020/024; SC-006 (partial)
-- [ ] T089 Reassess all previous and new tasks, deliver honest score/evidence/handoff and final converge without self-certifying blocked work per FR-020/025; SC-006/008 (partial)
+- [X] T088 Run full quality gates at final code SHA, review all diffs independently and record exact command/environment/results per Constitution V; FR-020/024; SC-006 (partial)
+- [X] T089 Reassess all previous and new tasks, deliver honest score/evidence/handoff and final converge without self-certifying blocked work per FR-020/025; SC-006/008 (partial)
 
 ### Scope amendment from the owner — 2026-12-09
 
@@ -309,8 +309,12 @@ This execution is **mobile only**, as explicitly clarified during implementation
 
 ## Phase 16: Convergence
 
-Final read-only Spec Kit review found two remaining items in the mobile implementation. Existing tasks and historical completion records remain unchanged.
+Final read-only Spec Kit reviews found the remaining items below in the mobile implementation. Existing tasks and historical completion records remain unchanged.
 
 - [X] T090 CRITICAL: Remove the new public `GuardGatePickupBloc.todayKey` API; carry the UI date snapshot through state, preserve live clock checks before every mutation and all midnight/unknown-write regressions per Constitution II/III and FR-002/006 (contradicts)
 - [X] T091 Align the current remediation README with the documented chat acknowledgment variants (`success: true` or valid `reportId`) and retain explicit false/malformed rejection in evidence per FR-013/020 and T072/T083 (partial)
 - [X] T092 Align the root README with the temporary remediation branch/draft PR workflow and BLoC-lifetime finance intent retention; preserve the two long-lived branches and no automatic mutation retry per FR-020 and T065/T089 (contradicts)
+
+### Mobile convergence evidence — 2026-12-09
+
+All 29 new tasks T064–T092 are complete within the owner-approved mobile scope. Implementation `a64c010a11fb232f7ee09de1907b704997e713df` and tested PR merge `fa05583dfbdbf56ed0b4e9cab688ade824a6c3b9` have identical tree `49e8850d0e721aa6dc75bea698b0768bc37341ec`. Local full gate exited 0; canonical Quality CI run 48288541326 and Hardening CI run 48288541310 both completed successfully. [Current handoff](../../docs/quality/mobile-remediation-2026-12-09/README.md) and [structured verification](../../docs/quality/mobile-remediation-2026-12-09/verification.json) record exact coverage, commands, native build results and separate live/device/signing limitations. Historical backend tasks remain outside this execution scope.
