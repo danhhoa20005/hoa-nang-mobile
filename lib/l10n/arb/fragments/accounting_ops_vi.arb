@@ -1492,5 +1492,7 @@
         "type": "Object"
       }
     }
-  }
+  },
+  "acctPendingPaymentFixedIntent": "Khoản thu đang chờ xác minh. Số tiền và nội dung được giữ nguyên. Sau khi tải lại sổ thu, bạn có thể xác nhận lại cùng yêu cầu; ứng dụng không tự gửi lại.",
+  "acctRetryPendingPayment": "Xác nhận lại khoản thu đang chờ"
 }

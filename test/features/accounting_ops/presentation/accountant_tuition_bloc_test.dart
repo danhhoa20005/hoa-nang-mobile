@@ -64,6 +64,8 @@ void main() {
 
   setUp(() {
     repo = _MockAccountingRepo();
+    when(() => repo.getInvoicePayments(any(), cancellation: any(named: 'cancellation')))
+        .thenAnswer((_) async => const Result.success(<InvoicePaymentRecord>[]));
     when(() => repo.getAccountingPeriod('2026-12', cancellation: any(named: 'cancellation')))
         .thenAnswer((_) async => const Result.success(_openPeriod));
     when(() => repo.getFinanceClassrooms(cancellation: any(named: 'cancellation')))
@@ -101,6 +103,93 @@ void main() {
         .thenAnswer((_) async => const Result.success([]));
     when(() => repo.getRefundRequests(cancellation: any(named: 'cancellation')))
         .thenAnswer((_) async => const Result.success([]));
+  });
+
+  test('BIZ-D02: unknown payment locks changed payload and unrelated invoice writes', () async {
+    when(() => repo.recordPayment(any()))
+        .thenAnswer((_) async => const Result.failure(TimeoutFailure(isMutation: true)));
+    final bloc = AccountantTuitionBloc(repo, initialMonth: _month);
+    addTearDown(bloc.close);
+    const first = RecordPaymentInput(
+      invoiceId: 'inv-1',
+      amount: 100000,
+      method: 'cash',
+      note: 'first',
+      idempotencyKey: 'k1',
+    );
+    bloc.add(const AccountantTuitionPaymentRecorded(first));
+    await bloc.stream.firstWhere((s) => s.writeRecoveryFailure != null);
+    bloc.add(
+      const AccountantTuitionPaymentRecorded(
+        RecordPaymentInput(invoiceId: 'inv-1', amount: 100000, method: 'cash', note: 'changed', idempotencyKey: 'k2'),
+      ),
+    );
+    await Future<void>.delayed(Duration.zero);
+    expect(bloc.state.writeRecoveryFailure, isA<TimeoutFailure>());
+    verify(() => repo.recordPayment(any())).called(1);
+  });
+
+  test('BIZ-D02: partial dashboard refresh cannot reconcile an unknown payment', () async {
+    when(() => repo.recordPayment(any()))
+        .thenAnswer((_) async => const Result.failure(TimeoutFailure(isMutation: true)));
+    when(() => repo.getInvoicePayments('inv-1', cancellation: any(named: 'cancellation')))
+        .thenAnswer((_) async => const Result.failure(NetworkFailure()));
+    final bloc = AccountantTuitionBloc(repo, initialMonth: _month);
+    addTearDown(bloc.close);
+    bloc.add(
+      const AccountantTuitionPaymentRecorded(
+        RecordPaymentInput(invoiceId: 'inv-1', amount: 100000, method: 'cash', idempotencyKey: 'k1'),
+      ),
+    );
+    await bloc.stream.firstWhere((s) => s.writeRecoveryFailure != null);
+    bloc.add(const AccountantTuitionRefreshed());
+    await Future<void>.delayed(const Duration(milliseconds: 30));
+    expect(bloc.state.writeRecoveryFailure, isA<TimeoutFailure>());
+    verify(() => repo.getInvoicePayments('inv-1', cancellation: any(named: 'cancellation'))).called(1);
+  });
+
+  test('BIZ-D02: malformed post-write response also locks the payment', () async {
+    when(() => repo.recordPayment(any())).thenAnswer((_) async => const Result.failure(MalformedResponseFailure()));
+    final bloc = AccountantTuitionBloc(repo, initialMonth: _month);
+    addTearDown(bloc.close);
+    bloc.add(
+      const AccountantTuitionPaymentRecorded(
+        RecordPaymentInput(invoiceId: 'inv-1', amount: 100000, method: 'cash', idempotencyKey: 'k1'),
+      ),
+    );
+    await bloc.stream.firstWhere((s) => s.submitStatus == SubmitStatus.failure);
+    expect(bloc.state.writeRecoveryFailure, isA<MalformedResponseFailure>());
+  });
+
+  test('BIZ-D02: explicit retry reuses the original key/payload after a scoped GET', () async {
+    var calls = 0;
+    when(() => repo.recordPayment(any())).thenAnswer(
+      (_) async => ++calls == 1 ? const Result.failure(TimeoutFailure(isMutation: true)) : const Result.success(null),
+    );
+    final bloc = AccountantTuitionBloc(repo, initialMonth: _month);
+    addTearDown(bloc.close);
+    const input = RecordPaymentInput(
+      invoiceId: 'inv-1',
+      amount: 100000,
+      method: 'cash',
+      note: 'unchanged',
+      idempotencyKey: 'original-key',
+    );
+    bloc.add(const AccountantTuitionPaymentRecorded(input));
+    await bloc.stream.firstWhere((s) => s.writeRecoveryFailure != null);
+    bloc.add(const AccountantTuitionPendingPaymentRetried());
+    await Future<void>.delayed(Duration.zero);
+    expect(calls, 1);
+    bloc.add(const AccountantTuitionPaymentsLoaded('inv-1'));
+    await bloc.stream.firstWhere((s) => s.pendingPaymentReadSucceeded);
+    expect(bloc.state.canMutate, isFalse);
+    bloc.add(const AccountantTuitionPendingPaymentRetried());
+    await bloc.stream.firstWhere((s) => s.submitStatus == SubmitStatus.idle);
+    expect(bloc.state.writeRecoveryFailure, isNull);
+    expect(bloc.state.pendingPayment, isNull);
+    final sent = verify(() => repo.recordPayment(captureAny())).captured.cast<RecordPaymentInput>();
+    expect(sent, [input, input]);
+    expect(identical(sent[0], sent[1]), isTrue);
   });
 
   blocTest<AccountantTuitionBloc, AccountantTuitionState>(
@@ -173,7 +262,7 @@ void main() {
   );
 
   blocTest<AccountantTuitionBloc, AccountantTuitionState>(
-    'lỗi TimeoutFailure giữ writeRecoveryFailure bền vững và xóa sạch khi tải lại trạng thái',
+    'lỗi TimeoutFailure giữ yêu cầu bất biến sau GET; không suy diễn khoản thu đã hoàn tất',
     build: () {
       when(() => repo.recordPayment(any()))
           .thenAnswer((_) async => const Result.failure(TimeoutFailure(message: 'Quá hạn kết nối', isMutation: true)));
@@ -191,7 +280,9 @@ void main() {
     },
     wait: const Duration(milliseconds: 50),
     verify: (bloc) {
-      expect(bloc.state.writeRecoveryFailure, isNull);
+      expect(bloc.state.writeRecoveryFailure, isA<TimeoutFailure>());
+      expect(bloc.state.canMutate, isFalse);
+      expect(bloc.state.pendingPaymentReadSucceeded, isTrue);
       expect(bloc.state.submitFailure, isNull);
     },
   );

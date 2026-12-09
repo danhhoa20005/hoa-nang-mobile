@@ -36,6 +36,7 @@ const _roster = GuardPickupRoster(
   presentCount: 1,
   departedCount: 1,
   waitingCount: 0,
+  items: [GuardPickupRosterItem(studentId: 's1', fullName: 'Bé Minh Anh', confirmedPickupId: 'rec1', departed: true)],
 );
 
 void main() {
@@ -136,8 +137,12 @@ void main() {
     setUp: () {
       when(() => repo.confirmPickup(any())).thenAnswer((_) async => const Result.success(_pickupRecord));
     },
-    seed: () =>
-        const GuardGatePickupState(status: LoadStatus.success, dateKey: '2026-12-03', selectedClassroomId: 'c1'),
+    seed: () => const GuardGatePickupState(
+      status: LoadStatus.success,
+      dateKey: '2026-12-03',
+      todayKey: '2026-12-03',
+      selectedClassroomId: 'c1',
+    ),
     build: () => GuardGatePickupBloc(repo, clock: () => DateTime.utc(2026, 12, 3, 9, 0)),
     act: (bloc) => bloc.add(
       const GuardGatePickupConfirmed(
@@ -187,7 +192,7 @@ void main() {
         ]),
       );
     },
-    seed: () => const GuardGatePickupState(status: LoadStatus.success, dateKey: '2026-12-03'),
+    seed: () => const GuardGatePickupState(status: LoadStatus.success, dateKey: '2026-12-03', todayKey: '2026-12-03'),
     build: () => GuardGatePickupBloc(repo, clock: () => DateTime.utc(2026, 12, 3, 1, 0)),
     act: (bloc) => bloc.add(const GuardGateArrivalRecorded(studentId: 's1', studentName: 'Bé Minh Anh')),
     verify: (bloc) {
@@ -202,8 +207,12 @@ void main() {
       when(() => repo.undoHandover(pickupId: 'rec1', reason: 'Nhầm người đón'))
           .thenAnswer((_) async => const Result.success(_pickupRecord));
     },
-    seed: () =>
-        const GuardGatePickupState(status: LoadStatus.success, dateKey: '2026-12-03', selectedClassroomId: 'c1'),
+    seed: () => const GuardGatePickupState(
+      status: LoadStatus.success,
+      dateKey: '2026-12-03',
+      todayKey: '2026-12-03',
+      selectedClassroomId: 'c1',
+    ),
     build: () => GuardGatePickupBloc(repo, clock: () => DateTime.utc(2026, 12, 3, 9, 0)),
     act: (bloc) async {
       bloc.add(const GuardGateUndoHandoverSubmitted(pickupId: 'rec1', reason: '   '));
@@ -233,6 +242,7 @@ void main() {
     seed: () => const GuardGatePickupState(
       status: LoadStatus.success,
       dateKey: '2026-12-03',
+      todayKey: '2026-12-03',
       selectedClassroomId: 'c1',
       otpChallenge: GuardPickupOtpChallenge(challengeId: 'ch1', phoneLast4: '6789'),
     ),
@@ -290,8 +300,12 @@ void main() {
         ),
       ).thenAnswer((_) async => const Result.success([]));
     },
-    seed: () =>
-        const GuardGatePickupState(status: LoadStatus.success, dateKey: '2026-12-03', selectedClassroomId: 'c1'),
+    seed: () => const GuardGatePickupState(
+      status: LoadStatus.success,
+      dateKey: '2026-12-03',
+      todayKey: '2026-12-03',
+      selectedClassroomId: 'c1',
+    ),
     build: () => GuardGatePickupBloc(repo, clock: () => DateTime.utc(2026, 12, 3, 9, 0)),
     act: (bloc) async {
       bloc.add(
@@ -315,14 +329,14 @@ void main() {
   );
 
   blocTest<GuardGatePickupBloc, GuardGatePickupState>(
-    'recordStudentArrival và undoHandover gặp NetworkFailure đều bật unknownOutcome=true',
+    'arrival chưa rõ kết quả giữ pending gốc và chặn undo không liên quan',
     setUp: () {
       when(() => repo.recordStudentArrival(studentId: 's1', method: 'manual', note: ''))
           .thenAnswer((_) async => const Result.failure(NetworkFailure()));
       when(() => repo.undoHandover(pickupId: 'rec1', reason: 'Nhầm'))
           .thenAnswer((_) async => const Result.failure(NetworkFailure()));
     },
-    seed: () => const GuardGatePickupState(status: LoadStatus.success, dateKey: '2026-12-03'),
+    seed: () => const GuardGatePickupState(status: LoadStatus.success, dateKey: '2026-12-03', todayKey: '2026-12-03'),
     build: () => GuardGatePickupBloc(repo, clock: () => DateTime.utc(2026, 12, 3, 9, 0)),
     act: (bloc) async {
       bloc.add(const GuardGateArrivalRecorded(studentId: 's1', studentName: 'Bé Minh Anh'));
@@ -333,7 +347,10 @@ void main() {
     wait: const Duration(milliseconds: 40),
     verify: (bloc) {
       expect(bloc.state.unknownOutcome, isTrue);
-      expect(bloc.state.unknownOutcomeMessage, contains('hoàn tác'));
+      expect(bloc.state.unknownOutcomeMessage, contains('đến cổng'));
+      expect(bloc.state.pendingWrite?.kind, GuardPendingWriteKind.arrival);
+      expect(bloc.state.pendingWrite?.studentId, 's1');
+      verifyNever(() => repo.undoHandover(pickupId: 'rec1', reason: 'Nhầm'));
     },
   );
 
@@ -442,6 +459,7 @@ void main() {
         const GuardGatePickupState(
           status: LoadStatus.success,
           dateKey: '2026-12-03',
+          todayKey: '2026-12-03',
           selectedClassroomId: 'c1',
           roster: _roster,
           scheduledPickups: [_pickupRecord],

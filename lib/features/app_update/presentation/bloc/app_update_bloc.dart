@@ -29,10 +29,9 @@ class AppUpdateBloc extends Bloc<AppUpdateEvent, AppUpdateState> {
     on<AppUpdateAutoCheckRequested>(_onAutoCheck, transformer: droppable());
     on<AppUpdateManualCheckRequested>(_onManualCheck, transformer: droppable());
     on<AppUpdateDismissed>(_onDismissed, transformer: sequential());
-    // AUD-12: Dùng restartable kết hợp khóa `_downloadCancellation` đang hoạt động để
-    // vừa chặn bấm đúp khi đang tải, vừa cho phép bấm "Tải lại" ngay sau khi "Hủy tải"
-    // mà không bị droppable nuốt sự kiện trong lúc luồng cũ đang đóng socket.
-    on<AppUpdateInstallRequested>(_onInstallRequested, transformer: restartable());
+    // Mỗi lượt giữ token/opId riêng. Duplicate được guard trước await mà không hủy emitter
+    // của lượt đang tải; Cancel giải phóng ownership ngay để Retry không chờ cleanup socket cũ.
+    on<AppUpdateInstallRequested>(_onInstallRequested, transformer: concurrent());
     on<AppUpdateInstallCancelled>(_onInstallCancelled);
   }
 

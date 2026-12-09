@@ -125,20 +125,18 @@ void main() {
     });
   });
 
-  group('AppReadableText: ưu tiên 1 dòng, chỉ xuống dòng theo dấu cách, không gãy từng chữ', () {
+  group('AppReadableText: giữ cỡ chữ đã chọn, xuống dòng và giữ đầy đủ nội dung', () {
     testWidgets('văn bản ngắn giữ nguyên 1 dòng ở cỡ chuẩn', (tester) async {
       const label = 'Điểm danh';
       await tester.pumpWidget(
-        _harness(
-          child: const SizedBox(width: 240, child: AppReadableText(label, style: TextStyle(fontSize: 14))),
-        ),
+        _harness(width: 240, child: const AppReadableText(label, style: TextStyle(fontSize: 14))),
       );
       expect(find.text(label), findsOneWidget);
       expect(_renderedLines(tester, label), [label]);
       expect(tester.takeException(), isNull);
     });
 
-    testWidgets('văn bản hơi tràn nhẹ ưu tiên thu nhỏ nhẹ để giữ trọn 1 dòng', (tester) async {
+    testWidgets('văn bản hơi tràn xuống dòng thay vì co chữ dưới cỡ đã chọn', (tester) async {
       const label = 'Đơn xin nghỉ phép';
       final probe = TextPainter(
         text: const TextSpan(text: label, style: TextStyle(fontSize: 14)),
@@ -150,23 +148,21 @@ void main() {
 
       await tester.pumpWidget(
         _harness(
-          child: SizedBox(
-            width: slightlyTightWidth,
-            child: const AppReadableText(label, style: TextStyle(fontSize: 14), preferSingleLine: true),
-          ),
+          width: slightlyTightWidth,
+          child: const AppReadableText(label, style: TextStyle(fontSize: 14), preferSingleLine: true),
         ),
       );
 
-      expect(_renderedLines(tester, label).length, 1);
+      expect(_renderedLines(tester, label).length, greaterThanOrEqualTo(2));
+      final paragraph = tester.renderObject<RenderParagraph>(find.text(label));
+      expect(paragraph.getTransformTo(null).storage[0], closeTo(1.0, 1e-3));
       expect(tester.takeException(), isNull);
     });
 
     testWidgets('văn bản nhiều từ dài xuống dòng chỉ tại dấu cách, không gãy giữa từ', (tester) async {
       const sentence = 'Theo dõi thực đơn dinh dưỡng của bé hằng ngày';
       await tester.pumpWidget(
-        _harness(
-          child: const SizedBox(width: 145, child: AppReadableText(sentence, style: TextStyle(fontSize: 14))),
-        ),
+        _harness(width: 145, child: const AppReadableText(sentence, style: TextStyle(fontSize: 14))),
       );
 
       final lines = _renderedLines(tester, sentence);
@@ -176,29 +172,30 @@ void main() {
       expect(tester.takeException(), isNull);
     });
 
-    testWidgets('một từ đơn dài hơn khung không bao giờ bị gãy từng chữ', (tester) async {
+    testWidgets('từ đơn dài hơn khung xuống dòng, giữ đủ ký tự và cỡ chữ', (tester) async {
       const singleWord = 'Notifications';
       await tester.pumpWidget(
-        _harness(
-          child: const SizedBox(width: 54, child: AppReadableText(singleWord, style: TextStyle(fontSize: 14))),
-        ),
+        _harness(width: 54, child: const AppReadableText(singleWord, style: TextStyle(fontSize: 14))),
       );
 
-      expect(_renderedLines(tester, singleWord), [singleWord]);
+      final lines = _renderedLines(tester, singleWord);
+      expect(lines.length, greaterThanOrEqualTo(2));
+      expect(lines.join(), singleWord);
+      final paragraph = tester.renderObject<RenderParagraph>(find.text(singleWord));
+      expect(paragraph.getTransformTo(null).storage[0], closeTo(1.0, 1e-3));
       expect(tester.takeException(), isNull);
     });
 
-    testWidgets('cụm nhiều từ có 1 từ rất dài vẫn giữ nguyên từ dài và chỉ xuống dòng ở dấu cách', (tester) async {
+    testWidgets('cụm chứa từ dài xuống dòng trong khung nhưng không mất nội dung', (tester) async {
       const mixed = 'Xem Notifications ngay';
-      await tester.pumpWidget(
-        _harness(
-          child: const SizedBox(width: 68, child: AppReadableText(mixed, style: TextStyle(fontSize: 14))),
-        ),
-      );
+      await tester.pumpWidget(_harness(width: 68, child: const AppReadableText(mixed, style: TextStyle(fontSize: 14))));
 
       final lines = _renderedLines(tester, mixed);
-      expect(lines.any((l) => l.contains('Notifications')), isTrue);
-      expect(lines.map((l) => l.trim()).join(' '), mixed);
+      expect(lines.length, greaterThanOrEqualTo(2));
+      expect(lines.join().replaceAll(' ', ''), mixed.replaceAll(' ', ''));
+      final paragraph = tester.renderObject<RenderParagraph>(find.text(mixed));
+      expect(paragraph.text.toPlainText(), mixed);
+      expect(paragraph.getTransformTo(null).storage[0], closeTo(1.0, 1e-3));
       expect(tester.takeException(), isNull);
     });
 

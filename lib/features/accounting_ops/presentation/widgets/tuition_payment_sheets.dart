@@ -18,6 +18,7 @@ import '../../domain/entities/tuition_ops_entities.dart';
 import '../bloc/accountant_tuition_bloc.dart';
 import 'accounting_shared_widgets.dart';
 import 'accounting_status_helpers.dart';
+import 'accounting_write_recovery_banner.dart';
 
 export 'tuition_adjust_sheet.dart';
 
@@ -110,11 +111,111 @@ Future<RecordPaymentInput?> showRecordPaymentSheet(
   String? pinnedIdempotencyKey,
 }) {
   final resolvedBloc = bloc ?? _tryReadTuitionBloc(context);
+  if (resolvedBloc != null && resolvedBloc.state.pendingPayment != null) {
+    return showPendingTuitionPaymentSheet(context, bloc: resolvedBloc);
+  }
   return showAppBottomSheet<RecordPaymentInput>(
     context,
     builder: (_) =>
         _RecordPaymentForm(invoice: invoice, bloc: resolvedBloc, pinnedIdempotencyKey: pinnedIdempotencyKey),
   );
+}
+
+/// Mở lại đúng khoản thu đã gửi, không dựng biểu mẫu từ số dư của hóa đơn khác.
+Future<RecordPaymentInput?> showPendingTuitionPaymentSheet(
+  BuildContext context, {
+  required AccountantTuitionBloc bloc,
+}) {
+  if (bloc.state.pendingPayment == null) return Future.value();
+  return showAppBottomSheet<RecordPaymentInput>(
+    context,
+    builder: (_) => BlocConsumer<AccountantTuitionBloc, AccountantTuitionState>(
+      bloc: bloc,
+      listenWhen: (previous, current) => previous.pendingPayment != null && current.pendingPayment == null,
+      listener: (context, _) => Navigator.of(context).pop(),
+      builder: (context, state) => PopScope(
+        canPop: state.submitStatus != SubmitStatus.submitting,
+        child: _sheetBody(context, [
+          Text(context.l10n.acctUnknownWriteTitle, style: Theme.of(context).textTheme.titleMedium),
+          const SizedBox(height: AppSpacing.sm),
+          PendingTuitionPaymentCard(bloc: bloc, state: state, detailed: true),
+          const SizedBox(height: AppSpacing.sm),
+          AppButton(
+            label: context.l10n.commonClose,
+            variant: AppButtonVariant.outlined,
+            onPressed: state.submitStatus == SubmitStatus.submitting ? null : () => Navigator.of(context).maybePop(),
+          ),
+        ]),
+      ),
+    ),
+  );
+}
+
+/// Khoản thu chờ được giữ trong BLoC; đóng sheet không tạo intent hay khóa mới.
+class PendingTuitionPaymentCard extends StatelessWidget {
+  const PendingTuitionPaymentCard({super.key, required this.bloc, required this.state, this.detailed = false});
+
+  final AccountantTuitionBloc bloc;
+  final AccountantTuitionState state;
+  final bool detailed;
+
+  @override
+  Widget build(BuildContext context) {
+    final pending = state.pendingPayment;
+    if (pending == null) return const SizedBox.shrink();
+    final l10n = context.l10n;
+    final theme = Theme.of(context);
+    final submitting = state.submitStatus == SubmitStatus.submitting;
+    final canRetry = state.pendingPaymentReadSucceeded && !submitting && pending.idempotencyKey?.isNotEmpty == true;
+    return Card(
+      key: const ValueKey<String>('accounting.pendingPayment'),
+      margin: EdgeInsets.zero,
+      child: Padding(
+        padding: const EdgeInsets.all(AppSpacing.md),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Text(l10n.acctPendingPaymentFixedIntent, style: theme.textTheme.bodyMedium),
+            const SizedBox(height: AppSpacing.sm),
+            Text(l10n.acctInvoiceNumberHash(pending.invoiceId), style: theme.textTheme.bodySmall),
+            Text(l10n.acctAmountInflow, style: theme.textTheme.bodySmall),
+            Text(Formatters.money(pending.amount), style: theme.textTheme.titleMedium),
+            if (detailed) ...[
+              const SizedBox(height: AppSpacing.xs),
+              Text('${l10n.acctMethodLabel}: ${AccountingStatusHelpers.paymentMethodLabel(pending.method)}'),
+              if (pending.txnRef.isNotEmpty) Text('${l10n.acctTransactionRefLabel}: ${pending.txnRef}'),
+              if (pending.note.isNotEmpty) Text(l10n.acctNoteWithText(pending.note)),
+            ],
+            const SizedBox(height: AppSpacing.sm),
+            AppButton(
+              key: const ValueKey<String>('accounting.reloadPendingPayment'),
+              label: l10n.acctReloadStatus,
+              loading: state.paymentsStatus == LoadStatus.loading,
+              variant: AppButtonVariant.outlined,
+              onPressed: submitting || state.paymentsStatus == LoadStatus.loading
+                  ? null
+                  : () => bloc.add(AccountantTuitionPaymentsLoaded(pending.invoiceId)),
+            ),
+            const SizedBox(height: AppSpacing.xs),
+            AppButton(
+              key: const ValueKey<String>('accounting.retryPendingPayment'),
+              label: l10n.acctRetryPendingPayment,
+              loading: submitting,
+              onPressed: canRetry ? () => bloc.add(const AccountantTuitionPendingPaymentRetried()) : null,
+            ),
+            if (!detailed) ...[
+              const SizedBox(height: AppSpacing.xs),
+              AppButton(
+                label: l10n.commonDetails,
+                variant: AppButtonVariant.outlined,
+                onPressed: submitting ? null : () => showPendingTuitionPaymentSheet(context, bloc: bloc),
+              ),
+            ],
+          ],
+        ),
+      ),
+    );
+  }
 }
 
 class _RecordPaymentForm extends StatefulWidget {
@@ -170,6 +271,7 @@ class _RecordPaymentFormState extends State<_RecordPaymentForm> {
   }
 
   void _submit() {
+    if (widget.bloc?.state.canMutate == false) return;
     final l10n = context.l10n;
     final amount = AccountingStatusHelpers.parseVnd(_amountCtrl.text);
     if (amount == null || amount <= 0 || amount > widget.invoice.remainingAmount) {
@@ -197,16 +299,46 @@ class _RecordPaymentFormState extends State<_RecordPaymentForm> {
     }
   }
 
-  Widget _buildBody(BuildContext context, {bool submitting = false}) {
+  Widget _buildBody(BuildContext context, {bool locked = false, AccountantTuitionState? state}) {
     final l10n = context.l10n;
     final theme = Theme.of(context);
     return _sheetBody(context, [
-      Text(l10n.acctRecordPayment, style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w800)),
+      Row(
+        children: [
+          Expanded(
+            child: Text(
+              l10n.acctRecordPayment,
+              style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w800),
+            ),
+          ),
+          IconButton(
+            tooltip: l10n.commonClose,
+            constraints: const BoxConstraints(minWidth: AppSizes.minTouch, minHeight: AppSizes.minTouch),
+            onPressed: state?.submitStatus == SubmitStatus.submitting ? null : () => Navigator.of(context).maybePop(),
+            icon: const Icon(Icons.close_rounded),
+          ),
+        ],
+      ),
       Text(
         l10n.acctStudentRemainingSubtitle(widget.invoice.studentName, Formatters.money(widget.invoice.remainingAmount)),
         style: theme.textTheme.bodySmall,
       ),
       const SizedBox(height: AppSpacing.sm),
+      if (state?.writeRecoveryFailure != null)
+        AccountingWriteRecoveryBanner(
+          failure: state!.writeRecoveryFailure,
+          onReload: () => widget.bloc!.add(const AccountantTuitionRefreshed()),
+        ),
+      if (state?.writeRecoveryFailure != null && state?.pendingPayment != null) ...[
+        Text(l10n.acctPendingPaymentFixedIntent, style: theme.textTheme.bodySmall),
+        AppButton(
+          label: l10n.acctRetryPendingPayment,
+          onPressed: state!.pendingPaymentReadSucceeded && state.submitStatus != SubmitStatus.submitting
+              ? () => widget.bloc!.add(const AccountantTuitionPendingPaymentRetried())
+              : null,
+        ),
+        const SizedBox(height: AppSpacing.sm),
+      ],
       LucianInlineAlert(
         tone: LucianAlertTone.info,
         icon: Icons.verified_user_outlined,
@@ -217,6 +349,7 @@ class _RecordPaymentFormState extends State<_RecordPaymentForm> {
       AppTextField(
         label: l10n.acctAmountPaidVndField,
         controller: _amountCtrl,
+        enabled: !locked,
         keyboardType: TextInputType.number,
         prefixIcon: Icons.payments_outlined,
       ),
@@ -229,19 +362,26 @@ class _RecordPaymentFormState extends State<_RecordPaymentForm> {
             AppFilterChip(
               label: AccountingStatusHelpers.paymentMethodLabel(m),
               selected: _method == m,
-              onSelected: (_) => setState(() {
-                _method = m;
-                _error = null;
-              }),
+              onSelected: locked
+                  ? null
+                  : (_) => setState(() {
+                      _method = m;
+                      _error = null;
+                    }),
             ),
         ],
       ),
       if (_method != 'cash') ...[
         const SizedBox(height: AppSpacing.sm),
-        AppTextField(label: l10n.acctBankQrRefRequiredField, controller: _txnRefCtrl, prefixIcon: Icons.tag_rounded),
+        AppTextField(
+          label: l10n.acctBankQrRefRequiredField,
+          controller: _txnRefCtrl,
+          prefixIcon: Icons.tag_rounded,
+          enabled: !locked,
+        ),
       ],
       const SizedBox(height: AppSpacing.sm),
-      AppTextField(label: l10n.acctNoteOptionalField, controller: _noteCtrl, maxLines: 2),
+      AppTextField(label: l10n.acctNoteOptionalField, controller: _noteCtrl, maxLines: 2, enabled: !locked),
       if (_error != null) ...[
         const SizedBox(height: AppSpacing.xs),
         AppInlineErrorText(message: _error!),
@@ -257,7 +397,7 @@ class _RecordPaymentFormState extends State<_RecordPaymentForm> {
         key: ValueKey('pay-slide-$_slideReset'),
         label: l10n.acctSlideConfirmPayment,
         confirmedLabel: l10n.acctSlideSubmittingPayment,
-        enabled: _canConfirm && !submitting,
+        enabled: _canConfirm && !locked,
         onConfirmed: _submit,
       ),
     ]);
@@ -271,6 +411,7 @@ class _RecordPaymentFormState extends State<_RecordPaymentForm> {
       bloc: bloc,
       listenWhen: (a, b) =>
           a.submitStatus != b.submitStatus ||
+          a.writeRecoveryFailure != b.writeRecoveryFailure ||
           (b.submitStatus == SubmitStatus.failure && a.submitFailure != b.submitFailure),
       listener: (context, state) {
         if (state.submitStatus == SubmitStatus.success && mounted) {
@@ -283,7 +424,10 @@ class _RecordPaymentFormState extends State<_RecordPaymentForm> {
           );
         }
       },
-      builder: (context, state) => _buildBody(context, submitting: state.submitStatus == SubmitStatus.submitting),
+      builder: (context, state) => PopScope(
+        canPop: state.submitStatus != SubmitStatus.submitting,
+        child: _buildBody(context, locked: !state.canMutate, state: state),
+      ),
     );
   }
 }

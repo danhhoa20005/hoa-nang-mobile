@@ -24,6 +24,7 @@ class GuardOtpRequestCard extends StatelessWidget {
     required this.idLast4Ctrl,
     required this.plateCtrl,
     required this.busy,
+    this.readOnly = false,
     required this.onSubmit,
     this.nameError,
     this.phoneError,
@@ -39,6 +40,7 @@ class GuardOtpRequestCard extends StatelessWidget {
   final TextEditingController idLast4Ctrl;
   final TextEditingController plateCtrl;
   final bool busy;
+  final bool readOnly;
   final VoidCallback onSubmit;
   final String? nameError;
   final String? phoneError;
@@ -102,7 +104,7 @@ class GuardOtpRequestCard extends StatelessWidget {
               label: l10n.guardOtpSendBtn,
               icon: Icons.sms_outlined,
               loading: busy,
-              onPressed: busy ? null : onSubmit,
+              onPressed: busy || readOnly ? null : onSubmit,
             ),
           ],
         ],
@@ -118,6 +120,7 @@ class GuardOtpVerifyCard extends StatelessWidget {
     required this.challenge,
     required this.otpCtrl,
     required this.busy,
+    this.readOnly = false,
     required this.onVerify,
     required this.onReset,
     this.errorText,
@@ -127,6 +130,7 @@ class GuardOtpVerifyCard extends StatelessWidget {
   final GuardPickupOtpChallenge challenge;
   final TextEditingController otpCtrl;
   final bool busy;
+  final bool readOnly;
   final VoidCallback onVerify;
   final VoidCallback onReset;
   final String? errorText;
@@ -164,10 +168,14 @@ class GuardOtpVerifyCard extends StatelessWidget {
             label: l10n.guardOtpVerifyBtn,
             icon: Icons.lock_open_rounded,
             loading: busy,
-            onPressed: busy ? null : onVerify,
+            onPressed: busy || readOnly ? null : onVerify,
           ),
           const SizedBox(height: AppSpacing.xs),
-          AppButton(label: l10n.guardOtpNewRequestBtn, variant: AppButtonVariant.text, onPressed: onReset),
+          AppButton(
+            label: l10n.guardOtpNewRequestBtn,
+            variant: AppButtonVariant.text,
+            onPressed: busy || readOnly ? null : onReset,
+          ),
         ],
       ),
     );
@@ -176,11 +184,18 @@ class GuardOtpVerifyCard extends StatelessWidget {
 
 /// Thẻ lịch đón OTP đã được xác thực — cho phép mở sheet đối chiếu & bàn giao trẻ ngay.
 class GuardVerifiedOtpPickupCard extends StatelessWidget {
-  const GuardVerifiedOtpPickupCard({super.key, required this.record, required this.bloc, required this.busy});
+  const GuardVerifiedOtpPickupCard({
+    super.key,
+    required this.record,
+    required this.bloc,
+    required this.busy,
+    this.readOnly = false,
+  });
 
   final GuardPickupRecord record;
   final GuardGatePickupBloc bloc;
   final bool busy;
+  final bool readOnly;
 
   @override
   Widget build(BuildContext context) {
@@ -200,13 +215,13 @@ class GuardVerifiedOtpPickupCard extends StatelessWidget {
             label: l10n.guardOtpConfirmNowBtn,
             icon: Icons.verified_user_rounded,
             loading: busy,
-            onPressed: busy ? null : () => showGuardConfirmPickupSheet(context, bloc: bloc, record: record),
+            onPressed: busy || readOnly ? null : () => showGuardConfirmPickupSheet(context, bloc: bloc, record: record),
           ),
           const SizedBox(height: AppSpacing.xs),
           AppButton(
             label: l10n.guardOtpResetBtn,
             variant: AppButtonVariant.text,
-            onPressed: () => bloc.add(const GuardGateOtpReset()),
+            onPressed: busy || readOnly ? null : () => bloc.add(const GuardGateOtpReset()),
           ),
         ],
       ),

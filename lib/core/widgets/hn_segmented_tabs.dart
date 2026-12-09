@@ -1,5 +1,7 @@
 // Lucian UX/UI Prompt #039 · MIT License (c) 2026 Seokwoooo · https://lucianlabs.dev/uxui-prompt/#039
 
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
@@ -36,6 +38,28 @@ class HnSegmentedTabs<T> extends StatelessWidget {
     onChanged!(options[nextIdx].value);
   }
 
+  int _columnsFor(BuildContext context, double availableWidth) {
+    if (!availableWidth.isFinite) return options.length;
+    final style = Theme.of(context).textTheme.labelMedium?.copyWith(fontWeight: FontWeight.w800);
+    var minimumWidth = AppSizes.minTouch;
+    for (final option in options) {
+      final painter = TextPainter(
+        text: TextSpan(text: option.label, style: style),
+        textDirection: Directionality.of(context),
+        textScaler: MediaQuery.textScalerOf(context),
+        locale: Localizations.maybeLocaleOf(context),
+      )..layout();
+      // Keep each word at the requested OS size, including the icon and padding.
+      // The selected weight keeps the layout stable when the selected tab changes.
+      minimumWidth = math.max(
+        minimumWidth,
+        painter.minIntrinsicWidth.ceilToDouble() + (AppSpacing.xs + 2) * 2 + (option.icon == null ? 0 : 24),
+      );
+      painter.dispose();
+    }
+    return (availableWidth / minimumWidth).floor().clamp(1, options.length);
+  }
+
   @override
   Widget build(BuildContext context) {
     if (options.isEmpty) return const SizedBox.shrink();
@@ -47,6 +71,31 @@ class HnSegmentedTabs<T> extends StatelessWidget {
     final selectedIndex = options.indexWhere((o) => o.value == selected).clamp(0, options.length - 1);
     final count = options.length;
     final alignX = count <= 1 ? 0.0 : -1.0 + (2.0 * selectedIndex / (count - 1));
+    final selectedDecoration = BoxDecoration(
+      color: scheme.secondaryContainer,
+      borderRadius: BorderRadius.circular(AppRadius.button - 3),
+      border: Border.all(
+        color: theme.brightness == Brightness.dark ? AppPalette.darkActionStrong : AppPalette.macawBlue,
+        width: AppSizes.borderWidth,
+      ),
+    );
+    final items = [
+      for (final option in options)
+        _SegmentItem<T>(
+          option: option,
+          selected: option.value == selected,
+          reducedMotion: reducedMotion,
+          onTap: onChanged == null
+              ? null
+              : () {
+                  if (option.value == selected) return;
+                  AppHaptics.selection();
+                  onChanged!(option.value);
+                },
+          selectedFg: scheme.onSecondaryContainer,
+          idleFg: scheme.onSurfaceVariant,
+        ),
+    ];
 
     return FocusableActionDetector(
       shortcuts: const <ShortcutActivator, Intent>{
@@ -64,52 +113,44 @@ class HnSegmentedTabs<T> extends StatelessWidget {
           borderRadius: AppRadius.buttonRadius,
           border: Border.all(color: tactile.outlineSubtle, width: AppSizes.borderWidth),
         ),
-        child: Stack(
-          children: [
-            // Viên thuốc trượt đàn hồi Lucian #039 theo chuẩn Duolingo viền Macaw Blue + đáy cứng
-            Positioned.fill(
-              child: AnimatedAlign(
-                duration: reducedMotion ? AppDurations.reducedMotion : const Duration(milliseconds: 440),
-                curve: const Cubic(0.34, 1.22, 0.5, 1.0),
-                alignment: Alignment(alignX, 0),
-                child: FractionallySizedBox(
-                  widthFactor: 1 / count,
-                  heightFactor: 1,
-                  child: DecoratedBox(
-                    decoration: BoxDecoration(
-                      color: scheme.secondaryContainer,
-                      borderRadius: BorderRadius.circular(AppRadius.button - 3),
-                      border: Border.all(
-                        color: theme.brightness == Brightness.dark ? AppPalette.darkActionStrong : AppPalette.macawBlue,
-                        width: AppSizes.borderWidth,
+        child: LayoutBuilder(
+          builder: (context, constraints) {
+            final columns = _columnsFor(context, constraints.maxWidth);
+            if (columns < count) {
+              return Wrap(
+                alignment: WrapAlignment.center,
+                children: [
+                  for (var i = 0; i < count; i++)
+                    SizedBox(
+                      width: constraints.maxWidth / columns,
+                      child: DecoratedBox(
+                        decoration: i == selectedIndex ? selectedDecoration : const BoxDecoration(),
+                        child: items[i],
                       ),
+                    ),
+                ],
+              );
+            }
+
+            return Stack(
+              children: [
+                // Viên thuốc trượt đàn hồi Lucian #039 theo chuẩn Duolingo viền Macaw Blue + đáy cứng
+                Positioned.fill(
+                  child: AnimatedAlign(
+                    duration: reducedMotion ? AppDurations.reducedMotion : const Duration(milliseconds: 440),
+                    curve: const Cubic(0.34, 1.22, 0.5, 1.0),
+                    alignment: Alignment(alignX, 0),
+                    child: FractionallySizedBox(
+                      widthFactor: 1 / count,
+                      heightFactor: 1,
+                      child: DecoratedBox(decoration: selectedDecoration),
                     ),
                   ),
                 ),
-              ),
-            ),
-            Row(
-              children: [
-                for (final opt in options)
-                  Expanded(
-                    child: _SegmentItem<T>(
-                      option: opt,
-                      selected: opt.value == selected,
-                      reducedMotion: reducedMotion,
-                      onTap: onChanged == null
-                          ? null
-                          : () {
-                              if (opt.value == selected) return;
-                              AppHaptics.selection();
-                              onChanged!(opt.value);
-                            },
-                      selectedFg: scheme.onSecondaryContainer,
-                      idleFg: scheme.onSurfaceVariant,
-                    ),
-                  ),
+                Row(children: [for (final item in items) Expanded(child: item)]),
               ],
-            ),
-          ],
+            );
+          },
         ),
       ),
     );
@@ -168,12 +209,7 @@ class _SegmentItem<T> extends StatelessWidget {
                         Theme.of(context).textTheme.labelMedium
                             ?.copyWith(color: fg, fontWeight: selected ? FontWeight.w800 : FontWeight.w600) ??
                         TextStyle(color: fg),
-                    child: AppReadableText(
-                      option.label,
-                      textAlign: TextAlign.center,
-                      preferSingleLine: true,
-                      minSingleLineScale: 0.88,
-                    ),
+                    child: AppReadableText(option.label, textAlign: TextAlign.center),
                   ),
                 ),
               ],

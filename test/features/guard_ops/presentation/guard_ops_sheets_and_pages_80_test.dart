@@ -97,6 +97,26 @@ const GuardPickupRecord _confirmedPickup = GuardPickupRecord(
   confirmedByName: 'BV Trần Quốc Bảo',
 );
 
+const GuardPickupRecord _undonePickup = GuardPickupRecord(
+  id: 'pu-departed-3',
+  studentId: 'stu-3',
+  studentName: 'Bé Phạm Gia Hân',
+  classroomId: 'cls-1',
+  pickupDate: _todayKey,
+  status: 'scheduled',
+  picker: _strictPicker,
+);
+
+GuardPickupRecord _confirmedDirectPickup(String studentId) => GuardPickupRecord(
+  id: 'direct-$studentId',
+  studentId: studentId,
+  studentName: studentId,
+  classroomId: 'cls-1',
+  pickupDate: _todayKey,
+  status: 'confirmed',
+  picker: _strictPicker,
+);
+
 const GuardPickerOption _pickerOptStrict = GuardPickerOption(
   key: 'opt-1',
   pickerId: 'pk-1',
@@ -805,10 +825,42 @@ void main() {
       expect(bloc.state.submitFailure?.code, 'UNKNOWN_WRITE_OUTCOME_RECONCILE_REQUIRED');
       verifyNever(() => repo.directHandover(any()));
 
-      // Refresh reconciles server state and clears unknownOutcome lock
+      // Only an authoritative target outcome can release the unknown-write lock.
+      when(
+        () => repo.getPickupRoster(
+          classroomId: any(named: 'classroomId'),
+          pickupDate: any(named: 'pickupDate'),
+          cancellation: any(named: 'cancellation'),
+        ),
+      ).thenAnswer(
+        (_) async => Result.success(
+          GuardPickupRoster(
+            classroomId: 'cls-1',
+            classroomName: 'Lớp Mầm 1',
+            pickupDate: _todayKey,
+            items: [
+              const GuardPickupRosterItem(
+                studentId: 'stu-1',
+                fullName: 'Bé Nguyễn An Nhiên',
+                departed: true,
+                confirmedPickupId: 'pu-1',
+              ),
+              ..._sampleRoster.items.skip(1),
+            ],
+          ),
+        ),
+      );
+      when(
+        () => repo.getScheduledPickups(
+          pickupDate: any(named: 'pickupDate'),
+          classroomId: any(named: 'classroomId'),
+          cancellation: any(named: 'cancellation'),
+        ),
+      ).thenAnswer((_) async => const Result.success([_confirmedPickup]));
       bloc.add(const GuardGateRefreshed());
       await Future<void>.delayed(const Duration(milliseconds: 30));
       expect(bloc.state.unknownOutcome, isFalse);
+      _stubDefaultGateRepo(repo);
 
       // 4. Successful confirmPickup, directHandover, undoHandover (empty reason rejected vs valid reason)
       when(() => repo.confirmPickup(any())).thenAnswer((_) async => const Result.success(_confirmedPickup));
@@ -825,7 +877,7 @@ void main() {
       await Future<void>.delayed(const Duration(milliseconds: 30));
       expect(bloc.state.feedbackMessage, isNotEmpty);
 
-      when(() => repo.directHandover(any())).thenAnswer((_) async => const Result.success(_confirmedPickup));
+      when(() => repo.directHandover(any())).thenAnswer((_) async => Result.success(_confirmedDirectPickup('stu-2')));
       bloc.add(
         const GuardGateDirectHandoverSubmitted(
           studentId: 'stu-2',
@@ -844,7 +896,7 @@ void main() {
       expect(bloc.state.submitFailure, isA<ValidationFailure>());
 
       when(() => repo.undoHandover(pickupId: 'pu-departed-3', reason: 'Bấm nhầm học sinh'))
-          .thenAnswer((_) async => const Result.success(_scheduledPickup));
+          .thenAnswer((_) async => const Result.success(_undonePickup));
       bloc.add(const GuardGateUndoHandoverSubmitted(pickupId: 'pu-departed-3', reason: 'Bấm nhầm học sinh'));
       await Future<void>.delayed(const Duration(milliseconds: 30));
       expect(bloc.state.feedbackMessage, isNotEmpty);
@@ -1548,10 +1600,11 @@ void main() {
           ),
         ),
       );
-      when(() => repo.directHandover(any())).thenAnswer((_) async => const Result.success(_confirmedPickup));
+      when(() => repo.directHandover(any())).thenAnswer((_) async => Result.success(_confirmedDirectPickup('stu-4')));
 
       final safetyBloc = GuardSafetyBloc(repo, clock: () => _fixedNow);
-      final gateBloc = GuardGatePickupBloc(repo, clock: () => _fixedNow);
+      final gateBloc = GuardGatePickupBloc(repo, clock: () => _fixedNow)
+        ..add(const GuardGateStarted(dateKey: _todayKey));
 
       // 1. Accept Handover Sheet at narrow 320dp + 200% textScale (a11y overflow & slide-confirm check)
       await _setViewport(tester, width: 320, height: 1800);
@@ -1761,7 +1814,7 @@ void main() {
         final repo = _MockGuardOpsRepo();
         _stubDefaultGateRepo(repo);
         when(() => repo.undoHandover(pickupId: 'pu-departed-3', reason: 'Hoàn tác kiểm tra'))
-            .thenAnswer((_) async => const Result.success(_scheduledPickup));
+            .thenAnswer((_) async => const Result.success(_undonePickup));
         when(
           () => repo.recordStudentArrival(
             studentId: any(named: 'studentId'),

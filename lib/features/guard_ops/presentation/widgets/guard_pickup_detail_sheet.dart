@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../../app/theme/app_tokens.dart';
 import '../../../../core/formatting/formatters.dart';
@@ -34,12 +35,16 @@ Future<void> showGuardPickupDetailSheet(
   assert(item != null || scheduledRecord != null, 'Either item or scheduledRecord must be provided for G03');
   return showAppBottomSheet<void>(
     context,
-    builder: (_) => _GuardPickupDetailBody(
-      hostContext: context,
+    builder: (_) => BlocBuilder<GuardGatePickupBloc, GuardGatePickupState>(
       bloc: bloc,
-      item: item,
-      scheduledRecord: scheduledRecord ?? item?.scheduledPickup,
-      busy: busy,
+      builder: (_, state) => _GuardPickupDetailBody(
+        hostContext: context,
+        bloc: bloc,
+        item: item,
+        scheduledRecord: scheduledRecord ?? item?.scheduledPickup,
+        busy: busy || state.isSubmitting,
+        readOnly: !state.canMutate(),
+      ),
     ),
   );
 }
@@ -51,6 +56,7 @@ class _GuardPickupDetailBody extends StatefulWidget {
     required this.item,
     required this.scheduledRecord,
     required this.busy,
+    required this.readOnly,
   });
 
   final BuildContext hostContext;
@@ -58,6 +64,7 @@ class _GuardPickupDetailBody extends StatefulWidget {
   final GuardPickupRosterItem? item;
   final GuardPickupRecord? scheduledRecord;
   final bool busy;
+  final bool readOnly;
 
   @override
   State<_GuardPickupDetailBody> createState() => _GuardPickupDetailBodyState();
@@ -173,7 +180,7 @@ class _GuardPickupDetailBodyState extends State<_GuardPickupDetailBody> {
                 label: l10n.guardProceedVerifyHandoverBtn,
                 icon: Icons.verified_user_rounded,
                 loading: busy,
-                onPressed: busy
+                onPressed: busy || widget.readOnly
                     ? null
                     : () {
                         Navigator.of(context).pop();
@@ -193,7 +200,7 @@ class _GuardPickupDetailBodyState extends State<_GuardPickupDetailBody> {
                   icon: Icons.how_to_reg_rounded,
                   variant: AppButtonVariant.outlined,
                   loading: busy,
-                  onPressed: busy
+                  onPressed: busy || widget.readOnly
                       ? null
                       : () {
                           Navigator.of(context).pop();
@@ -207,7 +214,7 @@ class _GuardPickupDetailBodyState extends State<_GuardPickupDetailBody> {
                 label: l10n.guardProceedDirectHandoverBtn,
                 icon: Icons.how_to_reg_rounded,
                 loading: busy,
-                onPressed: busy
+                onPressed: busy || widget.readOnly
                     ? null
                     : () {
                         Navigator.of(context).pop();

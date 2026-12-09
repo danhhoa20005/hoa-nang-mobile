@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 
@@ -12,6 +14,7 @@ import '../../domain/entities/attendance_entities.dart';
 
 /// Lịch tháng (thứ Hai đầu tuần). Ô có bản ghi hiển thị màu + icon + ký hiệu
 /// chữ để không phụ thuộc màu (WCAG 1.4.1); Semantics đọc ngày + trạng thái.
+/// Khi lưới không đủ chỗ cho chữ hoặc vùng chạm 48dp, chọn ngày qua danh sách.
 class AttendanceCalendar extends StatelessWidget {
   const AttendanceCalendar({
     super.key,
@@ -30,6 +33,117 @@ class AttendanceCalendar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final cellSize = _requiredCellSize(context);
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final cellWidth = (constraints.maxWidth - AppSpacing.xxs * 6) / 7;
+        if (cellWidth < cellSize.width) {
+          if (onDayTap == null) {
+            return _AttendanceDateList(
+              month: month,
+              byDateKey: byDateKey,
+              todayKey: todayKey,
+              selectedDateKey: selectedDateKey,
+            );
+          }
+          final selected = SchoolTime.parseDateKey(selectedDateKey) ?? SchoolTime.parseDateKey(todayKey);
+          final displayed = selected != null && selected.year == month.year && selected.month == month.month
+              ? selected
+              : DateTime(month.year, month.month);
+          return AppButton(
+            key: const ValueKey<String>('attendance.chooseDay'),
+            label: '${context.l10n.ptUpCareFilterPickDate} · ${Formatters.date(displayed)}',
+            icon: Icons.calendar_month_outlined,
+            variant: AppButtonVariant.outlined,
+            onPressed: () => _pickDay(context),
+          );
+        }
+        return _grid(context, cellWidth / cellSize.height);
+      },
+    );
+  }
+
+  Size _requiredCellSize(BuildContext context) {
+    final theme = Theme.of(context);
+    final locale = Localizations.localeOf(context);
+    Size measure(String text, TextStyle? style) {
+      final painter = TextPainter(
+        text: TextSpan(text: text, style: style),
+        textDirection: Directionality.of(context),
+        textScaler: MediaQuery.textScalerOf(context),
+        locale: locale,
+      )..layout();
+      final size = painter.size;
+      painter.dispose();
+      return size;
+    }
+
+    final date = measure('31', theme.textTheme.labelMedium);
+    var width = date.width;
+    var headingHeight = 0.0;
+    for (var i = 0; i < 7; i++) {
+      final heading = measure(
+        DateFormat.E(locale.languageCode).format(DateTime(2024, 1, 1 + i)),
+        theme.textTheme.labelSmall,
+      );
+      width = math.max(width, heading.width);
+      headingHeight = math.max(headingHeight, heading.height);
+    }
+    var statusHeight = 0.0;
+    for (final status in AttendanceStatus.values) {
+      final size = measure(_short(context, status), theme.textTheme.labelSmall?.copyWith(fontWeight: FontWeight.w700));
+      width = math.max(width, size.width);
+      statusHeight = math.max(statusHeight, size.height);
+    }
+    final height = math.max(headingHeight, date.height + 14 + statusHeight);
+    const cellInsets = AppSpacing.xs + AppSizes.borderWidth * 2;
+    return Size(math.max(AppSizes.minTouch, width + cellInsets), math.max(AppSizes.minTouch, height + cellInsets));
+  }
+
+  Future<void> _pickDay(BuildContext context) async {
+    final day = await showLucianBottomSheet<DateTime>(
+      context,
+      builder: (sheetContext) => SafeArea(
+        top: false,
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
+              child: Row(
+                children: [
+                  Expanded(
+                    child: Text(
+                      DateFormat.yMMMM(Localizations.localeOf(sheetContext).languageCode).format(month),
+                      style: Theme.of(sheetContext).textTheme.titleMedium,
+                    ),
+                  ),
+                  IconButton(
+                    tooltip: sheetContext.l10n.commonClose,
+                    constraints: const BoxConstraints(minWidth: AppSizes.minTouch, minHeight: AppSizes.minTouch),
+                    onPressed: () => Navigator.of(sheetContext).pop(),
+                    icon: const Icon(Icons.close_rounded),
+                  ),
+                ],
+              ),
+            ),
+            Flexible(
+              child: _AttendanceDateList(
+                month: month,
+                byDateKey: byDateKey,
+                todayKey: todayKey,
+                selectedDateKey: selectedDateKey,
+                onSelected: (day) => Navigator.of(sheetContext).pop(day),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+    if (day != null && context.mounted) onDayTap?.call(day);
+  }
+
+  Widget _grid(BuildContext context, double cellAspectRatio) {
     final locale = Localizations.localeOf(context).languageCode;
     final first = DateTime(month.year, month.month);
     final daysInMonth = DateTime(month.year, month.month + 1, 0).day;
@@ -39,20 +153,15 @@ class AttendanceCalendar extends StatelessWidget {
       for (var i = 0; i < 7; i++)
         ExcludeSemantics(
           child: Center(
-            child: FittedBox(
-              fit: BoxFit.scaleDown,
-              child: Text(
-                DateFormat.E(locale).format(DateTime(2024, 1, 1 + i)),
-                style: Theme.of(context).textTheme.labelSmall,
-              ),
+            child: Text(
+              DateFormat.E(locale).format(DateTime(2024, 1, 1 + i)),
+              style: Theme.of(context).textTheme.labelSmall,
             ),
           ),
         ),
       for (var i = 0; i < leading; i++) const SizedBox.shrink(),
       for (var d = 1; d <= daysInMonth; d++) _cell(context, DateTime(month.year, month.month, d)),
     ];
-    final textScale = MediaQuery.textScalerOf(context).scale(1).clamp(1.0, 2.0);
-    final cellAspectRatio = (0.78 / (1.0 + (textScale - 1.0) * 0.28)).clamp(0.56, 0.78);
     return GridView.count(
       crossAxisCount: 7,
       shrinkWrap: true,
@@ -97,7 +206,6 @@ class AttendanceCalendar extends StatelessWidget {
 
   Widget _cell(BuildContext context, DateTime day) {
     final theme = Theme.of(context);
-    final l10n = context.l10n;
     final key = SchoolTime.dateKey(day);
     final record = byDateKey[key];
     final isFuture = key.compareTo(todayKey) > 0;
@@ -112,19 +220,16 @@ class AttendanceCalendar extends StatelessWidget {
       isToday: isToday,
       isUnrecordedSchoolDay: presentation == null && !isFuture && !isSunday,
     );
-    final statusLabel =
-        presentation?.label ??
-        (isFuture ? l10n.ptUpAttFutureDay : (isSunday ? l10n.ptUpAttWeekendDay : l10n.statusNotRecorded));
+    final statusLabel = _attendanceDayStatusLabel(context, day: day, todayKey: todayKey, presentation: presentation);
     final cell = Container(
       decoration: BoxDecoration(
         color: bg,
         borderRadius: BorderRadius.circular(AppRadius.xs),
         border: borderColor != null ? Border.all(color: borderColor, width: isSelected || isToday ? 2 : 1) : null,
       ),
-      child: FittedBox(
-        fit: BoxFit.scaleDown,
+      child: Center(
         child: Padding(
-          padding: const EdgeInsets.all(2),
+          padding: const EdgeInsets.all(AppSpacing.xxs),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
@@ -146,6 +251,7 @@ class AttendanceCalendar extends StatelessWidget {
       label: '${Formatters.date(day)}: $statusLabel',
       button: onDayTap != null,
       enabled: onDayTap != null,
+      selected: isSelected,
       onTap: onDayTap == null ? null : () => onDayTap!(day),
       excludeSemantics: true,
       child: onDayTap == null
@@ -170,6 +276,112 @@ class AttendanceCalendar extends StatelessWidget {
       AttendanceStatus.absentPermission => l10n.attendanceShortAbsentPermission,
       null => '?',
     };
+  }
+}
+
+String _attendanceDayStatusLabel(
+  BuildContext context, {
+  required DateTime day,
+  required String todayKey,
+  StatusPresentation? presentation,
+}) {
+  if (presentation != null) return presentation.label;
+  final l10n = context.l10n;
+  if (SchoolTime.dateKey(day).compareTo(todayKey) > 0) return l10n.ptUpAttFutureDay;
+  return day.weekday == DateTime.sunday ? l10n.ptUpAttWeekendDay : l10n.statusNotRecorded;
+}
+
+class _AttendanceDateList extends StatelessWidget {
+  const _AttendanceDateList({
+    required this.month,
+    required this.byDateKey,
+    required this.todayKey,
+    required this.selectedDateKey,
+    this.onSelected,
+  });
+
+  final DateTime month;
+  final Map<String, AttendanceRecord> byDateKey;
+  final String todayKey;
+  final String? selectedDateKey;
+  final ValueChanged<DateTime>? onSelected;
+
+  @override
+  Widget build(BuildContext context) => ListView.builder(
+    key: const ValueKey<String>('attendance.dayList'),
+    shrinkWrap: onSelected == null,
+    physics: onSelected == null ? const NeverScrollableScrollPhysics() : null,
+    padding: const EdgeInsets.all(AppSpacing.sm),
+    itemCount: DateTime(month.year, month.month + 1, 0).day,
+    itemBuilder: (context, index) {
+      final day = DateTime(month.year, month.month, index + 1);
+      final key = SchoolTime.dateKey(day);
+      final record = byDateKey[key];
+      final presentation = record == null ? null : StatusPresentation.attendance(context, record.rawStatus);
+      final status = _attendanceDayStatusLabel(context, day: day, todayKey: todayKey, presentation: presentation);
+      return _AttendanceDayChoice(
+        day: day,
+        status: status,
+        selected: key == selectedDateKey,
+        onTap: onSelected == null ? null : () => onSelected!(day),
+      );
+    },
+  );
+}
+
+class _AttendanceDayChoice extends StatelessWidget {
+  const _AttendanceDayChoice({required this.day, required this.status, required this.selected, required this.onTap});
+
+  final DateTime day;
+  final String status;
+  final bool selected;
+  final VoidCallback? onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return Semantics(
+      label: '${Formatters.date(day)}: $status',
+      button: onTap != null,
+      enabled: onTap != null,
+      selected: selected,
+      onTap: onTap,
+      excludeSemantics: true,
+      child: Material(
+        color: selected ? theme.colorScheme.secondaryContainer : Colors.transparent,
+        borderRadius: BorderRadius.circular(AppRadius.xs),
+        child: InkWell(
+          onTap: onTap,
+          borderRadius: BorderRadius.circular(AppRadius.xs),
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(minWidth: AppSizes.minTouch, minHeight: AppSizes.minTouch),
+            child: Padding(
+              padding: const EdgeInsets.all(AppSpacing.sm),
+              child: Row(
+                children: [
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          Formatters.weekdayDate(day, Localizations.localeOf(context).languageCode),
+                          style: theme.textTheme.bodyMedium,
+                        ),
+                        Text(status, style: theme.textTheme.bodySmall),
+                      ],
+                    ),
+                  ),
+                  if (selected) ...[
+                    const SizedBox(width: AppSpacing.xs),
+                    Icon(Icons.check_rounded, color: theme.colorScheme.onSecondaryContainer),
+                  ],
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
   }
 }
 

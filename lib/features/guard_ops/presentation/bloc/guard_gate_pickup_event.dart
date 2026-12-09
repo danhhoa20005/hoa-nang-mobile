@@ -24,6 +24,11 @@ final class GuardGateRefreshed extends GuardGatePickupEvent {
   const GuardGateRefreshed();
 }
 
+/// Kiểm tra ngày trường khi resume hoặc timer qua nửa đêm; không đổi lựa chọn lịch sử.
+final class GuardGateClockChecked extends GuardGatePickupEvent {
+  const GuardGateClockChecked();
+}
+
 /// Nhóm sự kiện cập nhật trạng thái giao diện đồng bộ của Tab Cổng đón trẻ.
 sealed class GuardGateUiStateEvent extends GuardGatePickupEvent {
   const GuardGateUiStateEvent();
@@ -77,12 +82,18 @@ final class GuardGateArrivalRecorded extends GuardGatePickupEvent {
 
 /// Nhóm sự kiện bàn giao trẻ (xác nhận lịch đón, bàn giao trực tiếp, hoàn tác bàn giao — `droppable` chung).
 sealed class GuardGateHandoverWriteEvent extends GuardGatePickupEvent {
-  const GuardGateHandoverWriteEvent();
+  const GuardGateHandoverWriteEvent({this.expectedDateKey});
+
+  final String? expectedDateKey;
+
+  @override
+  List<Object?> get props => [expectedDateKey];
 }
 
 /// Xác nhận bàn giao theo lịch đón đã đăng ký (`PATCH /pickups/:id/confirm`).
 final class GuardGatePickupConfirmed extends GuardGateHandoverWriteEvent {
   const GuardGatePickupConfirmed({
+    super.expectedDateKey,
     required this.pickupId,
     required this.identityVerified,
     required this.requiresPhoto,
@@ -104,6 +115,7 @@ final class GuardGatePickupConfirmed extends GuardGateHandoverWriteEvent {
 
   @override
   List<Object?> get props => [
+    ...super.props,
     pickupId,
     identityVerified,
     requiresPhoto,
@@ -118,6 +130,7 @@ final class GuardGatePickupConfirmed extends GuardGateHandoverWriteEvent {
 /// Bàn giao trả trẻ trực tiếp (`POST /pickups/direct-handover`) với đối chiếu bắt buộc.
 final class GuardGateDirectHandoverSubmitted extends GuardGateHandoverWriteEvent {
   const GuardGateDirectHandoverSubmitted({
+    super.expectedDateKey,
     required this.studentId,
     required this.studentName,
     required this.identityVerified,
@@ -153,6 +166,7 @@ final class GuardGateDirectHandoverSubmitted extends GuardGateHandoverWriteEvent
 
   @override
   List<Object?> get props => [
+    ...super.props,
     studentId,
     studentName,
     identityVerified,
@@ -172,13 +186,13 @@ final class GuardGateDirectHandoverSubmitted extends GuardGateHandoverWriteEvent
 }
 
 final class GuardGateUndoHandoverSubmitted extends GuardGateHandoverWriteEvent {
-  const GuardGateUndoHandoverSubmitted({required this.pickupId, required this.reason});
+  const GuardGateUndoHandoverSubmitted({required this.pickupId, required this.reason, super.expectedDateKey});
 
   final String pickupId;
   final String reason;
 
   @override
-  List<Object?> get props => [pickupId, reason];
+  List<Object?> get props => [...super.props, pickupId, reason];
 }
 
 final class GuardGateQrResolved extends GuardGatePickupEvent {

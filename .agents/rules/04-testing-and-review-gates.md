@@ -14,7 +14,7 @@ description: "Quy chuẩn kiểm thử (Unit, BLoC, Widget, Golden), Code Review
 - **Tái hiện trước khi sửa lỗi:** Với mọi bug logic, viết test tái hiện lỗi (chứng kiến FAIL) trước khi sửa mã để đảm bảo test thực sự khóa được nguyên nhân gốc.
 - **Bao phủ bắt buộc cho mỗi BLoC (`bloc_test`):** Trạng thái ban đầu, `success`, `empty`, `failure`, refresh lỗi vẫn giữ dữ liệu cũ, chống double submit (`droppable()` gọi repo đúng 1 lần), hủy/bỏ response cũ khi đổi scope (`restartable()` + `Cancellation`), đóng BLoC giữa tác vụ bất đồng bộ không ném `StateError`.
 - **Kỹ thuật `mocktail` chuẩn:** Dùng `thenAnswer((_) async => ...)` cho mọi hàm trả về `Future`/`Stream` (không dùng `thenReturn`). Đăng ký `registerFallbackValue` trong `setUpAll`, reset `sl.reset()` trong `setUp`/`tearDown`.
-- **Widget & Trợ năng:** Kiểm thử Light & Dark Mode, màn hình nhỏ `320dp` kết hợp phóng chữ `200%` (`textScale: 2.0`) không overflow, kiểm tra nhãn `Semantics` và vùng chạm ≥ `48dp`. Không dùng dữ liệu thật của học sinh/nhân sự trong fixture test.
+- **Widget & Trợ năng:** Kiểm thử giao diện Sáng đang phát hành; kiểm tra Dark ở cấp component khi phù hợp, màn hình nhỏ `320dp` kết hợp phóng chữ `200%` (`textScale: 2.0`) không overflow, kiểm tra nhãn `Semantics` và vùng chạm ≥ `48dp`. Không dùng dữ liệu thật của học sinh/nhân sự trong fixture test.
 - **Cấm làm xanh giả:** Cấm `skip: true`, xóa test, nới lỏng assertion vô căn cứ hay thêm `// ignore:` để vượt qua CI.
 
 ## 2. Chuẩn Code Review (Chuyển thể từ Google Engineering Practices, CC-BY 3.0)

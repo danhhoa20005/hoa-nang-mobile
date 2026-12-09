@@ -139,8 +139,9 @@ class _SpyUnavailableBindingGateway extends UnavailablePushDeviceBindingGateway 
   }
 
   @override
-  Future<void> revokeCurrentDevice() async {
+  Future<PushBackendRevocationStatus> revokeCurrentDevice() async {
     revokeCalls++;
+    return PushBackendRevocationStatus.unavailable;
   }
 }
 
@@ -400,12 +401,8 @@ void main() {
 
       final endpointsSource = File('lib/core/network/api_endpoints.dart').readAsStringSync();
       expect(endpointsSource.contains('/push/devices/current'), isTrue);
-      final backendPushRouteFile = File('../backend/src/saas/routes/schoolPushRoutes.js');
-      if (backendPushRouteFile.existsSync()) {
-        final backendPushSource = backendPushRouteFile.readAsStringSync();
-        expect(backendPushSource.contains("'/devices/current'"), isTrue);
-        expect(backendPushSource.contains("'/devices/:bindingId'"), isTrue);
-      }
+      // Backend route/authorization behavior is verified by the separate pinned
+      // backend acceptance job, never by optional source-token checks here.
     });
 
     test('MTEST-08: Foreground push generic chỉ phát tín hiệu refresh REST, không tự cộng badge +1', () async {

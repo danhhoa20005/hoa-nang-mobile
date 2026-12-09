@@ -267,7 +267,9 @@ void main() {
     'ConfirmPickupSheet yêu cầu tích đủ identityVerified, photoCompared và vehicleCompared mới bật nút xác nhận',
     (tester) async {
       final gateBloc = _MockGuardGatePickupBloc();
-      when(() => gateBloc.state).thenReturn(const GuardGatePickupState());
+      when(() => gateBloc.state).thenReturn(
+        const GuardGatePickupState(status: LoadStatus.success, dateKey: '2026-12-03', todayKey: '2026-12-03'),
+      );
       const rec = GuardPickupRecord(
         id: 'rec1',
         studentId: 's1',
@@ -326,6 +328,7 @@ void main() {
         () => gateBloc.add(
           const GuardGatePickupConfirmed(
             pickupId: 'rec1',
+            expectedDateKey: '2026-12-03',
             identityVerified: true,
             requiresPhoto: true,
             photoCompared: true,

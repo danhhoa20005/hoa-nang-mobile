@@ -206,6 +206,15 @@ class _SchoolAppState extends State<SchoolApp> {
             listenWhen: didAuthSessionIdentityChange,
             listener: (_, state) => _onAuthSessionChanged(state, updateBloc, pushBloc),
           ),
+          BlocListener<AuthBloc, AuthState>(
+            listenWhen: (a, b) =>
+                !didAuthSessionIdentityChange(a, b) && didParentChildAuthorizationChange(a.session, b.session),
+            listener: (_, _) {
+              // Hủy điều hướng push đang chờ frame và cache ảnh của quyền con vừa thay đổi.
+              _sessionEpoch++;
+              purgeSessionImageCaches();
+            },
+          ),
           if (updateBloc != null)
             BlocListener<AppUpdateBloc, AppUpdateState>(
               bloc: updateBloc,

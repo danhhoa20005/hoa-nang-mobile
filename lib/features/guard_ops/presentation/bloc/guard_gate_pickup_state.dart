@@ -1,11 +1,36 @@
 part of 'guard_gate_pickup_bloc.dart';
 
+/// Loại thao tác cần nguồn đọc phù hợp để đối soát sau khi mất phản hồi.
+enum GuardPendingWriteKind { handover, undo, arrival, otp }
+
+/// Phạm vi bất biến của thao tác đã gửi; chỉ giữ trong RAM, không giữ thông tin người đón/OTP.
+class GuardPendingWrite extends Equatable {
+  const GuardPendingWrite({
+    required this.kind,
+    required this.dateKey,
+    required this.classroomId,
+    this.studentId = '',
+    this.pickupId = '',
+  });
+
+  final GuardPendingWriteKind kind;
+  final String dateKey;
+  final String classroomId;
+  final String studentId;
+  final String pickupId;
+
+  @override
+  List<Object?> get props => [kind, dateKey, classroomId, studentId, pickupId];
+}
+
 /// Trạng thái Tab 2 — Cổng đón trẻ, QR & OTP (`GuardGatePickupPage`).
 class GuardGatePickupState extends Equatable {
   const GuardGatePickupState({
     this.status = LoadStatus.initial,
     this.segment = GuardGateSegment.classroomRoster,
     this.dateKey = '',
+    this.todayKey = '',
+    this.followsToday = true,
     this.classrooms = const [],
     this.selectedClassroomId = '',
     this.roster,
@@ -28,6 +53,7 @@ class GuardGatePickupState extends Equatable {
     this.submitFailure,
     this.unknownOutcome = false,
     this.unknownOutcomeMessage,
+    this.pendingWrite,
     this.feedbackMessage,
     this.lastUpdated,
   });
@@ -35,6 +61,10 @@ class GuardGatePickupState extends Equatable {
   final LoadStatus status;
   final GuardGateSegment segment;
   final String dateKey;
+
+  /// Ngày hiện tại của trường tại lần BLoC kiểm tra đồng hồ gần nhất; rỗng thì chưa xác minh.
+  final String todayKey;
+  final bool followsToday;
   final List<GuardClassroom> classrooms;
   final String selectedClassroomId;
   final GuardPickupRoster? roster;
@@ -57,19 +87,38 @@ class GuardGatePickupState extends Equatable {
   final Failure? submitFailure;
 
   /// SECURITY (E07 Unknown Write): `true` khi thao tác ghi cổng/bàn giao/OTP/hoàn tác
-  /// gặp [TimeoutFailure] hoặc [NetworkFailure] — buộc bảo vệ tải lại trạng thái server
-  /// trước khi gửi lại để tránh ghi trùng.
+  /// gặp timeout/mất mạng/phản hồi không hợp lệ sau khi gửi. Chỉ mở khóa sau khi
+  /// nguồn đọc đúng phạm vi xác minh được kết quả; OTP chưa có read receipt thì giữ khóa.
   final bool unknownOutcome;
   final String? unknownOutcomeMessage;
+  final GuardPendingWrite? pendingWrite;
   final String? feedbackMessage;
   final DateTime? lastUpdated;
 
   bool get isSubmitting => submitStatus == SubmitStatus.submitting;
 
+  /// Ngày lịch sử và roster ngày cũ luôn chỉ đọc, kể cả khi đồng hồ đổi trong lúc modal đang mở.
+  bool isReadOnlyDate([String? currentDay]) {
+    final today = currentDay ?? todayKey;
+    return today.isEmpty || dateKey.isEmpty || dateKey != today || (roster != null && roster!.pickupDate != today);
+  }
+
+  /// Bất biến chung trước mọi thao tác ghi ở cổng; UI và BLoC dùng cùng điều kiện.
+  bool canMutate([String? todayKey]) =>
+      status.hasContent &&
+      !status.isBusy &&
+      !rosterLoading &&
+      rosterFailure == null &&
+      !isSubmitting &&
+      !unknownOutcome &&
+      !isReadOnlyDate(todayKey);
+
   GuardGatePickupState copyWith({
     LoadStatus? status,
     GuardGateSegment? segment,
     String? dateKey,
+    String? todayKey,
+    bool? followsToday,
     List<GuardClassroom>? classrooms,
     String? selectedClassroomId,
     GuardPickupRoster? roster,
@@ -100,6 +149,7 @@ class GuardGatePickupState extends Equatable {
     bool clearSubmitFailure = false,
     bool? unknownOutcome,
     String? unknownOutcomeMessage,
+    GuardPendingWrite? pendingWrite,
     bool clearUnknownOutcome = false,
     String? feedbackMessage,
     bool clearFeedback = false,
@@ -108,6 +158,8 @@ class GuardGatePickupState extends Equatable {
     status: status ?? this.status,
     segment: segment ?? this.segment,
     dateKey: dateKey ?? this.dateKey,
+    todayKey: todayKey ?? this.todayKey,
+    followsToday: followsToday ?? this.followsToday,
     classrooms: classrooms ?? this.classrooms,
     selectedClassroomId: selectedClassroomId ?? this.selectedClassroomId,
     roster: clearRoster ? null : (roster ?? this.roster),
@@ -130,6 +182,7 @@ class GuardGatePickupState extends Equatable {
     submitFailure: clearSubmitFailure ? null : (submitFailure ?? this.submitFailure),
     unknownOutcome: clearUnknownOutcome ? false : (unknownOutcome ?? this.unknownOutcome),
     unknownOutcomeMessage: clearUnknownOutcome ? null : (unknownOutcomeMessage ?? this.unknownOutcomeMessage),
+    pendingWrite: clearUnknownOutcome ? null : (pendingWrite ?? this.pendingWrite),
     feedbackMessage: clearFeedback ? null : (feedbackMessage ?? this.feedbackMessage),
     lastUpdated: lastUpdated ?? this.lastUpdated,
   );
@@ -139,6 +192,8 @@ class GuardGatePickupState extends Equatable {
     status,
     segment,
     dateKey,
+    todayKey,
+    followsToday,
     classrooms,
     selectedClassroomId,
     roster,
@@ -161,6 +216,7 @@ class GuardGatePickupState extends Equatable {
     submitFailure,
     unknownOutcome,
     unknownOutcomeMessage,
+    pendingWrite,
     feedbackMessage,
     lastUpdated,
   ];

@@ -375,8 +375,13 @@ class ChatThreadBloc extends Bloc<ChatThreadEvent, ChatThreadState> {
         if (scopeGen != _scopeGeneration || convId != state.conversationId || emit.isDone) return;
         reportRes.fold(
           (failure) => emit(state.copyWith(actionStatus: SubmitStatus.failure, actionFailure: failure)),
-          (_) => emit(
-            state.copyWith(actionStatus: SubmitStatus.success, reportSubmittedTick: state.reportSubmittedTick + 1),
+          (acknowledged) => emit(
+            acknowledged
+                ? state.copyWith(actionStatus: SubmitStatus.success, reportSubmittedTick: state.reportSubmittedTick + 1)
+                : state.copyWith(
+                    actionStatus: SubmitStatus.failure,
+                    actionFailure: const MalformedResponseFailure(message: 'Chat report was not acknowledged'),
+                  ),
           ),
         );
       } else {

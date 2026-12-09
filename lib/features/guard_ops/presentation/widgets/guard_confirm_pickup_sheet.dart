@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../../app/theme/app_tokens.dart';
 import '../../../../core/localization/l10n.dart';
@@ -29,16 +30,30 @@ Future<void> showGuardConfirmPickupSheet(
 }) {
   return showAppBottomSheet<void>(
     context,
-    builder: (_) => _ConfirmPickupSheetBody(bloc: bloc, record: record, isStudentAbsent: isStudentAbsent),
+    builder: (_) => BlocBuilder<GuardGatePickupBloc, GuardGatePickupState>(
+      bloc: bloc,
+      builder: (context, state) => _ConfirmPickupSheetBody(
+        bloc: bloc,
+        record: record,
+        isStudentAbsent: isStudentAbsent,
+        canWrite: state.canMutate() && state.dateKey == record.pickupDate,
+      ),
+    ),
   );
 }
 
 class _ConfirmPickupSheetBody extends StatefulWidget {
-  const _ConfirmPickupSheetBody({required this.bloc, required this.record, required this.isStudentAbsent});
+  const _ConfirmPickupSheetBody({
+    required this.bloc,
+    required this.record,
+    required this.isStudentAbsent,
+    required this.canWrite,
+  });
 
   final GuardGatePickupBloc bloc;
   final GuardPickupRecord record;
   final bool isStudentAbsent;
+  final bool canWrite;
 
   @override
   State<_ConfirmPickupSheetBody> createState() => _ConfirmPickupSheetBodyState();
@@ -55,7 +70,10 @@ class _ConfirmPickupSheetBodyState extends State<_ConfirmPickupSheetBody> {
   bool get _requiresVehicle => widget.record.picker.requiresVehicleComparison;
 
   bool get _canSubmit =>
-      _identityVerified && (!_requiresPhoto || _photoCompared) && (!_requiresVehicle || _vehicleCompared);
+      widget.canWrite &&
+      _identityVerified &&
+      (!_requiresPhoto || _photoCompared) &&
+      (!_requiresVehicle || _vehicleCompared);
 
   @override
   void dispose() {
@@ -143,6 +161,7 @@ class _ConfirmPickupSheetBodyState extends State<_ConfirmPickupSheetBody> {
                 : () {
                     widget.bloc.add(
                       GuardGatePickupConfirmed(
+                        expectedDateKey: widget.record.pickupDate,
                         pickupId: widget.record.id,
                         identityVerified: _identityVerified,
                         requiresPhoto: _requiresPhoto,

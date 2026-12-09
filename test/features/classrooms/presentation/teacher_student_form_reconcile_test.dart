@@ -182,6 +182,7 @@ void main() {
         ).thenAnswer(
           (_) async => Result.success(
             StudentPage(
+              paginationVerified: true,
               items: [
                 StudentSummary(
                   id: 's-created',
@@ -242,7 +243,10 @@ void main() {
             limit: 100,
             cancellation: any(named: 'cancellation'),
           ),
-        ).thenAnswer((_) async => const Result.success(StudentPage(items: [], page: 1, hasMore: false, total: 0)));
+        ).thenAnswer(
+          (_) async =>
+              const Result.success(StudentPage(paginationVerified: true, items: [], page: 1, hasMore: false, total: 0)),
+        );
         return buildBloc();
       },
       seed: () => const TeacherStudentFormState(
@@ -289,7 +293,9 @@ void main() {
             cancellation: any(named: 'cancellation'),
           ),
         ).thenAnswer(
-          (_) async => Result.success(StudentPage(items: [twinCandidate], page: 1, hasMore: false, total: 1)),
+          (_) async => Result.success(
+            StudentPage(paginationVerified: true, items: [twinCandidate], page: 1, hasMore: false, total: 1),
+          ),
         );
         when(() => repo.getStudentDetail('s-twin-1', cancellation: any(named: 'cancellation')))
             .thenAnswer((_) async => Result.success(StudentDetail(summary: twinCandidate)));
@@ -402,7 +408,10 @@ void main() {
           limit: any(named: 'limit'),
           cancellation: any(named: 'cancellation'),
         ),
-      ).thenAnswer((_) async => const Result.success(StudentPage(items: [], page: 1, hasMore: false, total: 0)));
+      ).thenAnswer(
+        (_) async =>
+            const Result.success(StudentPage(paginationVerified: true, items: [], page: 1, hasMore: false, total: 0)),
+      );
 
       final bloc = buildBloc()
         ..add(const TeacherStudentFormCreateStarted(classroomId: 'c1', classroomName: 'Mầm 1'))

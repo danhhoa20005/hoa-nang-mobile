@@ -134,3 +134,14 @@ final class PushLocalRouteTapReceived extends PushTransportEvent {
 final class PushDevFidCopyRequested extends PushTransportEvent {
   const PushDevFidCopyRequested();
 }
+
+/// Kết quả cleanup nội bộ; chỉ backend xác nhận mới gỡ cờ thu hồi đang chờ.
+final class _PushBackendRevocationCompleted extends PushTransportEvent {
+  const _PushBackendRevocationCompleted({required this.operation, required this.status});
+
+  final int operation;
+  final PushBackendRevocationStatus status;
+
+  @override
+  List<Object?> get props => [operation, status];
+}

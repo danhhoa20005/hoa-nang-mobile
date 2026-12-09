@@ -424,6 +424,8 @@ void main() {
 
         when(() => repo.recordPayment(any()))
             .thenAnswer((_) async => const Result.failure(TimeoutFailure(isMutation: true)));
+        when(() => repo.getInvoicePayments('inv-1', cancellation: any(named: 'cancellation')))
+            .thenAnswer((_) async => const Result.failure(NetworkFailure()));
         when(() => repo.getAccountingPeriod(any(), cancellation: any(named: 'cancellation')))
             .thenAnswer((_) async => const Result.failure(NetworkFailure()));
         when(() => repo.getFinanceClassrooms(cancellation: any(named: 'cancellation')))
@@ -460,11 +462,17 @@ void main() {
         );
         await Future<void>.delayed(const Duration(milliseconds: 20));
         expect(bloc.state.writeRecoveryFailure, isNotNull);
+        expect(bloc.state.canMutate, isFalse);
+        expect(bloc.state.pendingPaymentReadSucceeded, isFalse);
 
         // Reconcile refresh while still offline -> writeRecoveryFailure MUST remain active!
         bloc.add(const AccountantTuitionRefreshed());
         await Future<void>.delayed(const Duration(milliseconds: 20));
         expect(bloc.state.writeRecoveryFailure, isNotNull);
+        expect(bloc.state.canMutate, isFalse);
+        expect(bloc.state.pendingPaymentReadSucceeded, isFalse);
+        verify(() => repo.getInvoicePayments('inv-1', cancellation: any(named: 'cancellation'))).called(1);
+        verify(() => repo.recordPayment(any())).called(1);
       },
     );
 

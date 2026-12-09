@@ -67,12 +67,13 @@ class AuthUser extends Equatable {
     required this.fullName,
     this.phone = '',
     this.email = '',
-    this.linkedStudentIds = const [],
+    List<String>? linkedStudentIds,
     this.campus = '',
     this.employeeCode = '',
     this.position = '',
     this.departmentName = '',
-  });
+  }) : linkedStudentIds = linkedStudentIds ?? const [],
+       linkedStudentIdsProvided = linkedStudentIds != null;
 
   final String id;
   final String username;
@@ -84,9 +85,12 @@ class AuthUser extends Equatable {
   final String phone;
   final String email;
 
-  /// Danh sách ID con đã liên kết (chỉ phụ huynh). Chỉ dùng để hiển thị —
-  /// backend vẫn tự kiểm quyền từng request.
+  /// Danh sách ID con do phiên xác thực cung cấp; backend vẫn kiểm quyền từng request.
   final List<String> linkedStudentIds;
+
+  /// Phân biệt danh sách rỗng được server xác nhận với metadata bị thiếu/không hợp lệ.
+  /// Khi chưa có metadata hợp lệ, phải xác minh scope qua danh sách học sinh.
+  final bool linkedStudentIdsProvided;
   final String campus;
   final String employeeCode;
   final String position;
@@ -113,7 +117,7 @@ class AuthUser extends Equatable {
     fullName: fullName ?? this.fullName,
     phone: phone ?? this.phone,
     email: email ?? this.email,
-    linkedStudentIds: linkedStudentIds,
+    linkedStudentIds: linkedStudentIdsProvided ? linkedStudentIds : null,
     campus: campus,
     employeeCode: employeeCode,
     position: position,
@@ -130,6 +134,7 @@ class AuthUser extends Equatable {
     phone,
     email,
     linkedStudentIds,
+    linkedStudentIdsProvided,
     campus,
     employeeCode,
     position,

@@ -1492,5 +1492,7 @@
         "type": "Object"
       }
     }
-  }
+  },
+  "acctPendingPaymentFixedIntent": "This payment is awaiting confirmation. Its amount and details stay unchanged. After reloading the ledger, you can confirm the same request again; the app never resends it automatically.",
+  "acctRetryPendingPayment": "Confirm the pending payment again"
 }

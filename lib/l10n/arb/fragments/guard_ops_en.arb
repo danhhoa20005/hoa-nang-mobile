@@ -176,6 +176,7 @@
   "guardGateQrOtpTab": "QR & OTP",
   "guardUnknownOutcomeTitle": "Action result unconfirmed",
   "guardUnknownOutcomeFallback": "The submitted action lost connection or timed out. Please reload status from the server to verify before retrying.",
+  "guardUnknownOtpOutcomeHint": "The OTP request or verification result is unconfirmed. Reloading the list cannot verify this action. Check with the responsible staff member before continuing; write actions remain locked to prevent duplicate requests.",
   "guardReloadStatusBtn": "Reload status",
 
   "guardHomeEyebrow": "GATE SECURITY",

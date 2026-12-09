@@ -21,7 +21,9 @@ enum _RosterStatusFilter { all, waiting, scheduled, departed, absent }
 /// Phân đoạn 1 của Tab 2 (**G02**): Chọn lớp (`GET /pickups/classrooms`), xem roster đón trả
 /// (`GET /pickups/class-roster/:classroomId`), lọc trạng thái, mở chi tiết **G03** trước khi vào **G04**.
 class GuardPickupRosterTab extends StatefulWidget {
-  const GuardPickupRosterTab({super.key, required this.state});
+  const GuardPickupRosterTab({super.key, required this.state, this.readOnly = false});
+
+  final bool readOnly;
 
   final GuardGatePickupState state;
 
@@ -224,6 +226,7 @@ class _GuardPickupRosterTabState extends State<GuardPickupRosterTab> {
                           GuardScheduledPickupCard(
                             record: rec,
                             busy: state.isSubmitting,
+                            readOnly: widget.readOnly || state.unknownOutcome,
                             onOpenDetail: () => showGuardPickupDetailSheet(
                               context,
                               bloc: bloc,
@@ -261,7 +264,12 @@ class _GuardPickupRosterTabState extends State<GuardPickupRosterTab> {
               itemBuilder: (context, index) => Padding(
                 padding: const EdgeInsets.only(bottom: AppSpacing.xs),
                 child: RepaintBoundary(
-                  child: GuardRosterStudentCard(item: filteredItems[index], busy: state.isSubmitting, bloc: bloc),
+                  child: GuardRosterStudentCard(
+                    item: filteredItems[index],
+                    busy: state.isSubmitting,
+                    bloc: bloc,
+                    readOnly: widget.readOnly || state.unknownOutcome,
+                  ),
                 ),
               ),
             ),

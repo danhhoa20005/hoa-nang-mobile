@@ -11,8 +11,8 @@ Tài liệu hướng dẫn thao tác nhanh cho người dùng cuối và đội 
    - Nhập **Tài khoản** (SĐT đối với Phụ huynh hoặc tên đăng nhập nhân sự đối với Giáo viên) và **Mật khẩu**.
    - Nếu hệ thống yêu cầu phân biệt cơ sở hoặc đã lưu sẵn từ phiên trước, ô **Mã trường** (ví dụ `KINDEXA-A`) sẽ tự động hiển thị; cũng có thể bấm nút **Mã trường** để mở nhập thủ công.
    - Tài khoản do nhà trường cấp và liên kết sẵn dữ liệu; nếu quên mật khẩu, bấm **Quên mật khẩu** để xem hướng dẫn liên hệ văn phòng trường.
-3. **Đổi ngôn ngữ, Giao diện Sáng/Tối & Cỡ chữ:**
-   - Mở tab **Menu** → thẻ **Tùy chọn hiển thị**: chọn giao diện **Sáng** (mặc định), **Tối** hoặc **Theo hệ thống**; chọn ngôn ngữ **Tiếng Việt / English**; chọn cỡ chữ **Nhỏ / Trung bình / To**.
+- Giao diện hiện tại sử dụng chế độ Sáng. Cỡ chữ tiếp tục theo thiết lập trợ năng của hệ điều hành.
+- Giao diện hiện tại sử dụng chế độ Sáng. Cỡ chữ tiếp tục theo thiết lập trợ năng của hệ điều hành.
 4. **Đăng xuất & Đổi tài khoản:**
    - Vào tab **Menu** → kéo xuống bấm **Đăng xuất**. Ứng dụng tự động hủy mọi kết nối đang chạy và xóa sạch bộ nhớ đệm của phiên cũ trước khi đăng nhập tài khoản khác.
 

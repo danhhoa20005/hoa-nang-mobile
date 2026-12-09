@@ -163,7 +163,25 @@ class ChatRepositoryImpl implements ChatRepository, ChatUnreadDetailsRepository,
           if (trimmedNote.isNotEmpty) 'note': trimmedNote,
         },
       );
-      return requireMap(res).boolOr('success', true);
+      final receipt = requireMap(res);
+      final hasSuccess = receipt.containsKey('success');
+      final data = receipt['data'];
+      final nested = data is Map<String, Object?> ? data : null;
+      final topId = receipt['reportId'];
+      final nestedId = nested?['reportId'];
+      final validTopId = topId is String && topId.trim().isNotEmpty;
+      final validNestedId = nestedId is String && nestedId.trim().isNotEmpty;
+      final invalidReportId =
+          (receipt.containsKey('reportId') && !validTopId) ||
+          (nested?.containsKey('reportId') == true && !validNestedId);
+      // Existing endpoints acknowledge with a boolean or the documented reportId.
+      // An explicit rejection/malformed success must never fall back to an ID.
+      if ((hasSuccess && receipt['success'] != true) ||
+          invalidReportId ||
+          (!hasSuccess && !validTopId && !validNestedId)) {
+        throw const AppException(MalformedResponseFailure(message: 'Chat report was not acknowledged'));
+      }
+      return true;
     });
   }
 

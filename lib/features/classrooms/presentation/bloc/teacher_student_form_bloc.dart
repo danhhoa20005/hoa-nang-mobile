@@ -6,6 +6,7 @@ import '../../../../core/bloc/load_status.dart';
 import '../../../../core/constants/preschool_enums.dart';
 import '../../../../core/errors/failure.dart';
 import '../../../../core/formatting/formatters.dart';
+import '../../../../core/result/cancellation.dart';
 import '../../../students/domain/entities/student.dart';
 import '../../../students/domain/usecases/student_usecases.dart';
 
@@ -46,6 +47,7 @@ class TeacherStudentFormBloc extends Bloc<TeacherStudentFormEvent, TeacherStuden
 
   static final RegExp _phoneRe = RegExp(r'^(0|\+84)\d{9,10}$');
   static final Set<String> _validBlood = {'', ...PreschoolEnums.bloodTypes};
+  static const _maxReconcilePages = 100;
 
   static bool isValidVietnamPhone(String phone) {
     final rawPhone = phone.replaceAll(RegExp(r'[.\s()-]'), '').trim();
@@ -58,10 +60,15 @@ class TeacherStudentFormBloc extends Bloc<TeacherStudentFormEvent, TeacherStuden
   final GetClassStudents? _getClassStudents;
   final DateTime Function() _clock;
   int _draftKeySeq = 0;
+  int _scopeGeneration = 0;
+  Cancellation? _reconcileCancellation;
 
   String _mintDraftIdempotencyKey() => 'stu-create-${_clock().millisecondsSinceEpoch}-${++_draftKeySeq}';
 
   void _onCreateStarted(TeacherStudentFormCreateStarted event, Emitter<TeacherStudentFormState> emit) {
+    _scopeGeneration++;
+    _reconcileCancellation?.cancel();
+    _reconcileCancellation = null;
     emit(
       TeacherStudentFormState(
         mode: TeacherStudentFormMode.create,
@@ -73,6 +80,9 @@ class TeacherStudentFormBloc extends Bloc<TeacherStudentFormEvent, TeacherStuden
   }
 
   void _onEditStarted(TeacherStudentFormEditStarted event, Emitter<TeacherStudentFormState> emit) {
+    _scopeGeneration++;
+    _reconcileCancellation?.cancel();
+    _reconcileCancellation = null;
     emit(
       TeacherStudentFormState(
         mode: TeacherStudentFormMode.edit,
@@ -142,6 +152,7 @@ class TeacherStudentFormBloc extends Bloc<TeacherStudentFormEvent, TeacherStuden
     if (state.mode == TeacherStudentFormMode.create && state.createDraft == null) return;
     if (state.mode == TeacherStudentFormMode.edit && (state.editDraft == null || state.studentId.isEmpty)) return;
 
+    final scopeGeneration = _scopeGeneration;
     final effectiveKey = state.mode == TeacherStudentFormMode.create
         ? (state.draftIdempotencyKey.isNotEmpty ? state.draftIdempotencyKey : _mintDraftIdempotencyKey())
         : state.draftIdempotencyKey;
@@ -155,7 +166,7 @@ class TeacherStudentFormBloc extends Bloc<TeacherStudentFormEvent, TeacherStuden
     final result = state.mode == TeacherStudentFormMode.create
         ? await _createStudent(state.createDraft!.withIdempotencyKey(effectiveKey))
         : await _updateStudent(state.studentId, state.editDraft!);
-    if (emit.isDone || isClosed) return;
+    if (emit.isDone || isClosed || scopeGeneration != _scopeGeneration) return;
 
     result.fold(
       (failure) => emit(
@@ -188,23 +199,48 @@ class TeacherStudentFormBloc extends Bloc<TeacherStudentFormEvent, TeacherStuden
     Emitter<TeacherStudentFormState> emit,
   ) async {
     if (!state.hasUnknownWrite || state.isSubmitting || state.isReconciling) return;
-    emit(state.copyWith(isReconciling: true));
-    if (state.mode == TeacherStudentFormMode.edit) {
-      await _reconcileEdit(emit);
-      return;
+    final cancellation = Cancellation();
+    final scopeGeneration = _scopeGeneration;
+    _reconcileCancellation?.cancel();
+    _reconcileCancellation = cancellation;
+    // A fresh read must not leave an earlier candidate list available for a
+    // "different child" confirmation if a later page cannot be verified.
+    final unknownFailure = switch (state.submitFailure) {
+      TimeoutFailure() || NetworkFailure() || MalformedResponseFailure() => state.submitFailure,
+      _ => const MalformedResponseFailure(message: 'Student write outcome remains unconfirmed'),
+    };
+    emit(
+      state.copyWith(
+        isReconciling: true,
+        submitStatus: SubmitStatus.failure,
+        submitFailure: unknownFailure,
+        reconcileCandidates: const [],
+      ),
+    );
+    try {
+      if (state.mode == TeacherStudentFormMode.edit) {
+        await _reconcileEdit(emit, cancellation, scopeGeneration);
+      } else {
+        await _reconcileCreate(emit, cancellation, scopeGeneration);
+      }
+    } finally {
+      if (identical(_reconcileCancellation, cancellation)) _reconcileCancellation = null;
     }
-    await _reconcileCreate(emit);
   }
 
-  Future<void> _reconcileEdit(Emitter<TeacherStudentFormState> emit) async {
+  Future<void> _reconcileEdit(
+    Emitter<TeacherStudentFormState> emit,
+    Cancellation cancellation,
+    int scopeGeneration,
+  ) async {
     final getDetail = _getStudentDetail;
     final draft = state.editDraft;
     if (getDetail == null || state.studentId.isEmpty || draft == null) {
       emit(state.copyWith(isReconciling: false));
       return;
     }
-    final result = await getDetail(state.studentId);
-    if (emit.isDone || isClosed) return;
+    final result = await getDetail(state.studentId, cancellation: cancellation);
+    if (emit.isDone || isClosed || cancellation.isCancelled || scopeGeneration != _scopeGeneration) return;
 
     result.fold((_) => emit(state.copyWith(isReconciling: false)), (detail) {
       if (detail.summary.id != state.studentId) {
@@ -240,7 +276,11 @@ class TeacherStudentFormBloc extends Bloc<TeacherStudentFormEvent, TeacherStuden
     });
   }
 
-  Future<void> _reconcileCreate(Emitter<TeacherStudentFormState> emit) async {
+  Future<void> _reconcileCreate(
+    Emitter<TeacherStudentFormState> emit,
+    Cancellation cancellation,
+    int scopeGeneration,
+  ) async {
     final getStudents = _getClassStudents;
     final draft = state.createDraft;
     final classId = state.classroomId.isNotEmpty ? state.classroomId : (draft?.classroomId.trim() ?? '');
@@ -251,19 +291,53 @@ class TeacherStudentFormBloc extends Bloc<TeacherStudentFormEvent, TeacherStuden
 
     final manualCode = draft.studentCode.trim();
     final searchQuery = manualCode.isNotEmpty ? manualCode : draft.fullName.trim();
-    final pageResult = await getStudents(classroomId: classId, search: searchQuery, limit: 100);
-    if (emit.isDone || isClosed) return;
-    final page = pageResult.valueOrNull;
-    if (page == null) {
-      emit(state.copyWith(isReconciling: false));
-      return;
+    final studentsById = <String, StudentSummary>{};
+    for (var requestedPage = 1; requestedPage <= _maxReconcilePages; requestedPage++) {
+      final pageResult = await getStudents(
+        classroomId: classId,
+        search: searchQuery,
+        page: requestedPage,
+        limit: 100,
+        cancellation: cancellation,
+      );
+      if (emit.isDone || isClosed || cancellation.isCancelled || scopeGeneration != _scopeGeneration) return;
+      final page = pageResult.valueOrNull;
+      if (page == null || !page.paginationVerified || page.page != requestedPage || page.total < 0) {
+        emit(state.copyWith(isReconciling: false));
+        return;
+      }
+      for (final student in page.items) {
+        if (student.id.trim().isEmpty) {
+          emit(state.copyWith(isReconciling: false));
+          return;
+        }
+        studentsById[student.id] = student;
+      }
+      if (!page.hasMore) {
+        if (studentsById.length < page.total) {
+          emit(state.copyWith(isReconciling: false));
+          return;
+        }
+        break;
+      }
+      if (requestedPage == _maxReconcilePages) {
+        // Reaching a client resource limit is not evidence that a timed-out
+        // create did not commit. Keep the original draft/key and unknown lock.
+        emit(state.copyWith(isReconciling: false));
+        return;
+      }
     }
 
-    final items = page.items;
+    final items = studentsById.values.toList(growable: false);
     if (manualCode.isNotEmpty) {
       final exactMatch = _findExactCodeMatch(items, manualCode: manualCode, classroomId: classId);
       if (exactMatch != null) {
-        await _completeFromExistingStudentId(exactMatch.id, emit);
+        await _completeFromExistingStudentId(
+          exactMatch.id,
+          emit,
+          cancellation: cancellation,
+          scopeGeneration: scopeGeneration,
+        );
         return;
       }
     }
@@ -305,18 +379,36 @@ class TeacherStudentFormBloc extends Bloc<TeacherStudentFormEvent, TeacherStuden
       );
       return;
     }
+    final cancellation = Cancellation();
+    final scopeGeneration = _scopeGeneration;
+    _reconcileCancellation?.cancel();
+    _reconcileCancellation = cancellation;
     emit(state.copyWith(isReconciling: true));
-    await _completeFromExistingStudentId(target.id, emit);
+    try {
+      await _completeFromExistingStudentId(
+        target.id,
+        emit,
+        cancellation: cancellation,
+        scopeGeneration: scopeGeneration,
+      );
+    } finally {
+      if (identical(_reconcileCancellation, cancellation)) _reconcileCancellation = null;
+    }
   }
 
-  Future<void> _completeFromExistingStudentId(String targetId, Emitter<TeacherStudentFormState> emit) async {
+  Future<void> _completeFromExistingStudentId(
+    String targetId,
+    Emitter<TeacherStudentFormState> emit, {
+    required Cancellation cancellation,
+    required int scopeGeneration,
+  }) async {
     final getDetail = _getStudentDetail;
     if (getDetail == null || targetId.trim().isEmpty) {
       emit(state.copyWith(isReconciling: false));
       return;
     }
-    final detailResult = await getDetail(targetId);
-    if (emit.isDone || isClosed) return;
+    final detailResult = await getDetail(targetId, cancellation: cancellation);
+    if (emit.isDone || isClosed || cancellation.isCancelled || scopeGeneration != _scopeGeneration) return;
 
     detailResult.fold((_) => emit(state.copyWith(isReconciling: false)), (detail) {
       if (detail.summary.id != targetId) {
@@ -354,7 +446,7 @@ class TeacherStudentFormBloc extends Bloc<TeacherStudentFormEvent, TeacherStuden
         !const {'male', 'female'}.contains(input.gender.trim())) {
       return TeacherStudentValidationError.missingRequired;
     }
-    if (!_isValidPreschoolBirthDate(input.birthDateIso.trim())) {
+    if (!_isValidPreschoolBirthDate(input.birthDateIso.trim(), _clock())) {
       return TeacherStudentValidationError.invalidBirthDate;
     }
     if (!_validBlood.contains(input.bloodType.trim().toUpperCase())) {
@@ -378,16 +470,24 @@ class TeacherStudentFormBloc extends Bloc<TeacherStudentFormEvent, TeacherStuden
     return null;
   }
 
-  bool _isValidPreschoolBirthDate(String iso) {
-    final parsed = SchoolTime.parseDateKey(iso);
-    if (parsed == null) return false;
-    final now = SchoolTime.now(_clock());
-    final today = DateTime(now.year, now.month, now.day);
-    final bd = DateTime(parsed.year, parsed.month, parsed.day);
-    if (bd.isAfter(today)) return false;
-    final ageDays = today.difference(bd).inDays;
-    return ageDays <= (12 * 366);
+  @override
+  Future<void> close() {
+    _scopeGeneration++;
+    _reconcileCancellation?.cancel();
+    _reconcileCancellation = null;
+    return super.close();
   }
+}
+
+bool _isValidPreschoolBirthDate(String iso, DateTime clockNow) {
+  final parsed = SchoolTime.parseDateKey(iso);
+  if (parsed == null) return false;
+  final now = SchoolTime.now(clockNow);
+  final today = DateTime(now.year, now.month, now.day);
+  final bd = DateTime(parsed.year, parsed.month, parsed.day);
+  if (bd.isAfter(today)) return false;
+  final ageDays = today.difference(bd).inDays;
+  return ageDays <= (12 * 366);
 }
 
 bool _exceedsCreateLimits(CreateStudentInput input) {

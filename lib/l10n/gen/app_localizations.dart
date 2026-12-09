@@ -3428,6 +3428,18 @@ abstract class AppLocalizations {
   /// **'Lý do sửa: {reason}'**
   String acctEditReasonLine(Object reason);
 
+  /// No description provided for @acctPendingPaymentFixedIntent.
+  ///
+  /// In vi, this message translates to:
+  /// **'Khoản thu đang chờ xác minh. Số tiền và nội dung được giữ nguyên. Sau khi tải lại sổ thu, bạn có thể xác nhận lại cùng yêu cầu; ứng dụng không tự gửi lại.'**
+  String get acctPendingPaymentFixedIntent;
+
+  /// No description provided for @acctRetryPendingPayment.
+  ///
+  /// In vi, this message translates to:
+  /// **'Xác nhận lại khoản thu đang chờ'**
+  String get acctRetryPendingPayment;
+
   /// No description provided for @announcementsTitle.
   ///
   /// In vi, this message translates to:
@@ -7225,6 +7237,12 @@ abstract class AppLocalizations {
   /// In vi, this message translates to:
   /// **'Thao tác vừa gửi bị mất kết nối hoặc quá thời gian chờ. Hãy tải lại trạng thái từ máy chủ để kiểm tra trước khi thực hiện lại.'**
   String get guardUnknownOutcomeFallback;
+
+  /// No description provided for @guardUnknownOtpOutcomeHint.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chưa xác minh được kết quả gửi hoặc xác thực mã OTP. Tải lại danh sách không xác nhận được thao tác này. Hãy đối chiếu với người phụ trách trước khi tiếp tục; ứng dụng đang khóa thao tác ghi để tránh gửi lặp.'**
+  String get guardUnknownOtpOutcomeHint;
 
   /// No description provided for @guardReloadStatusBtn.
   ///

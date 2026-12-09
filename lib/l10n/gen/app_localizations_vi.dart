@@ -1927,6 +1927,13 @@ class AppLocalizationsVi extends AppLocalizations {
   }
 
   @override
+  String get acctPendingPaymentFixedIntent =>
+      'Khoản thu đang chờ xác minh. Số tiền và nội dung được giữ nguyên. Sau khi tải lại sổ thu, bạn có thể xác nhận lại cùng yêu cầu; ứng dụng không tự gửi lại.';
+
+  @override
+  String get acctRetryPendingPayment => 'Xác nhận lại khoản thu đang chờ';
+
+  @override
   String get announcementsTitle => 'Thông báo lớp';
 
   @override
@@ -3992,6 +3999,10 @@ class AppLocalizationsVi extends AppLocalizations {
   @override
   String get guardUnknownOutcomeFallback =>
       'Thao tác vừa gửi bị mất kết nối hoặc quá thời gian chờ. Hãy tải lại trạng thái từ máy chủ để kiểm tra trước khi thực hiện lại.';
+
+  @override
+  String get guardUnknownOtpOutcomeHint =>
+      'Chưa xác minh được kết quả gửi hoặc xác thực mã OTP. Tải lại danh sách không xác nhận được thao tác này. Hãy đối chiếu với người phụ trách trước khi tiếp tục; ứng dụng đang khóa thao tác ghi để tránh gửi lặp.';
 
   @override
   String get guardReloadStatusBtn => 'Tải lại trạng thái';

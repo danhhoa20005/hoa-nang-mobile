@@ -395,6 +395,27 @@ void main() {
       )..add(const ChatThreadStarted(conversationId: '65f0c9b7e4b0a1c2d3e4f5a6', myUserId: 'u-parent-1'));
       await Future<void>.delayed(const Duration(milliseconds: 25));
 
+      when(
+        () => repo.reportMessage(
+          conversationId: '65f0c9b7e4b0a1c2d3e4f5a6',
+          messageId: '65f0c9b7e4b0a1c2d3e4f5b7',
+          reason: 'harassment',
+          note: any(named: 'note'),
+        ),
+      ).thenAnswer((_) async => const Result.success(false));
+      realBloc.add(const ChatMessageReported('65f0c9b7e4b0a1c2d3e4f5b7', reason: 'harassment'));
+      await Future<void>.delayed(const Duration(milliseconds: 25));
+      expect(realBloc.state.actionStatus, SubmitStatus.failure);
+      expect(realBloc.state.reportSubmittedTick, 0);
+      when(
+        () => repo.reportMessage(
+          conversationId: '65f0c9b7e4b0a1c2d3e4f5a6',
+          messageId: '65f0c9b7e4b0a1c2d3e4f5b7',
+          reason: 'harassment',
+          note: any(named: 'note'),
+        ),
+      ).thenAnswer((_) async => const Result.success(true));
+
       realBloc.add(const ChatMessageReported('65f0c9b7e4b0a1c2d3e4f5b7', reason: 'harassment'));
       await Future<void>.delayed(const Duration(milliseconds: 25));
       expect(realBloc.state.actionStatus, SubmitStatus.success);

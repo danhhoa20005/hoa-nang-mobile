@@ -19,6 +19,7 @@ import '../../../../core/platform/fcm_push_messaging_adapter.dart';
 /// - Khi máy chủ trả `404` ([NotFoundFailure]) hoặc `501`/`410` ([ModuleUnavailableFailure]),
 ///   hạ cấp trung thực về [PushBackendBindingStatus.unavailable] (tuyệt đối không báo `linked` giả).
 /// - Chỉ giữ `_activeBindingId` trong RAM của phiên hiện tại và xóa ngay lập tức khi [revokeCurrentDevice].
+/// - Thu hồi chưa được xác nhận giữ trạng thái `pending`; không retry mutation và không dùng token phiên khác.
 class HttpPushDeviceBindingGateway implements PushDeviceBindingGateway {
   HttpPushDeviceBindingGateway(this._api, {TargetPlatform? platformOverride}) : _platformOverride = platformOverride;
 
@@ -32,6 +33,10 @@ class HttpPushDeviceBindingGateway implements PushDeviceBindingGateway {
   final TargetPlatform? _platformOverride;
 
   String? _activeBindingId;
+  int? _activeBindingGeneration;
+  int _operationSequence = 0;
+  int? _pendingUpsert;
+  bool _hasPendingRevocation = false;
   bool _detectedEndpointUnavailable = false;
 
   @visibleForTesting
@@ -60,6 +65,9 @@ class HttpPushDeviceBindingGateway implements PushDeviceBindingGateway {
     if (_detectedEndpointUnavailable) return PushBackendBindingStatus.unavailable;
 
     final cleanLocale = localeCode.trim().toLowerCase() == 'en' ? 'en' : 'vi';
+    final generation = _api.sessionGeneration;
+    final operation = ++_operationSequence;
+    _pendingUpsert = operation;
     try {
       final raw = await _api.put(
         currentDevicePath,
@@ -71,42 +79,84 @@ class HttpPushDeviceBindingGateway implements PushDeviceBindingGateway {
           'appVersion': AppBuildInfo.fullVersion,
         },
       );
+      if (operation != _operationSequence || generation != _api.sessionGeneration) {
+        // PUT có thể đã commit trước khi phiên thay đổi; không gắn kết quả trễ vào phiên mới.
+        _hasPendingRevocation = true;
+        return PushBackendBindingStatus.revocationPending;
+      }
       final resolvedId = _extractBindingId(raw);
       if (resolvedId == null) {
+        _hasPendingRevocation = true;
         _activeBindingId = null;
+        _activeBindingGeneration = null;
         return PushBackendBindingStatus.failure;
       }
       _activeBindingId = resolvedId;
-      return PushBackendBindingStatus.linked;
+      _activeBindingGeneration = generation;
+      return _hasPendingRevocation ? PushBackendBindingStatus.revocationPending : PushBackendBindingStatus.linked;
     } on AppException catch (e) {
       if (e.failure is NotFoundFailure || e.failure is ModuleUnavailableFailure) {
         _detectedEndpointUnavailable = true;
+        if (_activeBindingId != null) _hasPendingRevocation = true;
         _activeBindingId = null;
+        _activeBindingGeneration = null;
         return PushBackendBindingStatus.unavailable;
+      }
+      if (e.failure
+          case NetworkFailure() ||
+              TimeoutFailure() ||
+              ServerFailure() ||
+              CancelledFailure() ||
+              MalformedResponseFailure() ||
+              UnknownFailure()) {
+        _hasPendingRevocation = true;
       }
       return PushBackendBindingStatus.failure;
     } on Object catch (e) {
+      _hasPendingRevocation = true;
       RedactedLogger.log('Push device binding upsert failed: ${e.runtimeType}', name: 'push');
       return PushBackendBindingStatus.failure;
+    } finally {
+      if (_pendingUpsert == operation) _pendingUpsert = null;
     }
   }
 
   @override
-  Future<void> revokeCurrentDevice() async {
+  Future<PushBackendRevocationStatus> revokeCurrentDevice() async {
     final bindingId = _activeBindingId;
+    final generation = _activeBindingGeneration;
+    final hadUnconfirmedWrite = _pendingUpsert != null;
+    _operationSequence++;
     _activeBindingId = null;
-    if (_detectedEndpointUnavailable || bindingId == null || bindingId.isEmpty) return;
+    _activeBindingGeneration = null;
+    if (hadUnconfirmedWrite) _hasPendingRevocation = true;
+    if (bindingId == null || bindingId.isEmpty) {
+      if (_hasPendingRevocation) return PushBackendRevocationStatus.pending;
+      return _detectedEndpointUnavailable
+          ? PushBackendRevocationStatus.unavailable
+          : PushBackendRevocationStatus.confirmed;
+    }
+    if (_detectedEndpointUnavailable || generation != _api.sessionGeneration) {
+      // Không giữ JWT cũ và không dùng token của phiên B để thu hồi binding của A.
+      _hasPendingRevocation = true;
+      return PushBackendRevocationStatus.pending;
+    }
 
     try {
       await _api.delete(deviceByIdPath(bindingId));
+      // Xác nhận hiện tại không tự xóa một lần thu hồi khác chưa được backend đối soát.
+      return _hasPendingRevocation ? PushBackendRevocationStatus.pending : PushBackendRevocationStatus.confirmed;
     } on AppException catch (e) {
       if (e.failure is NotFoundFailure || e.failure is ModuleUnavailableFailure) {
         _detectedEndpointUnavailable = true;
-        return;
       }
-      RedactedLogger.log('Push device binding revoke deferred: ${e.failure.runtimeType}', name: 'push');
+      _hasPendingRevocation = true;
+      RedactedLogger.log('Push device binding revoke unconfirmed: ${e.failure.runtimeType}', name: 'push');
+      return PushBackendRevocationStatus.pending;
     } on Object catch (e) {
-      RedactedLogger.log('Push device binding revoke deferred: ${e.runtimeType}', name: 'push');
+      _hasPendingRevocation = true;
+      RedactedLogger.log('Push device binding revoke unconfirmed: ${e.runtimeType}', name: 'push');
+      return PushBackendRevocationStatus.pending;
     }
   }
 

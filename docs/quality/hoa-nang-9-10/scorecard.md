@@ -1,3 +1,5 @@
+> Cập nhật phạm vi09/12/2026: đợt hiện tại chỉ hoàn thiện mobile theo API hiện có. Các kết quả/điểm và yêu cầu full-stack bên dưới thuộc hồ sơ lịch sử; xem [hồ sơ mobile hiện hành](../mobile-remediation-2026-12-09/README.md) để biết thay đổi và bằng chứng của nhánh remediation.
+
 # Kindexa (Hoa Nắng Mobile) — Bảng Điểm Nghiệm Thu `C01–C20` (`scorecard.md`)
 
 - **Snapshot gốc của báo cáo (`Baseline`)**: `c5e61418373bc21a0381be811acab8d1be9cdd5c` — **`6.955` → `7.0 / 10.0`** theo đúng công thức $\sum(\text{điểm} \times \text{trọng số}) / 100$ tại Mục 3 (trang 4–5) của `Hoa_Nang_Danh_Gia_Va_Nang_Cap_9_10.pdf` (`15/20` hạng mục dưới `8.0/10`, thấp nhất `C17 = 5.0`, `C15 = 5.5`, `C09 = 6.0`, `C12 = 6.0`, `C20 = 6.0`).
