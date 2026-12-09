@@ -211,7 +211,7 @@
 
 | Hạng mục Kiểm chứng | Phân loại | Lý do Cụ thể & Điều kiện Mở chặn |
 |---|---|---|
-| Xuất lại bộ ảnh Golden Linux FreeType canonical (`test/app/goldens/linux/*.png`) trên runner `ubuntu-24.04` | `NOT_RUN` *(cục bộ macOS)* | Máy phát triển là `macOS arm64` (CoreText), không render trực tiếp raster FreeType Linux. Sau khi chủ sở hữu cho phép commit & push lên nhánh `developer`, kích hoạt `workflow_dispatch` trên `mobile-quality-gates.yml` (`export_linux_goldens=true`) để cập nhật bộ ảnh Linux canonical (`BLK-EXT-05`). |
+| Xuất lại bộ ảnh Golden Linux FreeType canonical (`test/app/goldens/linux/*.png`) trên runner `ubuntu-24.04` | **`PASS` (`2026-12-09T10:12:00Z`)** | Đã kích hoạt `workflow_dispatch` (`export_linux_goldens=true`, GitHub Actions run `48278413556` trên `ubuntu-24.04` + `Flutter 3.47.9`), kiểm duyệt trực quan toàn bộ 9 tệp PNG thay đổi và đồng bộ vào `test/app/goldens/linux/*.png` ở độ dung sai `0.00%` pixel diff. |
 | Đóng gói Android Signed Production `.aab` & iOS Signed Store `.ipa` + Merged Xcode Privacy Report | `BLOCKED_EXTERNAL` (`BLK-EXT-05`) | Thiếu Android Upload Keystore sản xuất và chứng chỉ Apple Developer Program cấp Tổ chức (máy hiện chỉ có Personal Team `8PH76Z79P7`). |
 | Đẩy thông báo đẩy thật qua đám mây Google FCM / Apple APNs ở 3 trạng thái (`foreground/background/terminated`) | `BLOCKED_EXTERNAL` (`BLK-EXT-01`) | Toàn bộ API `/push/devices*` & `PushOutboxEvent` đã hoàn tất và `PASS`, nhưng chưa cấp dự án Firebase & khóa APNs `.p8` Tổ chức thật. |
 | Phê duyệt 4 URL HTTPS pháp lý sản xuất, hồ sơ DPIA Luật DLCN `91/2025/QH15` & xoay mật khẩu QA lịch sử | `BLOCKED_EXTERNAL` (`BLK-EXT-04`) | Thuộc thẩm quyền Pháp chế/DPO và Chủ môi trường vận hành. |

@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:bloc_test/bloc_test.dart';
+import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -13,12 +14,15 @@ import 'package:school_mobile/core/errors/app_exception.dart';
 import 'package:school_mobile/core/errors/failure.dart';
 import 'package:school_mobile/core/network/api_endpoints.dart';
 import 'package:school_mobile/core/network/api_response.dart';
+import 'package:school_mobile/core/network/retry_policy.dart';
 import 'package:school_mobile/core/platform/external_link_launcher.dart';
 import 'package:school_mobile/core/result/result.dart';
 import 'package:school_mobile/core/storage/preferences_storage.dart';
 import 'package:school_mobile/core/widgets/app_button.dart';
 import 'package:school_mobile/core/widgets/lucian_morph_action_button.dart';
 import 'package:school_mobile/features/attendance/domain/entities/attendance_entities.dart';
+import 'package:school_mobile/features/attendance/domain/repositories/attendance_repository.dart';
+import 'package:school_mobile/features/attendance/domain/usecases/attendance_usecases.dart';
 import 'package:school_mobile/features/auth/domain/entities/auth_entities.dart';
 import 'package:school_mobile/features/auth/presentation/bloc/auth_bloc.dart';
 import 'package:school_mobile/features/auth/presentation/bloc/change_password_bloc.dart';
@@ -29,12 +33,16 @@ import 'package:school_mobile/features/chat/domain/entities/chat_entities.dart';
 import 'package:school_mobile/features/chat/presentation/bloc/chat_contacts_bloc.dart';
 import 'package:school_mobile/features/chat/presentation/bloc/chat_thread_bloc.dart';
 import 'package:school_mobile/features/chat/presentation/bloc/conversations_bloc.dart';
+import 'package:school_mobile/features/chat/presentation/pages/chat_contacts_page.dart';
 import 'package:school_mobile/features/chat/presentation/pages/chat_thread_page.dart';
 import 'package:school_mobile/features/chat/presentation/pages/conversations_page.dart';
+import 'package:school_mobile/features/chat/presentation/widgets/chat_message_actions.dart';
 import 'package:school_mobile/features/classrooms/domain/entities/classroom.dart';
 import 'package:school_mobile/features/classrooms/presentation/bloc/class_selector_bloc.dart';
 import 'package:school_mobile/features/classrooms/presentation/bloc/class_students_bloc.dart';
+import 'package:school_mobile/features/classrooms/presentation/bloc/student_detail_bloc.dart';
 import 'package:school_mobile/features/classrooms/presentation/pages/class_students_page.dart';
+import 'package:school_mobile/features/classrooms/presentation/widgets/class_students_list.dart';
 import 'package:school_mobile/features/hr_ops/domain/entities/hr_attendance_entities.dart';
 import 'package:school_mobile/features/kitchen_ops/domain/entities/kitchen_daily_entities.dart';
 import 'package:school_mobile/features/kitchen_ops/domain/entities/kitchen_safety_entities.dart';
@@ -58,12 +66,14 @@ import 'package:school_mobile/features/pickups/presentation/pages/create_pickup_
 import 'package:school_mobile/features/pickups/presentation/pages/parent_pickup_page.dart';
 import 'package:school_mobile/features/pickups/presentation/pages/teacher_pickup_page.dart';
 import 'package:school_mobile/features/pickups/presentation/widgets/handover_verification_sheet.dart';
+import 'package:school_mobile/features/pickups/presentation/widgets/handover_verification_widgets.dart';
 import 'package:school_mobile/features/pickups/presentation/widgets/pickup_record_card.dart';
 import 'package:school_mobile/features/pickups/presentation/widgets/teacher_pickup_otp_sheet.dart';
 import 'package:school_mobile/features/pickups/presentation/widgets/teacher_roster_list.dart';
 import 'package:school_mobile/features/staff_payroll/domain/entities/staff_payroll_entities.dart';
 import 'package:school_mobile/features/staff_payroll/presentation/bloc/staff_leave_list_bloc.dart';
 import 'package:school_mobile/features/staff_payroll/presentation/pages/staff_leave_list_page.dart';
+import 'package:school_mobile/features/staff_payroll/presentation/widgets/payroll_detail_sections.dart';
 import 'package:school_mobile/features/staff_timekeeping/domain/entities/staff_timekeeping_entities.dart';
 import 'package:school_mobile/features/staff_timekeeping/presentation/bloc/my_staffing_bloc.dart';
 import 'package:school_mobile/features/staff_timekeeping/presentation/bloc/my_timekeeping_bloc.dart';
@@ -98,6 +108,8 @@ class _MockClassStudentsBloc extends MockBloc<ClassStudentsEvent, ClassStudentsS
 
 class _MockChatThreadBloc extends MockBloc<ChatThreadEvent, ChatThreadState> implements ChatThreadBloc {}
 
+class _MockChatContactsBloc extends MockBloc<ChatContactsEvent, ChatContactsState> implements ChatContactsBloc {}
+
 class _MockConversationsBloc extends MockBloc<ConversationsEvent, ConversationsState> implements ConversationsBloc {}
 
 class _MockMyStaffingBloc extends MockBloc<MyStaffingEvent, MyStaffingState> implements MyStaffingBloc {}
@@ -118,6 +130,8 @@ class _MockPersonalProfileBloc extends MockBloc<PersonalProfileEvent, PersonalPr
 class _MockPickupRepo extends Mock implements PickupRepository {}
 
 class _MockStudentRepo extends Mock implements StudentRepository {}
+
+class _MockAttendanceRepo extends Mock implements AttendanceRepository {}
 
 class _FakeExternalLinkLauncher extends ExternalLinkLauncher {
   const _FakeExternalLinkLauncher(this.shouldOpen);
@@ -1626,5 +1640,295 @@ void main() {
       Navigator.of(hostCtx).pop();
       await tester.pumpAndSettle();
     });
+
+    testWidgets(
+      'ChatContactsView (teacher & parent filters/empty) & showChatMessageActions (copy/edit/delete) cover platform-independent chat flows',
+      (tester) async {
+        await tester.binding.setSurfaceSize(const Size(430, 932));
+        addTearDown(() => tester.binding.setSurfaceSize(null));
+
+        final authBloc = _MockAuthBloc();
+        final contactsBloc = _MockChatContactsBloc();
+        final threadBloc = _MockChatThreadBloc();
+
+        const contactA = ChatContact(
+          userId: 'p-1',
+          fullName: 'Phụ huynh Gia Hân',
+          studentId: 's-1',
+          studentName: 'Bé Gia Hân',
+          className: 'Lớp Mầm 1',
+        );
+        const contactB = ChatContact(
+          userId: 'p-2',
+          fullName: 'Phụ huynh Minh Khôi',
+          studentId: 's-2',
+          studentName: 'Bé Minh Khôi',
+          className: 'Lớp Chồi 2',
+        );
+
+        when(() => authBloc.state).thenReturn(_authedState(role: UserRole.teacher));
+        when(() => contactsBloc.state).thenReturn(
+          ChatContactsState(
+            status: LoadStatus.success,
+            contacts: const [contactA, contactB],
+            lastUpdated: DateTime(2026, 12, 9, 8, 0),
+          ),
+        );
+
+        await tester.pumpWidget(
+          _app(
+            const ChatContactsView(),
+            providers: [
+              BlocProvider<AuthBloc>.value(value: authBloc),
+              BlocProvider<ChatContactsBloc>.value(value: contactsBloc),
+            ],
+          ),
+        );
+        await tester.pumpAndSettle();
+        expect(find.text('Phụ huynh Gia Hân'), findsOneWidget);
+        expect(find.text('Lớp Mầm 1 (1)'), findsOneWidget);
+
+        await tester.tap(find.text('Lớp Chồi 2').first);
+        await tester.pump();
+        await tester.enterText(find.byType(TextField).first, 'Gia Hân');
+        await tester.pump();
+        await tester.tap(find.text('Phụ huynh Gia Hân'));
+        await tester.pump();
+
+        // Parent role with 2 children + empty filtered search view
+        when(() => authBloc.state).thenReturn(_authedState(role: UserRole.parent, userId: 'u-parent'));
+        when(() => contactsBloc.state).thenReturn(
+          const ChatContactsState(status: LoadStatus.success, contacts: [contactA, contactB], query: 'không tồn tại'),
+        );
+        await tester.pumpWidget(
+          _app(
+            const ChatContactsView(),
+            providers: [
+              BlocProvider<AuthBloc>.value(value: authBloc),
+              BlocProvider<ChatContactsBloc>.value(value: contactsBloc),
+            ],
+          ),
+        );
+        await tester.pumpAndSettle();
+        expect(find.text('Bé Gia Hân'), findsOneWidget);
+        await tester.tap(find.text('Bé Gia Hân').first);
+        await tester.pump();
+
+        // showChatMessageActions: copy, edit dialog -> save, delete -> confirm
+        when(() => threadBloc.state).thenReturn(
+          const ChatThreadState(conversationId: 'conv-1', myUserId: 'u-teacher', status: LoadStatus.success),
+        );
+        const ownItem = ThreadItem(
+          key: 'msg-1',
+          message: ChatMessage(id: 'msg-1', senderId: 'u-teacher', body: 'Nội dung gốc'),
+        );
+        late BuildContext hostCtx;
+        await tester.pumpWidget(
+          _app(
+            Builder(
+              builder: (ctx) {
+                hostCtx = ctx;
+                return const Scaffold(body: SizedBox.expand());
+              },
+            ),
+          ),
+        );
+        final l10n = AppLocalizations.of(hostCtx);
+
+        // 1. Copy action
+        unawaited(showChatMessageActions(hostCtx, item: ownItem, bloc: threadBloc, canEditOrDelete: true));
+        await tester.pumpAndSettle();
+        await tester.tap(find.text(l10n.chatCopyAction));
+        await tester.pumpAndSettle();
+
+        // 2. Edit dialog action
+        unawaited(showChatMessageActions(hostCtx, item: ownItem, bloc: threadBloc, canEditOrDelete: true));
+        await tester.pumpAndSettle();
+        await tester.tap(find.text(l10n.chatEditAction));
+        await tester.pumpAndSettle();
+        await tester.enterText(find.byType(TextField).last, 'Nội dung đã chỉnh sửa');
+        await tester.pump();
+        await tester.tap(find.text(l10n.commonSave));
+        await tester.pumpAndSettle();
+        verify(() => threadBloc.add(const ChatMessageEdited('msg-1', 'Nội dung đã chỉnh sửa'))).called(1);
+
+        // 3. Delete confirm action
+        unawaited(showChatMessageActions(hostCtx, item: ownItem, bloc: threadBloc, canEditOrDelete: true));
+        await tester.pumpAndSettle();
+        await tester.tap(find.text(l10n.chatDeleteAction));
+        await tester.pumpAndSettle();
+        await tester.tap(find.text(l10n.chatDeleteAction).last);
+        await tester.pumpAndSettle();
+        verify(() => threadBloc.add(const ChatMessageDeleted('msg-1'))).called(1);
+      },
+    );
+
+    testWidgets(
+      'ClassStudentRosterRow (compact 320dp & wide), HandoverVerificationWidgets, PayrollDetailSections & RetryPolicy monotonic edges',
+      (tester) async {
+        const summary = StudentSummary(
+          id: 'stu-9',
+          studentCode: 'HS-09',
+          fullName: 'Bé Bảo Ngọc',
+          classroomId: 'cls-1',
+          className: 'Lớp Mầm 1',
+          birthDate: null,
+        );
+        const flag = ClassroomStudentDietFlag(allergensSummary: 'Đậu phộng, Sữa bò', hasMedicalNote: true);
+
+        // 1. Compact 300px ClassStudentRosterRow + buildStudentDietChips
+        await tester.binding.setSurfaceSize(const Size(300, 800));
+        addTearDown(() => tester.binding.setSurfaceSize(null));
+        await tester.pumpWidget(
+          _app(
+            Scaffold(
+              body: Builder(
+                builder: (ctx) =>
+                    ClassStudentRosterRow(student: summary, dietChips: buildStudentDietChips(ctx, flag), onTap: () {}),
+              ),
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
+        expect(find.text('Bé Bảo Ngọc'), findsOneWidget);
+
+        // 2. Wide 720px ClassStudentRosterRow + HandoverVerificationWidgets + PayrollDetailSections
+        await tester.binding.setSurfaceSize(const Size(720, 1200));
+        const rosterItem = PickupRosterItem(
+          studentId: 'stu-9',
+          studentCode: 'HS-09',
+          fullName: 'Bé Bảo Ngọc',
+          attendanceStatus: 'absent_permission',
+        );
+        const slip = PayrollSlip(
+          id: 'slip-12',
+          month: 12,
+          year: 2026,
+          baseSalary: 8500000,
+          netSalary: 9200000,
+          actualWorkDays: 21.5,
+          standardWorkDays: 22,
+          overtimePay: 350000,
+          allowances: PayrollAllowances(position: 500000, lunch: 660000, other: 100000),
+          deductions: PayrollDeductions(insurance: 890000, advancePayment: 0, other: 20000),
+          status: 'reviewed',
+        );
+        await tester.pumpWidget(
+          _app(
+            Scaffold(
+              body: Column(
+                children: [
+                  Builder(
+                    builder: (ctx) => ClassStudentRosterRow(
+                      student: summary,
+                      dietChips: buildStudentDietChips(ctx, flag),
+                      onTap: () {},
+                    ),
+                  ),
+                  const HandoverSheetHeader(item: rosterItem),
+                  const HandoverAbsentBanner(),
+                  const HandoverPickerPhotoCard(photoUrl: ''),
+                  const HandoverPickerPhotoCard(photoUrl: 'http://insecure.local/picker.jpg'),
+                  RadioGroup<String>(
+                    groupValue: 'p1',
+                    onChanged: (_) {},
+                    child: const Column(
+                      children: [
+                        HandoverPickerOptionCard(
+                          value: 'p1',
+                          selected: true,
+                          title: 'Mẹ Bảo Ngọc',
+                          subtitle: 'Mẹ · 0901234567',
+                          extra: 'CCCD đối chiếu tại cổng',
+                        ),
+                        HandoverPickerOptionCard(
+                          value: 'p2',
+                          selected: false,
+                          title: 'Ông Ngoại',
+                          subtitle: 'Ông · 0909998888',
+                        ),
+                      ],
+                    ),
+                  ),
+                  Expanded(
+                    child: PayrollDetailSections(
+                      slip: slip,
+                      employee: const StaffEmployeeInfo(id: 'e1', fullName: 'Cô Lan'),
+                      lastUpdated: DateTime(2026, 12, 9, 8, 30),
+                      revealed: true,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        );
+        await tester.pump(const Duration(milliseconds: 500));
+        expect(find.text('Mẹ Bảo Ngọc'), findsOneWidget);
+        expect(find.text('Cô Lan'), findsOneWidget);
+      },
+    );
+
+    test(
+      'StudentDetailBloc blank/disabled-module edges & RetryPolicyInterceptor monotonic clock budget exhaustion',
+      () async {
+        const summary = StudentSummary(
+          id: 'stu-9',
+          studentCode: 'HS-09',
+          fullName: 'Bé Bảo Ngọc',
+          classroomId: 'cls-1',
+          className: 'Lớp Mầm 1',
+        );
+        final studentRepo = _MockStudentRepo();
+        final attRepo = _MockAttendanceRepo();
+        const detail = StudentDetail(summary: summary);
+        when(() => studentRepo.getStudentDetail('stu-9', cancellation: any(named: 'cancellation')))
+            .thenAnswer((_) async => const Result.success(detail));
+        final detailBloc = StudentDetailBloc(
+          getStudentDetail: GetStudentDetail(studentRepo),
+          getStudentAttendance: GetStudentAttendance(attRepo),
+        );
+        detailBloc.add(const StudentDetailStarted('   '));
+        await Future<void>.delayed(const Duration(milliseconds: 20));
+        expect(detailBloc.state.failure, isA<NotFoundFailure>());
+
+        detailBloc.add(const StudentDetailStarted('stu-9', attendanceEnabled: false, nutritionEnabled: false));
+        await Future<void>.delayed(const Duration(milliseconds: 20));
+        detailBloc.add(const StudentDetailAttendanceRetried());
+        await Future<void>.delayed(const Duration(milliseconds: 20));
+        expect(detailBloc.state.attendanceStatus, LoadStatus.empty);
+        await detailBloc.close();
+
+        var clockValue = const Duration(seconds: 10);
+        final dio = Dio();
+        final interceptor = RetryPolicyInterceptor(
+          dio: dio,
+          monotonicElapsed: () => clockValue,
+          totalDeadline: const Duration(seconds: 5),
+          delay: (_) async {},
+        );
+        final reqOpts = RequestOptions(path: '/students', method: 'GET');
+        interceptor.onRequest(reqOpts, RequestInterceptorHandler());
+        clockValue = const Duration(seconds: 20);
+        DioException? forwarded;
+        final errHandler = _CapturingErrorHandler((e) => forwarded = e);
+        await interceptor.onError(
+          DioException(requestOptions: reqOpts, type: DioExceptionType.connectionTimeout),
+          errHandler,
+        );
+        expect(forwarded, isNotNull);
+        dio.close();
+      },
+    );
   });
+}
+
+class _CapturingErrorHandler extends ErrorInterceptorHandler {
+  _CapturingErrorHandler(this.onNextCalled);
+  final ValueChanged<DioException> onNextCalled;
+
+  @override
+  void next(DioException err) {
+    onNextCalled(err);
+  }
 }

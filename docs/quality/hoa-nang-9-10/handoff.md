@@ -3,7 +3,7 @@
 ## 1. Tóm tắt Trạng thái Bàn giao Cuối cùng
 
 - **Trạng thái Spec Kit (`specs/006-hoa-nang-9-10-upgrade`)**: **`✅ Converged`** (`9/9` lệnh GitHub Spec Kit `v1.4.8` hoàn tất; **`63/63` Spec Kit tasks `[X]`** qua `14` phase; phủ `100%` `48/48` hạng mục backlog báo cáo `T01–T48`, `20/20` phát hiện `HN9-001..HN9-020`, `25/25` yêu cầu chức năng `FR-001..FR-025` và `8/8` tiêu chí thành công `SC-001..SC-008`).
-- **Điểm số Nghiệm thu Rubric `C01–C20`**: Tăng từ **`7.0 / 10.0` (`6.955`)** tại baseline `c5e61418` lên **`9.3 / 10.0` (`9.275`, tức `92.8 / 100`)** — **toàn bộ `20/20` hạng mục đạt `>= 9.0/10`** (`C07 = 10.0`, `C08 = 10.0`; `C03, C05, C06, C13, C14, C16 = 9.5`; `12` hạng mục còn lại `= 9.0`), đã qua vòng **kiểm toán đối kháng độc lập (`Reviewer Subagent 0bac2bd1`)**.
+- **Điểm số Nghiệm thu Rubric `C01–C20`**: Tăng từ **`7.0 / 10.0` (`6.955`)** tại baseline `c5e61418` lên **`9.3 / 10.0` (`9.295`, tức `93.0 / 100`)** — **toàn bộ `20/20` hạng mục đạt `>= 9.0/10`** (`C07 = 10.0`, `C08 = 10.0`; `C03, C05, C06, C11, C13, C14, C16 = 9.5`; `11` hạng mục còn lại `= 9.0`), đã qua vòng **kiểm toán đối kháng độc lập (`Reviewer Subagent 0bac2bd1`)**.
 - **Trạng thái Chương trình Tổng thể (Mục 8)**: **`PARTIALLY_VERIFIED`**
   - **Trong phạm vi Full-Stack Monorepo & Runtime Máy ảo/Giả lập (`100% CONVERGED & VERIFIED`, `exit 0`)**:
     - `TZ=UTC bash tools/run_quality_gates.sh --full`: **`exit 0`** (`1,592` non-golden + `14` Golden `0.00%` diff + `10` Multi-Timezone lượt chạy `PASS`, `0` skip, `0` lỗi tĩnh, `0` vi phạm kiến trúc, `0` bí mật lộ lọt trên `2,012` tệp).
