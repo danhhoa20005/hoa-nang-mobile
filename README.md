@@ -3,6 +3,8 @@
 Ứng dụng di động đa người thuê (multi-tenant) dành cho **Phụ huynh và Cán bộ, Giáo viên, Nhân viên nhà trường** được cấp tài khoản trên hệ thống quản lý trường mầm non Kindexa (`/api/v1`), hỗ trợ đầy đủ **7 vai trò** (`parent`, `teacher`, `principal`, `accountant`, `chef`, `hr`, `guard` kèm phân loại nhân viên hỗ trợ).
 
 > Hỗ trợ đồng thời cả bố cục **monorepo** (`mobile/`) và **kho độc lập** (`kindexa`, gốc tại `.`). Nếu chạy từ monorepo, thực hiện `cd mobile` trước các lệnh bên dưới; nếu ở kho độc lập, chạy trực tiếp tại thư mục gốc.
+>
+> **Quy chuẩn nhánh Git (`main` & `developer`):** Kho GitHub `kindexa` chỉ duy trì đúng **2 nhánh** — `main` (nhánh phát hành ổn định) và `developer` (nhánh phát triển chính; mọi commit hằng ngày đều đẩy lên `developer` và hợp nhất sang `main` khi phát hành).
 
 ---
 
