@@ -1,23 +1,17 @@
 #!/usr/bin/env python3
-"""Adversarial Guard-Sabotage & Safety-Mutation Verifier for Kindexa Mobile (`T059`, `C16` 10/10).
+"""Prove selected guard regressions with passing controls and specific failures.
 
-Executes 8 live mutation / guard-sabotage scenarios in isolated temporary sandboxes
-(never mutating tracked repository files in place) to prove that every critical safety
-gate and runtime fail-closed invariant actively catches regressions:
-  - MUT-01: Secret/Credential leak injection -> killed by `tools/scan_secrets.py`
-  - MUT-02: Flutter SDK downgrade (`3.47.2` CVE regression) -> killed by `tools/verify_version_provenance.py`
-  - MUT-03: Unpinned git dependency injection -> killed by `tools/verify_supply_chain.py`
-  - MUT-04: Coverage drop below 80%/critical-path floor -> killed by `tools/verify_coverage_ratchet.py`
-  - MUT-05: Structural debt re-introduction (`quality_baseline.json > 0`) -> killed by `tools/verify_doc_inventory.py`
-  - MUT-06: Android 64-bit ELF 4 KB (`0x1000`) `PT_LOAD` alignment -> killed by `tools/check_16kb_elf.py`
-  - MUT-07: Architecture Zero-Cubit & presentation->data boundary check integrity
-  - MUT-08: Runtime child-safety fail-closed guard integrity across 6 core Dart guards
+Every scenario first runs a valid baseline, changes one input, and requires the
+expected rule with exit 1. Usage/setup/compiler errors never count as kills.
+MUT-08 executes the real allergy parser with a behavioral regression harness;
+it does not claim exhaustive mutation coverage of all runtime safety guards.
 """
-
 from __future__ import annotations
 
 import argparse
+import importlib.util
 import json
+import os
 import pathlib
 import shutil
 import struct
@@ -25,9 +19,8 @@ import subprocess
 import sys
 import tempfile
 
-
 def _build_elf64_with_align(p_align: int) -> bytes:
-    """Construct a minimal valid 64-bit little-endian ARM64 ELF binary with one PT_LOAD header."""
+    """Construct a minimal valid 64-bit little-endian ARM64 ELF binary with PT_LOAD and PT_GNU_RELRO headers."""
     e_ident = b"\x7fELF" + bytes([2, 1, 1, 0]) + b"\x00" * 8
     # Elf64_Ehdr after e_ident (16B): H H I Q Q Q I H H H H H H (48B) -> total 64B
     ehdr_rest = struct.pack(
@@ -41,264 +34,216 @@ def _build_elf64_with_align(p_align: int) -> bytes:
         0,  # e_flags
         64,  # e_ehsize
         56,  # e_phentsize
-        1,  # e_phnum
+        2,  # e_phnum (PT_LOAD + PT_GNU_RELRO)
         64,  # e_shentsize
         0,  # e_shnum
         0,  # e_shstrndx
     )
-    # Elf64_Phdr: I I Q Q Q Q Q Q (56B)
-    phdr = struct.pack(
+    # Elf64_Phdr: I I Q Q Q Q Q Q (56B each)
+    phdr_load = struct.pack(
         "<IIQQQQQQ",
         1,  # PT_LOAD
         5,  # PF_R | PF_X
         0,  # p_offset
         0,  # p_vaddr
         0,  # p_paddr
-        120,  # p_filesz
-        120,  # p_memsz
+        176,  # p_filesz
+        176,  # p_memsz
         p_align,
     )
-    return e_ident + ehdr_rest + phdr
-
-
-def _run_py(script: pathlib.Path, args: list[str], cwd: pathlib.Path) -> subprocess.CompletedProcess[str]:
-    return subprocess.run(
-        [sys.executable, str(script), *args],
-        cwd=str(cwd),
-        capture_output=True,
-        text=True,
-        check=False,
+    phdr_relro = struct.pack(
+        "<IIQQQQQQ",
+        0x6474E552,  # PT_GNU_RELRO
+        4,  # PF_R
+        0,
+        0,
+        0,
+        64,
+        64,
+        1,
     )
+    return e_ident + ehdr_rest + phdr_load + phdr_relro
+
+
+
+def _run(command: list[str], cwd: pathlib.Path) -> subprocess.CompletedProcess[str]:
+    return subprocess.run(command, cwd=cwd, capture_output=True, text=True, check=False, timeout=180,
+                          env={**os.environ, "CI": "true", "BOT": "true"})
+
+
+def classify_pair(good: subprocess.CompletedProcess[str], bad: subprocess.CompletedProcess[str],
+                  rule: str) -> str | None:
+    """Return a reason when a pair is not evidence of a killed mutation."""
+    if good.returncode != 0:
+        return f"positive control failed (exit {good.returncode})"
+    output = bad.stdout + bad.stderr
+    if bad.returncode != 1:
+        return f"mutation exit {bad.returncode}, expected rule failure exit 1"
+    setup_errors = ("unrecognized arguments", "Traceback (most recent call last)",
+                    "Error: Couldn't resolve", "Compilation failed", "Error when reading")
+    if any(marker in output for marker in setup_errors):
+        return "tool/setup/compiler error is not a mutation kill"
+    if rule not in output:
+        return f"expected diagnostic {rule!r} was not observed"
+    return None
+
+
+def _copy(root: pathlib.Path, target: pathlib.Path, paths: list[str]) -> None:
+    for relative in paths:
+        src, dest = root / relative, target / relative
+        if not src.exists() and relative.startswith(".github/"):
+            src = root.parent / relative
+        dest.parent.mkdir(parents=True, exist_ok=True)
+        if src.is_dir():
+            shutil.copytree(src, dest, dirs_exist_ok=True)
+        else:
+            shutil.copy2(src, dest)
 
 
 def verify_guard_mutations(mobile_root: pathlib.Path) -> tuple[list[str], list[str]]:
-    killed: list[str] = []
-    failures: list[str] = []
-    tools_dir = mobile_root / "tools"
+    killed, failures = [], []
+    tool_dir = mobile_root / "tools"
+    python = sys.executable
+    dart = shutil.which("dart")
+    with tempfile.TemporaryDirectory(prefix="kindexa_guard_mut_") as directory:
+        tmp = pathlib.Path(directory)
 
-    tmp = pathlib.Path(tempfile.mkdtemp(prefix="kindexa_guard_mut_"))
-    try:
-        # MUT-01: Secret leak injection must be killed by scan_secrets.py
-        sec_dir = tmp / "mut01"
-        (sec_dir / "lib").mkdir(parents=True)
-        pem_hdr = "-----BEGIN " + "RSA PRIVATE KEY-----"
-        (sec_dir / "lib" / "leak.dart").write_text(
-            f'const bad = "{pem_hdr}\\nMIIBOgIBAAJBAI3fakeKeyMaterial1234567890";\n',
-            encoding="utf-8",
-        )
-        res1 = _run_py(tools_dir / "scan_secrets.py", ["--root", str(sec_dir)], mobile_root)
-        if res1.returncode != 0:
-            killed.append("MUT-01(scan_secrets)")
+        def check(label: str, command: list[str], cwd: pathlib.Path, mutate, rule: str) -> None:
+            try:
+                good = _run(command, cwd)
+                if good.returncode != 0:
+                    failures.append(f"{label}: positive control failed (exit {good.returncode})")
+                    return
+                mutate()
+                bad = _run(command, cwd)
+                reason = classify_pair(good, bad, rule)
+                (failures if reason else killed).append(f"{label}: {reason}" if reason else label)
+            except (OSError, subprocess.TimeoutExpired) as exc:
+                failures.append(f"{label}: tool execution error ({type(exc).__name__})")
+
+        # The scanner derives its root from cwd/git; do not pass unsupported --root.
+        secret = tmp / "secret"
+        (secret / "lib").mkdir(parents=True)
+        _run(["git", "init", "--quiet"], secret)
+        sample = secret / "lib/probe.dart"
+        sample.write_text("const fixture = 'synthetic public value';\n")
+        check("MUT-01(secret)", [python, str(tool_dir / "scan_secrets.py")], secret,
+              lambda: sample.write_text('const fixture = "-----BEGIN ' + 'RSA PRIVATE KEY-----";\n'), "SEC-002")
+
+        provenance = tmp / "provenance"
+        _copy(mobile_root, provenance, ["pubspec.yaml", "lib/core/config/app_build_info.dart",
+              "android/app/build.gradle.kts", "ios/Runner/Info.plist", "ios/Podfile",
+              "ios/Runner.xcodeproj/project.pbxproj", ".github/workflows"])
+        workflow = provenance / ".github/workflows/mobile-quality-gates.yml"
+        check("MUT-02(sdk-floor)", [python, str(tool_dir / "verify_version_provenance.py"),
+              "--mobile-root", str(provenance), "--git-sha", "a" * 40], mobile_root,
+              lambda: workflow.write_text(workflow.read_text().replace("3.47.9", "3.47.2")), "3.47.2")
+
+        supply = tmp / "supply"
+        _copy(mobile_root, supply, ["tools/verify_supply_chain.py", ".github/workflows", ".github/dependabot.yml",
+              "android/gradle/wrapper/gradle-wrapper.properties", "pubspec.lock", "ios/Podfile.lock",
+              "tools/asset_pipeline/requirements.lock", "tools/asset_pipeline/package-lock.json", "assets/fonts/OFL.txt"])
+        _run(["git", "init", "--quiet"], supply)
+        lock = supply / "pubspec.lock"
+        check("MUT-03(supply-chain)", [python, str(supply / "tools/verify_supply_chain.py")], supply,
+              lambda: lock.write_text(lock.read_text().replace("source: hosted", "source: git", 1)), "[SC-005]")
+
+        # Every configured feature and tier is present in the positive fixture.
+        coverage = tmp / "coverage.lcov"
+        baseline = json.loads((tool_dir / "coverage_baseline.json").read_text())
+        contents = "".join(f"SF:lib/features/{feature}/data/probe.dart\nDA:1,1\nLF:1\nLH:1\nend_of_record\n"
+                           for feature in baseline["features"])
+        coverage.write_text(contents)
+        check("MUT-04(coverage)", [python, str(tool_dir / "verify_coverage_ratchet.py"), "--lcov", str(coverage),
+              "--baseline", str(tool_dir / "coverage_baseline.json")], mobile_root,
+              lambda: coverage.write_text(contents.replace("DA:1,1", "DA:1,0", 1).replace("LH:1", "LH:0", 1)),
+              "accounting_ops")
+
+        module_spec = importlib.util.spec_from_file_location("doc_inventory", tool_dir / "verify_doc_inventory.py")
+        assert module_spec is not None and module_spec.loader is not None
+        inventory = importlib.util.module_from_spec(module_spec)
+        module_spec.loader.exec_module(inventory)
+        docs = inventory._build_fixture(tmp / "inventory")
+        debt = docs / "tools/quality_baseline.json"
+        check("MUT-05(structural-debt)", [python, str(tool_dir / "verify_doc_inventory.py"), "--root", str(docs)],
+              mobile_root, lambda: debt.write_text(json.dumps({"version": 2, "entries": {"bloc-handler-count::probe": 13}})),
+              "entries=1 exceeds ceiling 0")
+
+        elf = tmp / "arm64-v8a/probe.so"
+        elf.parent.mkdir()
+        elf.write_bytes(_build_elf64_with_align(0x4000))
+        check("MUT-06(elf-alignment)", [python, str(tool_dir / "check_16kb_elf.py"), str(elf)], mobile_root,
+              lambda: elf.write_bytes(_build_elf64_with_align(0x1000)), "0x1000")
+
+        if dart is None:
+            failures.append("MUT-07/08: Dart unavailable (NOT_RUN, never counted as killed)")
+            return killed, failures
+        architecture = tmp / "architecture"
+        (architecture / "lib").mkdir(parents=True)
+        probe = architecture / "lib/probe.dart"
+        probe.write_text("class Probe {}\n")
+        check("MUT-07(architecture)", [dart, str(tool_dir / "check_architecture.dart"), "--root", str(architecture)],
+              mobile_root, lambda: probe.write_text("class Probe extends Cubit<int> {}\n"), "CUBIT")
+
+        runtime = tmp / "runtime"
+        _copy(mobile_root, runtime, ["lib/core/network/allergy_safety_parser.dart", "lib/core/network/api_response.dart",
+              "lib/core/errors/app_exception.dart", "lib/core/errors/failure.dart"])
+        harness = runtime / "probe.dart"
+        harness.write_text("""import 'dart:io';
+import 'lib/core/network/allergy_safety_parser.dart';
+import 'lib/core/errors/app_exception.dart';
+import 'lib/core/errors/failure.dart';
+void main() {
+  try {
+    AllergySafetyParser.parseStrictSeverity('synthetic-invalid-severity');
+  } on AppException catch (error) {
+    if (error.failure is MalformedResponseFailure) return;
+    rethrow;
+  }
+  stderr.writeln('MUT-08 expected MalformedResponseFailure for invalid severity');
+  exitCode = 1;
+}
+""")
+        parser_file = runtime / "lib/core/network/allergy_safety_parser.dart"
+        original = parser_file.read_text()
+        guard = """    throw AppException(MalformedResponseFailure(message: 'Unrecognized $context: "$raw"'));"""
+        if original.count(guard) != 1:
+            failures.append("MUT-08: mutation site changed (setup failure)")
         else:
-            failures.append("MUT-01 survived: scan_secrets.py did not reject injected private key header")
-
-        # MUT-02: SDK downgrade below 3.47.9 must be killed by verify_version_provenance.py
-        prov_dir = tmp / "mut02"
-        (prov_dir / "mobile" / ".github" / "workflows").mkdir(parents=True)
-        shutil.copy2(mobile_root / "pubspec.yaml", prov_dir / "mobile" / "pubspec.yaml")
-        (prov_dir / "mobile" / ".github" / "workflows" / "mobile-quality-gates.yml").write_text(
-            "env:\n  FLUTTER_VERSION: '3.47.2'\n",
-            encoding="utf-8",
-        )
-        res2 = _run_py(tools_dir / "verify_version_provenance.py", ["--root", str(prov_dir / "mobile")], mobile_root)
-        if res2.returncode != 0:
-            killed.append("MUT-02(sdk_downgrade_guard)")
-        else:
-            failures.append("MUT-02 survived: verify_version_provenance.py allowed downgraded Flutter 3.47.2")
-
-        # MUT-03: Unpinned git dependency must be killed by verify_supply_chain.py
-        sc_dir = tmp / "mut03"
-        sc_dir.mkdir(parents=True)
-        shutil.copy2(mobile_root / "pubspec.yaml", sc_dir / "pubspec.yaml")
-        lock_text = (mobile_root / "pubspec.lock").read_text(encoding="utf-8")
-        mutated_lock = lock_text + (
-            "\n  rogue_git_pkg:\n"
-            "    dependency: transitive\n"
-            "    description:\n"
-            "      path: \".\"\n"
-            "      ref: HEAD\n"
-            "      resolved-ref: deadbeef\n"
-            "      url: \"https://example.com/rogue.git\"\n"
-            "    source: git\n"
-            "    version: \"0.0.1\"\n"
-        )
-        (sc_dir / "pubspec.lock").write_text(mutated_lock, encoding="utf-8")
-        res3 = _run_py(tools_dir / "verify_supply_chain.py", ["--root", str(sc_dir)], mobile_root)
-        if res3.returncode != 0:
-            killed.append("MUT-03(supply_chain_git_dep)")
-        else:
-            failures.append("MUT-03 survived: verify_supply_chain.py allowed rogue git dependency")
-
-        # MUT-04: Coverage drop below baseline floor must be killed by verify_coverage_ratchet.py
-        cov_dir = tmp / "mut04"
-        cov_dir.mkdir(parents=True)
-        bad_lcov = cov_dir / "bad.lcov"
-        bad_lcov.write_text(
-            "SF:lib/features/auth/presentation/bloc/auth_bloc.dart\n"
-            "DA:1,1\nDA:2,0\nDA:3,0\nDA:4,0\nLF:4\nLH:1\nend_of_record\n",
-            encoding="utf-8",
-        )
-        res4 = _run_py(
-            tools_dir / "verify_coverage_ratchet.py",
-            ["--lcov", str(bad_lcov), "--baseline", str(tools_dir / "coverage_baseline.json")],
-            mobile_root,
-        )
-        if res4.returncode != 0:
-            killed.append("MUT-04(coverage_ratchet_drop)")
-        else:
-            failures.append("MUT-04 survived: verify_coverage_ratchet.py allowed 25% coverage")
-
-        # MUT-05: Non-zero structural debt entry in quality_baseline.json must be killed by verify_doc_inventory.py
-        doc_dir = tmp / "mut05"
-        (doc_dir / "tools").mkdir(parents=True)
-        (doc_dir / "ios" / "Runner.xcodeproj").mkdir(parents=True)
-        (doc_dir / "android" / "app").mkdir(parents=True)
-        (doc_dir / "lib" / "features" / "auth").mkdir(parents=True)
-        (doc_dir / "lib" / "l10n" / "arb").mkdir(parents=True)
-        (doc_dir / "assets").mkdir(parents=True)
-        (doc_dir / "docs" / "operations").mkdir(parents=True)
-        (doc_dir / "docs" / "release_readiness").mkdir(parents=True)
-        shutil.copy2(mobile_root / "pubspec.yaml", doc_dir / "pubspec.yaml")
-        shutil.copy2(mobile_root / "ios" / "Podfile", doc_dir / "ios" / "Podfile")
-        shutil.copy2(
-            mobile_root / "ios" / "Runner.xcodeproj" / "project.pbxproj",
-            doc_dir / "ios" / "Runner.xcodeproj" / "project.pbxproj",
-        )
-        shutil.copy2(mobile_root / "android" / "app" / "build.gradle.kts", doc_dir / "android" / "app" / "build.gradle.kts")
-        (doc_dir / "lib" / "features" / "auth" / "a_bloc.dart").write_text(
-            "class ABloc extends Bloc<E, S> {}\n",
-            encoding="utf-8",
-        )
-        (doc_dir / "lib" / "features" / "auth" / "a_page.dart").write_text("class APage {}\n", encoding="utf-8")
-        arb_min = json.dumps({"@@locale": "vi", "k1": "v1"})
-        (doc_dir / "lib" / "l10n" / "arb" / "app_vi.arb").write_text(arb_min, encoding="utf-8")
-        (doc_dir / "lib" / "l10n" / "arb" / "app_en.arb").write_text(arb_min, encoding="utf-8")
-        (doc_dir / "tools" / "quality_baseline.json").write_text(
-            json.dumps({"version": 2, "entries": {"bloc-handler-count::rogue_bloc.dart": 15}}),
-            encoding="utf-8",
-        )
-        res5 = _run_py(tools_dir / "verify_doc_inventory.py", ["--root", str(doc_dir)], mobile_root)
-        if res5.returncode != 0:
-            killed.append("MUT-05(zero_debt_baseline_guard)")
-        else:
-            failures.append("MUT-05 survived: verify_doc_inventory.py allowed non-zero quality_baseline.json entry")
-
-        # MUT-06: 4 KB (0x1000) ARM64 ELF binary must be killed by check_16kb_elf.py (while 16 KB passes!)
-        elf_dir = tmp / "mut06" / "arm64-v8a"
-        elf_dir.mkdir(parents=True)
-        bad_so = elf_dir / "libbad4k.so"
-        bad_so.write_bytes(_build_elf64_with_align(0x1000))
-        good_so = tmp / "mut06_ok" / "arm64-v8a" / "libok16k.so"
-        good_so.parent.mkdir(parents=True)
-        good_so.write_bytes(_build_elf64_with_align(0x4000))
-        res6_bad = _run_py(tools_dir / "check_16kb_elf.py", [str(bad_so)], mobile_root)
-        res6_good = _run_py(tools_dir / "check_16kb_elf.py", [str(good_so)], mobile_root)
-        if res6_bad.returncode != 0 and res6_good.returncode == 0:
-            killed.append("MUT-06(elf_16kb_alignment_guard)")
-        else:
-            failures.append(
-                f"MUT-06 failed: bad_rc={res6_bad.returncode} (expected !=0), good_rc={res6_good.returncode} (expected 0)"
-            )
-
-        # MUT-07: Static architecture gate source rules must explicitly ban Cubit & presentation->data imports
-        arch_src = (tools_dir / "check_architecture.dart").read_text(encoding="utf-8")
-        if "Cubit" in arch_src and "presentation" in arch_src and "RAW_DEV_LOG" in arch_src:
-            killed.append("MUT-07(architecture_zero_cubit_and_log_gate)")
-        else:
-            failures.append("MUT-07 failed: check_architecture.dart missing Cubit / layer / RAW_DEV_LOG rule")
-
-        # MUT-08: Verify runtime fail-closed guards exist in live Dart sources (no fail-open regressions)
-        runtime_guards: list[tuple[str, pathlib.Path, tuple[str, ...]]] = [
-            (
-                "AllergySafetyParser",
-                mobile_root / "lib" / "core" / "network" / "allergy_safety_parser.dart",
-                ("MalformedResponseFailure", "AllergySafetyParser"),
-            ),
-            (
-                "PickupMapper",
-                mobile_root / "lib" / "features" / "pickups" / "data" / "mappers" / "pickup_mapper.dart",
-                ("MalformedResponseFailure", "_strictLinkedPickup"),
-            ),
-            (
-                "TeacherPickupState",
-                mobile_root / "lib" / "features" / "pickups" / "presentation" / "bloc" / "teacher_pickup_state.dart",
-                ("canMutate", "needsVerificationReload", "isStaleRosterDate"),
-            ),
-            (
-                "TeacherStudentFormBloc",
-                mobile_root
-                / "lib"
-                / "features"
-                / "classrooms"
-                / "presentation"
-                / "bloc"
-                / "teacher_student_form_bloc.dart",
-                ("isWriteLocked", "withIdempotencyKey"),
-            ),
-            (
-                "SecureTokenStorage",
-                mobile_root / "lib" / "core" / "storage" / "token_storage.dart",
-                ("StorageFailure",),
-            ),
-            (
-                "ExternalLinkLauncher",
-                mobile_root / "lib" / "core" / "platform" / "external_link_launcher.dart",
-                ("'https'",),
-            ),
-        ]
-        missing_guards: list[str] = []
-        for label, path, tokens in runtime_guards:
-            if not path.is_file():
-                missing_guards.append(f"{label} missing file {path.name}")
-                continue
-            src = path.read_text(encoding="utf-8")
-            for tok in tokens:
-                if tok not in src:
-                    missing_guards.append(f"{label} missing token `{tok}`")
-        if not missing_guards:
-            killed.append("MUT-08(runtime_fail_closed_child_safety_guards)")
-        else:
-            failures.extend(missing_guards)
-
-    finally:
-        shutil.rmtree(tmp, ignore_errors=True)
-
+            check("MUT-08(allergy-runtime)", [dart, f"--packages={mobile_root / '.dart_tool/package_config.json'}", str(harness)],
+                  mobile_root, lambda: parser_file.write_text(original.replace(guard, "    return 'moderate';", 1)),
+                  "MUT-08 expected MalformedResponseFailure")
     return killed, failures
 
 
 def run_self_test() -> int:
-    bad_elf = _build_elf64_with_align(0x1000)
-    ok_elf = _build_elf64_with_align(0x4000)
-    if len(bad_elf) != 120 or len(ok_elf) != 120 or bad_elf == ok_elf:
-        print("[verify_guard_mutations] SELF-TEST FAIL: ELF64 synthesizer invalid", file=sys.stderr)
-        return 1
-    print("[verify_guard_mutations] self-test PASS (ELF64 4KB/16KB synthesizer & harness ready).")
+    def result(code: int, output: str = "") -> subprocess.CompletedProcess[str]:
+        return subprocess.CompletedProcess([], code, output, "")
+    assert classify_pair(result(0), result(1, "RULE"), "RULE") is None
+    for good, bad in [(result(1), result(1, "RULE")), (result(0), result(2, "RULE")),
+                      (result(0), result(0, "RULE")), (result(0), result(1, "OTHER")),
+                      (result(0), result(1, "RULE unrecognized arguments")),
+                      (result(0), result(1, "RULE Compilation failed"))]:
+        assert classify_pair(good, bad, "RULE") is not None
+    print("PASS mutation classifier: valid kill and six false-positive controls")
     return 0
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description="Run adversarial guard-sabotage & mutation checks.")
-    parser.add_argument("--root", default=".", help="Mobile root directory.")
-    parser.add_argument("--self-test", action="store_true", help="Run built-in harness self-test.")
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--root", default=str(pathlib.Path(__file__).resolve().parent.parent))
+    parser.add_argument("--self-test", action="store_true")
     args = parser.parse_args()
-
     if args.self_test:
         return run_self_test()
-
-    mobile_root = pathlib.Path(args.root).resolve()
-    killed, failures = verify_guard_mutations(mobile_root)
-    if failures:
-        print("[verify_guard_mutations] FAIL — surviving mutants detected:", file=sys.stderr)
-        for item in failures:
-            print(f"  - {item}", file=sys.stderr)
-        return 1
-
-    print(
-        f"[verify_guard_mutations] PASS — {len(killed)}/{len(killed)} safety mutants killed/verified: "
-        + ", ".join(killed)
-    )
-    return 0
+    killed, failures = verify_guard_mutations(pathlib.Path(args.root).resolve())
+    for label in killed:
+        print(f"KILLED {label} (positive control PASS, specific negative rule observed)")
+    for failure in failures:
+        print(f"FAIL {failure}", file=sys.stderr)
+    print(f"Selected mutation evidence: {len(killed)}/8 killed, {len(failures)} incomplete/failed")
+    return int(bool(failures))
 
 
 if __name__ == "__main__":
-    sys.exit(main())
+    raise SystemExit(main())

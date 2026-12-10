@@ -11,7 +11,12 @@ sealed class AccountantExpensesEvent extends Equatable {
   List<Object?> get props => const [];
 }
 
-final class AccountantExpensesStarted extends AccountantExpensesEvent {
+/// Nhóm sự kiện khởi tạo hoặc chuyển tháng kế toán (`restartable` chung).
+sealed class AccountantExpensesScopeLoadEvent extends AccountantExpensesEvent {
+  const AccountantExpensesScopeLoadEvent();
+}
+
+final class AccountantExpensesStarted extends AccountantExpensesScopeLoadEvent {
   const AccountantExpensesStarted({this.month});
 
   final AccountingMonth? month;
@@ -20,7 +25,7 @@ final class AccountantExpensesStarted extends AccountantExpensesEvent {
   List<Object?> get props => [month];
 }
 
-final class AccountantExpensesMonthChanged extends AccountantExpensesEvent {
+final class AccountantExpensesMonthChanged extends AccountantExpensesScopeLoadEvent {
   const AccountantExpensesMonthChanged(this.month);
 
   final AccountingMonth month;
@@ -29,7 +34,12 @@ final class AccountantExpensesMonthChanged extends AccountantExpensesEvent {
   List<Object?> get props => [month];
 }
 
-final class AccountantExpensesSegmentChanged extends AccountantExpensesEvent {
+/// Nhóm sự kiện giao diện đồng bộ của Tab Chi phí & Bảng lương.
+sealed class AccountantExpensesUiEvent extends AccountantExpensesEvent {
+  const AccountantExpensesUiEvent();
+}
+
+final class AccountantExpensesSegmentChanged extends AccountantExpensesUiEvent {
   const AccountantExpensesSegmentChanged(this.segment);
 
   final ExpensesSegment segment;
@@ -38,19 +48,24 @@ final class AccountantExpensesSegmentChanged extends AccountantExpensesEvent {
   List<Object?> get props => [segment];
 }
 
+final class AccountantSalaryRevealToggled extends AccountantExpensesUiEvent {
+  const AccountantSalaryRevealToggled();
+}
+
+final class AccountantSalaryHidden extends AccountantExpensesUiEvent {
+  const AccountantSalaryHidden();
+}
+
 final class AccountantExpensesRefreshed extends AccountantExpensesEvent {
   const AccountantExpensesRefreshed();
 }
 
-final class AccountantSalaryRevealToggled extends AccountantExpensesEvent {
-  const AccountantSalaryRevealToggled();
+/// Nhóm sự kiện ghi bảng lương (`droppable` chung + khóa ghi dùng chung `_writeInFlight`).
+sealed class AccountantPayrollWriteEvent extends AccountantExpensesEvent {
+  const AccountantPayrollWriteEvent();
 }
 
-final class AccountantSalaryHidden extends AccountantExpensesEvent {
-  const AccountantSalaryHidden();
-}
-
-final class AccountantPayrollAdjusted extends AccountantExpensesEvent {
+final class AccountantPayrollAdjusted extends AccountantPayrollWriteEvent {
   const AccountantPayrollAdjusted(this.input);
 
   final PayrollAdjustmentInput input;
@@ -60,7 +75,7 @@ final class AccountantPayrollAdjusted extends AccountantExpensesEvent {
 }
 
 /// Chuyển phiếu lương `draft → reviewed` (chờ Hiệu trưởng xác nhận).
-final class AccountantPayrollMarkedReviewed extends AccountantExpensesEvent {
+final class AccountantPayrollMarkedReviewed extends AccountantPayrollWriteEvent {
   const AccountantPayrollMarkedReviewed(this.payrollId);
 
   final String payrollId;
@@ -70,7 +85,7 @@ final class AccountantPayrollMarkedReviewed extends AccountantExpensesEvent {
 }
 
 /// Ghi nhận chi lương `confirmed → paid` sau khi Hiệu trưởng đã xác nhận.
-final class AccountantPayrollMarkedPaid extends AccountantExpensesEvent {
+final class AccountantPayrollMarkedPaid extends AccountantPayrollWriteEvent {
   const AccountantPayrollMarkedPaid(this.input);
 
   final PayrollPayInput input;
@@ -79,7 +94,12 @@ final class AccountantPayrollMarkedPaid extends AccountantExpensesEvent {
   List<Object?> get props => [input];
 }
 
-final class AccountantPurchaseExpenseRecorded extends AccountantExpensesEvent {
+/// Nhóm sự kiện chi mua sắm, đề xuất chi vận hành, giải ngân và đối soát (`droppable` chung).
+sealed class AccountantExpenseDisburseWriteEvent extends AccountantExpensesEvent {
+  const AccountantExpenseDisburseWriteEvent();
+}
+
+final class AccountantPurchaseExpenseRecorded extends AccountantExpenseDisburseWriteEvent {
   const AccountantPurchaseExpenseRecorded(this.input);
 
   final RecordPurchaseExpenseInput input;
@@ -88,7 +108,7 @@ final class AccountantPurchaseExpenseRecorded extends AccountantExpensesEvent {
   List<Object?> get props => [input];
 }
 
-final class AccountantOperatingRequestCreated extends AccountantExpensesEvent {
+final class AccountantOperatingRequestCreated extends AccountantExpenseDisburseWriteEvent {
   const AccountantOperatingRequestCreated(this.input);
 
   final CreateOperatingRequestInput input;
@@ -97,11 +117,21 @@ final class AccountantOperatingRequestCreated extends AccountantExpensesEvent {
   List<Object?> get props => [input];
 }
 
-final class AccountantOperatingExpenseRecorded extends AccountantExpensesEvent {
+final class AccountantOperatingExpenseRecorded extends AccountantExpenseDisburseWriteEvent {
   const AccountantOperatingExpenseRecorded(this.input);
 
   final RecordOperatingExpenseInput input;
 
   @override
   List<Object?> get props => [input];
+}
+
+/// Gửi lại đúng yêu cầu chi có `Idempotency-Key` đã đóng băng sau khi tải đối soát thành công (`KX-01`).
+final class AccountantExpensesPendingWriteRetried extends AccountantExpenseDisburseWriteEvent {
+  const AccountantExpensesPendingWriteRetried();
+}
+
+/// Xác nhận đã đối soát sổ thực tế sau khi khôi phục dấu vết từ lần đóng tiến trình (`KX-03`).
+final class AccountantExpensesRestoredMarkerReconciled extends AccountantExpenseDisburseWriteEvent {
+  const AccountantExpensesRestoredMarkerReconciled();
 }

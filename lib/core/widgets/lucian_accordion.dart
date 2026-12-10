@@ -178,18 +178,26 @@ class _AccordionTile extends StatelessWidget {
                 ),
               ),
             ),
-            AnimatedCrossFade(
-              duration: reducedMotion ? Duration.zero : AppDurations.spring,
-              sizeCurve: ease,
-              firstCurve: ease,
-              secondCurve: ease,
-              crossFadeState: isOpen ? CrossFadeState.showSecond : CrossFadeState.showFirst,
-              firstChild: const SizedBox(width: double.infinity),
-              secondChild: Padding(
-                padding: const EdgeInsets.fromLTRB(AppSpacing.xxxl, 0, AppSpacing.md, AppSpacing.md),
-                child: item.body,
+            if (reducedMotion)
+              isOpen
+                  ? Padding(
+                      padding: const EdgeInsets.fromLTRB(AppSpacing.xxxl, 0, AppSpacing.md, AppSpacing.md),
+                      child: item.body,
+                    )
+                  : const SizedBox(width: double.infinity)
+            else
+              AnimatedCrossFade(
+                duration: AppDurations.spring,
+                sizeCurve: ease,
+                firstCurve: ease,
+                secondCurve: ease,
+                crossFadeState: isOpen ? CrossFadeState.showSecond : CrossFadeState.showFirst,
+                firstChild: const SizedBox(width: double.infinity),
+                secondChild: Padding(
+                  padding: const EdgeInsets.fromLTRB(AppSpacing.xxxl, 0, AppSpacing.md, AppSpacing.md),
+                  child: item.body,
+                ),
               ),
-            ),
           ],
         ),
       ),

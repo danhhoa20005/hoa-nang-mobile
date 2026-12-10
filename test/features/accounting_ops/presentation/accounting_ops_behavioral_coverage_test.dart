@@ -509,7 +509,7 @@ void main() {
     }
 
     blocTest<AccountantExpensesBloc, AccountantExpensesState>(
-      'AccountantExpensesBloc: fail-closed khóa kỳ khi getAccountingPeriod lỗi, che lương mặc định, và bật writeRecoveryFailure khi ghi bị Timeout/Conflict',
+      'AccountantExpensesBloc: fail-closed khóa kỳ khi getAccountingPeriod lỗi, che lương mặc định, phân biệt 422 với Timeout và khóa ghi xung đột khi còn pendingWrite (KX-01)',
       build: () {
         stubExpensesLoad(period: const Result.failure(ForbiddenFailure(code: 'PERIOD_FORBIDDEN')));
         when(() => repo.recordPurchaseExpense(any()))
@@ -523,6 +523,10 @@ void main() {
         await Future<void>.delayed(Duration.zero);
         b.add(const AccountantSalaryRevealToggled());
         b.add(const AccountantSalaryHidden());
+        // 1. Lỗi xác định 422 KHÔNG để lại pendingWrite hay writeRecoveryFailure (AT-04)
+        b.add(const AccountantPayrollMarkedReviewed('pr-draft-1'));
+        await Future<void>.delayed(Duration.zero);
+        // 2. Timeout chi mua sắm ghim pendingWrite + writeRecoveryFailure
         b.add(
           const AccountantPurchaseExpenseRecorded(
             RecordPurchaseExpenseInput(
@@ -536,6 +540,7 @@ void main() {
           ),
         );
         await Future<void>.delayed(Duration.zero);
+        // 3. Thao tác ghi khác trong lúc chưa đối soát bị chặn cứng và KHÔNG xóa writeRecoveryFailure/pendingWrite (AT-01)
         b.add(const AccountantPayrollMarkedReviewed('pr-draft-1'));
       },
       expect: () => [
@@ -547,18 +552,33 @@ void main() {
             .having((s) => s.partialFailure, 'partial 403', isA<ForbiddenFailure>()),
         isA<AccountantExpensesState>().having((s) => s.salaryRevealed, 'revealed', isTrue),
         isA<AccountantExpensesState>().having((s) => s.salaryRevealed, 'hidden', isFalse),
-        isA<AccountantExpensesState>().having((s) => s.submitStatus, 'submitting purchase', SubmitStatus.submitting),
-        isA<AccountantExpensesState>()
-            .having((s) => s.submitStatus, 'purchase failed', SubmitStatus.failure)
-            .having((s) => s.writeRecoveryFailure, 'recovery banner set on timeout', isA<TimeoutFailure>()),
-        isA<AccountantExpensesState>()
-            .having((s) => s.submitStatus, 'submitting review', SubmitStatus.submitting)
-            .having((s) => s.writeRecoveryFailure, 'cleared on new submit', isNull),
+        isA<AccountantExpensesState>().having((s) => s.submitStatus, 'submitting review', SubmitStatus.submitting),
         isA<AccountantExpensesState>()
             .having((s) => s.submitStatus, 'validation failure', SubmitStatus.failure)
             .having((s) => s.submitFailure, '422 validation', isA<ValidationFailure>())
-            .having((s) => s.writeRecoveryFailure, 'no recovery banner on 422', isNull),
+            .having((s) => s.writeRecoveryFailure, 'no recovery banner on 422', isNull)
+            .having((s) => s.pendingWrite, 'no pendingWrite on 422', isNull),
+        isA<AccountantExpensesState>()
+            .having((s) => s.submitStatus, 'submitting purchase', SubmitStatus.submitting)
+            .having((s) => s.pendingWrite, 'pinned purchase pendingWrite', isA<PendingPurchaseExpenseWrite>()),
+        isA<AccountantExpensesState>()
+            .having((s) => s.submitStatus, 'purchase failed', SubmitStatus.failure)
+            .having((s) => s.writeRecoveryFailure, 'recovery banner set on timeout', isA<TimeoutFailure>())
+            .having((s) => s.pendingWrite?.idempotencyKey, 'key preserved', 'idem-po-101'),
+        isA<AccountantExpensesState>()
+            .having((s) => s.submitStatus, 'conflicting write rejected', SubmitStatus.failure)
+            .having(
+              (s) => s.submitFailure,
+              'locked conflict code',
+              isA<ConflictFailure>().having((f) => f.code, 'code', 'EXPENSE_WRITE_RECOVERY_LOCKED'),
+            )
+            .having((s) => s.writeRecoveryFailure, 'recovery banner NOT cleared', isA<TimeoutFailure>())
+            .having((s) => s.pendingWrite?.idempotencyKey, 'pendingWrite NOT cleared', 'idem-po-101'),
       ],
+      verify: (_) {
+        verify(() => repo.markPayrollReviewed('pr-draft-1')).called(1);
+        verify(() => repo.recordPurchaseExpense(any())).called(1);
+      },
     );
 
     blocTest<AccountantTuitionBloc, AccountantTuitionState>(

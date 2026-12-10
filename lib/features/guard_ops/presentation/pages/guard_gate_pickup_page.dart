@@ -1,9 +1,12 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../../app/di/injector.dart';
 import '../../../../app/theme/app_tokens.dart';
 import '../../../../core/bloc/load_status.dart';
+import '../../../../core/formatting/formatters.dart';
 import '../../../../core/localization/l10n.dart';
 import '../../../../core/widgets/app_dialogs.dart';
 import '../../../../core/widgets/app_states.dart';
@@ -37,8 +40,51 @@ class GuardGatePickupPage extends StatelessWidget {
   }
 }
 
-class GuardGatePickupView extends StatelessWidget {
-  const GuardGatePickupView({super.key});
+class GuardGatePickupView extends StatefulWidget {
+  const GuardGatePickupView({super.key, this.clock});
+
+  final DateTime Function()? clock;
+
+  @override
+  State<GuardGatePickupView> createState() => _GuardGatePickupViewState();
+}
+
+class _GuardGatePickupViewState extends State<GuardGatePickupView> with WidgetsBindingObserver {
+  Timer? _dayTimer;
+
+  DateTime _now() => (widget.clock ?? DateTime.now)();
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addObserver(this);
+    _scheduleDayCheck();
+  }
+
+  void _scheduleDayCheck() {
+    _dayTimer?.cancel();
+    final now = SchoolTime.now(_now());
+    final elapsed = Duration(hours: now.hour, minutes: now.minute, seconds: now.second);
+    _dayTimer = Timer(const Duration(days: 1) - elapsed, _checkDay);
+  }
+
+  void _checkDay() {
+    if (!mounted) return;
+    context.read<GuardGatePickupBloc>().add(const GuardGateClockChecked());
+    _scheduleDayCheck();
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed) _checkDay();
+  }
+
+  @override
+  void dispose() {
+    _dayTimer?.cancel();
+    WidgetsBinding.instance.removeObserver(this);
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -67,6 +113,7 @@ class GuardGatePickupView extends StatelessWidget {
       child: Scaffold(
         body: BlocBuilder<GuardGatePickupBloc, GuardGatePickupState>(
           builder: (context, state) {
+            final readOnly = !state.canMutate();
             return Column(
               children: [
                 HnManagementTopBar(title: l10n.guardGatePickupTitle, showBrandLogo: false),
@@ -89,9 +136,24 @@ class GuardGatePickupView extends StatelessWidget {
                       tone: StatusTone.warning,
                       icon: Icons.help_outline_rounded,
                       title: l10n.guardUnknownOutcomeTitle,
-                      message: state.unknownOutcomeMessage ?? l10n.guardUnknownOutcomeFallback,
-                      actionLabel: l10n.guardReloadStatusBtn,
-                      onAction: () => context.read<GuardGatePickupBloc>().add(const GuardGateRefreshed()),
+                      message: state.pendingWrite?.kind == GuardPendingWriteKind.otp
+                          ? l10n.guardUnknownOtpOutcomeHint
+                          : state.unknownOutcomeMessage ?? l10n.guardUnknownOutcomeFallback,
+                      actionLabel: state.pendingWrite?.kind == GuardPendingWriteKind.otp
+                          ? null
+                          : l10n.guardReloadStatusBtn,
+                      onAction: state.pendingWrite?.kind == GuardPendingWriteKind.otp
+                          ? null
+                          : () => context.read<GuardGatePickupBloc>().add(const GuardGateRefreshed()),
+                    ),
+                  ),
+                if (state.isReadOnlyDate() && state.dateKey.isNotEmpty)
+                  Padding(
+                    padding: EdgeInsets.fromLTRB(gutter, 0, gutter, AppSpacing.xs),
+                    child: AppNoticeBanner(
+                      tone: StatusTone.warning,
+                      title: l10n.guardReadOnlyChip,
+                      message: l10n.rdPickupPastDateReadOnly,
                     ),
                   ),
                 Expanded(
@@ -106,9 +168,9 @@ class GuardGatePickupView extends StatelessWidget {
                       await awaitBlocIdle(bloc, (s) => s.status.isBusy);
                     },
                     builder: (_) => switch (state.segment) {
-                      GuardGateSegment.classroomRoster => GuardPickupRosterTab(state: state),
-                      GuardGateSegment.gateArrival => GuardArrivalTab(state: state),
-                      GuardGateSegment.qrAndOtp => GuardQrOtpTab(state: state),
+                      GuardGateSegment.classroomRoster => GuardPickupRosterTab(state: state, readOnly: readOnly),
+                      GuardGateSegment.gateArrival => GuardArrivalTab(state: state, readOnly: readOnly),
+                      GuardGateSegment.qrAndOtp => GuardQrOtpTab(state: state, readOnly: readOnly),
                     },
                   ),
                 ),

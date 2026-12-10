@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:get_it/get_it.dart';
@@ -18,7 +20,86 @@ void main() {
 
   setUp(() {
     api = _MockApiClient();
+    when(() => api.sessionGeneration).thenReturn(0);
     gateway = HttpPushDeviceBindingGateway(api, platformOverride: TargetPlatform.android);
+  });
+
+  group('SEC-03: revoke outcome and session ownership', () {
+    Future<void> bind() async {
+      when(() => api.put(HttpPushDeviceBindingGateway.currentDevicePath, body: any(named: 'body'))).thenAnswer(
+        (_) async => {
+          'data': {'bindingId': 'fixture-binding-a'},
+        },
+      );
+      expect(
+        await gateway.upsertCurrentDevice(
+          registrationId: 'fixture-registration',
+          localeCode: 'vi',
+          notificationsAuthorized: true,
+        ),
+        PushBackendBindingStatus.linked,
+      );
+    }
+
+    test('network failure remains pending on a second call without replaying DELETE', () async {
+      await bind();
+      when(() => api.delete(HttpPushDeviceBindingGateway.deviceByIdPath('fixture-binding-a')))
+          .thenAnswer((_) async => throw const AppException(NetworkFailure()));
+      expect(await gateway.revokeCurrentDevice(), PushBackendRevocationStatus.pending);
+      expect(gateway.activeBindingId, isNull);
+      expect(await gateway.revokeCurrentDevice(), PushBackendRevocationStatus.pending);
+      verify(() => api.delete(HttpPushDeviceBindingGateway.deviceByIdPath('fixture-binding-a'))).called(1);
+    });
+
+    test('a new API session never revokes the previous account binding with its credentials', () async {
+      await bind();
+      when(() => api.sessionGeneration).thenReturn(1);
+      expect(await gateway.revokeCurrentDevice(), PushBackendRevocationStatus.pending);
+      verifyNever(() => api.delete(any()));
+      expect(gateway.activeBindingId, isNull);
+    });
+
+    test('revoke while PUT is in flight stays pending and drops its late binding result', () async {
+      final write = Completer<Object?>();
+      when(() => api.put(HttpPushDeviceBindingGateway.currentDevicePath, body: any(named: 'body')))
+          .thenAnswer((_) => write.future);
+      final binding = gateway.upsertCurrentDevice(
+        registrationId: 'fixture-registration',
+        localeCode: 'vi',
+        notificationsAuthorized: true,
+      );
+      expect(await gateway.revokeCurrentDevice(), PushBackendRevocationStatus.pending);
+      write.complete({
+        'data': {'bindingId': 'fixture-late-binding'},
+      });
+      expect(await binding, PushBackendBindingStatus.revocationPending);
+      expect(gateway.activeBindingId, isNull);
+      verifyNever(() => api.delete(any()));
+    });
+
+    test('unacknowledged PUT prevents a later revoke from falsely reporting confirmed', () async {
+      when(() => api.put(HttpPushDeviceBindingGateway.currentDevicePath, body: any(named: 'body')))
+          .thenAnswer((_) async => throw const AppException(TimeoutFailure(isMutation: true)));
+      expect(
+        await gateway.upsertCurrentDevice(
+          registrationId: 'fixture-registration',
+          localeCode: 'vi',
+          notificationsAuthorized: true,
+        ),
+        PushBackendBindingStatus.failure,
+      );
+      expect(await gateway.revokeCurrentDevice(), PushBackendRevocationStatus.pending);
+      verifyNever(() => api.delete(any()));
+    });
+
+    test('only an acknowledged DELETE reports confirmed revocation', () async {
+      await bind();
+      when(() => api.delete(HttpPushDeviceBindingGateway.deviceByIdPath('fixture-binding-a')))
+          .thenAnswer((_) async => {'success': true});
+      expect(await gateway.revokeCurrentDevice(), PushBackendRevocationStatus.confirmed);
+      expect(await gateway.revokeCurrentDevice(), PushBackendRevocationStatus.confirmed);
+      verify(() => api.delete(HttpPushDeviceBindingGateway.deviceByIdPath('fixture-binding-a'))).called(1);
+    });
   });
 
   group('HttpPushDeviceBindingGateway contract & honest 404/501 fallback (HN9-012 / FR-012)', () {

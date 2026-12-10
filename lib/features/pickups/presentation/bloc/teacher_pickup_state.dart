@@ -1,5 +1,39 @@
 part of 'teacher_pickup_bloc.dart';
 
+/// Loại thao tác bàn giao/hoàn tác của giáo viên đang chờ đối soát hậu điều kiện (`KX-02`).
+enum TeacherPendingPickupKind {
+  confirm,
+  direct,
+  undo;
+
+  static TeacherPendingPickupKind? fromWire(String? raw) {
+    for (final kind in TeacherPendingPickupKind.values) {
+      if (kind.name == raw) return kind;
+    }
+    return null;
+  }
+}
+
+/// Dấu vết thao tác bàn giao/hoàn tác đang chờ xác minh trên đúng `(classroomId, pickupDate, studentId, pickupId)`.
+final class TeacherPendingPickupWrite extends Equatable {
+  const TeacherPendingPickupWrite({
+    required this.kind,
+    required this.classroomId,
+    required this.pickupDate,
+    this.studentId = '',
+    this.pickupId = '',
+  });
+
+  final TeacherPendingPickupKind kind;
+  final String classroomId;
+  final String pickupDate;
+  final String studentId;
+  final String pickupId;
+
+  @override
+  List<Object?> get props => [kind, classroomId, pickupDate, studentId, pickupId];
+}
+
 final class TeacherPickupState extends Equatable {
   const TeacherPickupState({
     this.classroomId,
@@ -15,6 +49,7 @@ final class TeacherPickupState extends Equatable {
     this.actionMessage,
     this.pendingAbsentRequest,
     this.absentConflictMessage,
+    this.pendingWrite,
     this.needsVerificationReload = false,
     this.conflictReloaded = false,
   });
@@ -37,11 +72,16 @@ final class TeacherPickupState extends Equatable {
   final TeacherHandoverRequest? pendingAbsentRequest;
   final String? absentConflictMessage;
 
-  /// `true` khi lỗi mạng/timeout trên thao tác bàn giao/hoàn tác — cần tải lại để kiểm tra.
+  /// Ý định bàn giao/hoàn tác bất biến chưa xác minh hậu điều kiện (`KX-02`, `KX-03`).
+  final TeacherPendingPickupWrite? pendingWrite;
+
+  /// `true` khi lỗi mạng/timeout/phản hồi hỏng trên thao tác bàn giao/hoàn tác — cần đối soát hậu điều kiện.
   final bool needsVerificationReload;
 
   /// `true` khi 409 không phải ngoại lệ vắng (vd: đã bàn giao trên thiết bị khác) và roster tự tải lại.
   final bool conflictReloaded;
+
+  bool get hasPendingWrite => needsVerificationReload || pendingWrite != null;
 
   /// Khóa ngày hiệu lực `yyyy-MM-dd` đang xem (giữ nguyên nhãn ngày của `classRoster` khi đã bước qua nửa đêm).
   String effectiveDateKey([String? fallbackToday]) {
@@ -63,7 +103,7 @@ final class TeacherPickupState extends Equatable {
     return (selectedDate.isNotEmpty && selectedDate != today) || isStaleRosterDate(today);
   }
 
-  /// Điều kiện bất biến cho phép thao tác bàn giao, hoàn tác và xác thực mã đón (`HN9-002`, `HN9-005`).
+  /// Điều kiện bất biến cho phép thao tác bàn giao, hoàn tác và xác thực mã đón (`HN9-002`, `HN9-005`, `KX-02`).
   bool canMutate([String? todayKey]) {
     final today = todayKey ?? SchoolTime.todayKey();
     return classroomId != null &&
@@ -72,7 +112,7 @@ final class TeacherPickupState extends Equatable {
         status.hasContent &&
         status != LoadStatus.loading &&
         actionStatus != SubmitStatus.submitting &&
-        !needsVerificationReload &&
+        !hasPendingWrite &&
         !isReadOnlyDate(today);
   }
 
@@ -116,6 +156,7 @@ final class TeacherPickupState extends Equatable {
   };
 
   TeacherPickupState copyWith({
+    String? Function()? classroomId,
     String? selectedDate,
     LoadStatus? status,
     PickupClassRoster? Function()? classRoster,
@@ -128,11 +169,12 @@ final class TeacherPickupState extends Equatable {
     String? Function()? actionMessage,
     TeacherHandoverRequest? Function()? pendingAbsentRequest,
     String? Function()? absentConflictMessage,
+    TeacherPendingPickupWrite? Function()? pendingWrite,
     bool? needsVerificationReload,
     bool? conflictReloaded,
   }) {
     return TeacherPickupState(
-      classroomId: classroomId,
+      classroomId: classroomId == null ? this.classroomId : classroomId(),
       selectedDate: selectedDate ?? this.selectedDate,
       status: status ?? this.status,
       classRoster: classRoster == null ? this.classRoster : classRoster(),
@@ -145,6 +187,7 @@ final class TeacherPickupState extends Equatable {
       actionMessage: actionMessage == null ? this.actionMessage : actionMessage(),
       pendingAbsentRequest: pendingAbsentRequest == null ? this.pendingAbsentRequest : pendingAbsentRequest(),
       absentConflictMessage: absentConflictMessage == null ? this.absentConflictMessage : absentConflictMessage(),
+      pendingWrite: pendingWrite == null ? this.pendingWrite : pendingWrite(),
       needsVerificationReload: needsVerificationReload ?? this.needsVerificationReload,
       conflictReloaded: conflictReloaded ?? this.conflictReloaded,
     );
@@ -165,6 +208,7 @@ final class TeacherPickupState extends Equatable {
     actionMessage,
     pendingAbsentRequest,
     absentConflictMessage,
+    pendingWrite,
     needsVerificationReload,
     conflictReloaded,
   ];

@@ -89,6 +89,41 @@ class PickupRepositoryImpl implements PickupRepository {
     });
   }
 
+  static String? _requireVerifiedMutationMessage(
+    Object? body, {
+    required Set<String> allowedStatuses,
+    String? expectedPickupId,
+    String? expectedStudentId,
+    String? expectedPickupDate,
+  }) {
+    final map = requireMap(body);
+    if (map['success'] == false) {
+      throw const AppException(MalformedResponseFailure(message: 'Pickup mutation reported success=false on 2xx'));
+    }
+    final rawData = map['data'];
+    if (rawData != null) {
+      if (rawData is! Map<String, Object?>) {
+        throw const AppException(MalformedResponseFailure(message: 'Pickup mutation data must be an object'));
+      }
+      final id = (rawData.id('_id') ?? rawData.id('id') ?? '').trim();
+      final studentId = (rawData.id('studentId') ?? '').trim();
+      final status = rawData.strOr('status').trim();
+      final pickupDate = rawData.strOr('pickupDate').trim();
+      if (id.isEmpty ||
+          studentId.isEmpty ||
+          !allowedStatuses.contains(status) ||
+          (expectedPickupId != null && expectedPickupId.isNotEmpty && id != expectedPickupId) ||
+          (expectedStudentId != null && expectedStudentId.isNotEmpty && studentId != expectedStudentId) ||
+          (expectedPickupDate != null &&
+              expectedPickupDate.isNotEmpty &&
+              pickupDate.isNotEmpty &&
+              pickupDate != expectedPickupDate)) {
+        throw const AppException(MalformedResponseFailure(message: 'Pickup mutation post-condition mismatch'));
+      }
+    }
+    return map.str('message');
+  }
+
   @override
   Future<Result<String?>> confirmPickup(ConfirmPickupParams params) {
     return guardResult(() async {
@@ -96,7 +131,11 @@ class PickupRepositoryImpl implements PickupRepository {
         ApiEndpoints.pickupConfirm(params.pickupId),
         body: PickupMapper.confirmBody(params),
       );
-      return requireMap(body).str('message');
+      return _requireVerifiedMutationMessage(
+        body,
+        allowedStatuses: const {'confirmed'},
+        expectedPickupId: params.pickupId.trim(),
+      );
     });
   }
 
@@ -104,7 +143,12 @@ class PickupRepositoryImpl implements PickupRepository {
   Future<Result<String?>> directHandover(DirectHandoverParams params) {
     return guardResult(() async {
       final body = await _client.post(ApiEndpoints.directHandover, body: PickupMapper.directHandoverBody(params));
-      return requireMap(body).str('message');
+      return _requireVerifiedMutationMessage(
+        body,
+        allowedStatuses: const {'confirmed'},
+        expectedStudentId: params.studentId.trim(),
+        expectedPickupDate: params.pickupDate.trim(),
+      );
     });
   }
 
@@ -112,7 +156,11 @@ class PickupRepositoryImpl implements PickupRepository {
   Future<Result<String?>> undoHandover({required String pickupId, required String reason}) {
     return guardResult(() async {
       final body = await _client.post(ApiEndpoints.pickupUndo(pickupId), body: {'reason': reason});
-      return requireMap(body).str('message');
+      return _requireVerifiedMutationMessage(
+        body,
+        allowedStatuses: const {'scheduled', 'cancelled'},
+        expectedPickupId: pickupId.trim(),
+      );
     });
   }
 

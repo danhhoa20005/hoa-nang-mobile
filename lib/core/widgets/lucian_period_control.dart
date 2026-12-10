@@ -1,11 +1,16 @@
 // Lucian UX/UI Prompt #047 · MIT License (c) 2026 Seokwoooo · https://lucianlabs.dev/uxui-prompt/#047
 
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 
+import '../../l10n/gen/app_localizations.dart';
+import '../../l10n/gen/pure_l10n.dart';
 import '../theme/app_colors.dart';
 import '../theme/app_tokens.dart';
 import '../utils/app_haptics.dart';
 import 'app_card.dart';
+import 'app_readable_text.dart';
 import 'hn_segmented_tabs.dart';
 import 'lucian_rolling_metric.dart';
 
@@ -30,8 +35,64 @@ class LucianPeriodSeries {
   final bool isDown;
 }
 
+/// Hình học trục số thực (gốc `0` trung thực, không tự bịa điểm hoặc nâng đáy dương giả) cho [LucianPeriodControl] (`KX-07`).
+@immutable
+class LucianTrendGeometry {
+  const LucianTrendGeometry({
+    required this.values,
+    required this.offsets,
+    required this.zeroY,
+    required this.minVal,
+    required this.maxVal,
+  });
+
+  static const double topPad = 12.0;
+  static const double bottomPad = 12.0;
+  static const double leftPad = 6.0;
+  static const double rightPad = 8.0;
+
+  final List<double> values;
+  final List<Offset> offsets;
+  final double zeroY;
+  final double minVal;
+  final double maxVal;
+
+  bool get hasNegative => minVal < 0.0;
+
+  static List<double> cleanPoints(List<double> raw) => [
+    for (final v in raw)
+      if (v.isFinite) v,
+  ];
+
+  static LucianTrendGeometry compute(List<double> rawPoints, Size size) {
+    final values = cleanPoints(rawPoints);
+    final plotW = math.max(1.0, size.width - leftPad - rightPad);
+    final plotH = math.max(1.0, size.height - topPad - bottomPad);
+    final minVal = values.isEmpty ? 0.0 : math.min(0.0, values.reduce(math.min));
+    final maxVal = values.isEmpty ? 0.0 : math.max(0.0, values.reduce(math.max));
+    final span = maxVal - minVal;
+
+    double mapY(double v) {
+      if (span <= 0.0) return size.height - bottomPad;
+      return (size.height - bottomPad) - ((v - minVal) / span) * plotH;
+    }
+
+    final zeroY = mapY(0.0);
+    final offsets = switch (values.length) {
+      0 => const <Offset>[],
+      1 => <Offset>[Offset(leftPad + plotW / 2, mapY(values.first))],
+      _ => <Offset>[
+        for (var i = 0; i < values.length; i++) Offset(leftPad + (i * plotW) / (values.length - 1), mapY(values[i])),
+      ],
+    };
+
+    return LucianTrendGeometry(values: values, offsets: offsets, zeroY: zeroY, minVal: minVal, maxVal: maxVal);
+  }
+}
+
 /// Khối chọn kỳ kèm chỉ số cuộn số & đường xu hướng mượt Catmull-Rom chuẩn **Lucian #047**:
-/// đổi kỳ sẽ trượt viên thuốc chọn, cuộn số sang giá trị mới và uốn cong đường xu hướng (`750ms easeOutQuart`).
+/// - Không bịa điểm dự phòng khi `< 2` điểm dữ liệu (`KX-07`).
+/// - Giá trị `0` nằm đúng trên trục gốc `0`; giá trị âm đi xuyên xuống dưới trục `0`.
 class LucianPeriodControl extends StatefulWidget {
   const LucianPeriodControl({super.key, required this.series, this.initialIndex = 0, this.onChanged});
 
@@ -51,7 +112,9 @@ class _LucianPeriodControlState extends State<LucianPeriodControl> {
   void initState() {
     super.initState();
     _selected = widget.initialIndex.clamp(0, widget.series.isEmpty ? 0 : widget.series.length - 1);
-    _prevPoints = widget.series.isEmpty ? const [0.3, 0.5] : _normalize(widget.series[_selected].points);
+    _prevPoints = widget.series.isEmpty
+        ? const <double>[]
+        : LucianTrendGeometry.cleanPoints(widget.series[_selected].points);
   }
 
   @override
@@ -62,17 +125,11 @@ class _LucianPeriodControlState extends State<LucianPeriodControl> {
     }
   }
 
-  List<double> _normalize(List<double> raw) {
-    if (raw.isEmpty) return const [0.2, 0.2];
-    if (raw.length == 1) return [raw.first.clamp(0.05, 0.98), raw.first.clamp(0.05, 0.98)];
-    return raw.map((v) => v.clamp(0.05, 0.98)).toList(growable: false);
-  }
-
   void _pick(int next) {
     if (next == _selected || next < 0 || next >= widget.series.length) return;
     AppHaptics.selection();
     setState(() {
-      _prevPoints = _normalize(widget.series[_selected].points);
+      _prevPoints = LucianTrendGeometry.cleanPoints(widget.series[_selected].points);
       _selected = next;
     });
     widget.onChanged?.call(next);
@@ -84,9 +141,13 @@ class _LucianPeriodControlState extends State<LucianPeriodControl> {
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
     final sem = context.semantic;
+    final l10n = Localizations.of<AppLocalizations>(context, AppLocalizations);
+    final localeCode = Localizations.maybeLocaleOf(context)?.languageCode;
     final reducedMotion = MediaQuery.disableAnimationsOf(context);
     final current = widget.series[_selected];
-    final targetPoints = _normalize(current.points);
+    final targetPoints = LucianTrendGeometry.cleanPoints(current.points);
+    final emptyTrendLabel = l10n?.commonInsufficientTrendData ?? PureL10n.pCoreInsufficientTrendData(localeCode);
+    final singlePointLabel = l10n?.commonSinglePointTrendNote ?? PureL10n.pCoreSinglePointTrendNote(localeCode);
 
     return AppCard(
       padding: const EdgeInsets.fromLTRB(AppSpacing.md, AppSpacing.md, AppSpacing.md, AppSpacing.xs),
@@ -114,6 +175,7 @@ class _LucianPeriodControlState extends State<LucianPeriodControl> {
             children: [
               LucianRollingMetric(
                 value: current.valueText,
+                maxLines: 2,
                 style: theme.textTheme.headlineMedium?.copyWith(
                   fontSize: 28,
                   fontWeight: FontWeight.w800,
@@ -154,26 +216,63 @@ class _LucianPeriodControlState extends State<LucianPeriodControl> {
                 '${current.caption}: ${current.valueText}'
                 '${current.deltaText != null && current.deltaText!.isNotEmpty ? ' (${current.deltaText})' : ''}',
             excludeSemantics: true,
-            child: SizedBox(
-              height: 112,
-              width: double.infinity,
-              child: TweenAnimationBuilder<double>(
-                key: ValueKey('trend-${current.key}'),
-                tween: Tween(begin: 0, end: 1),
-                duration: reducedMotion ? Duration.zero : AppDurations.wave,
-                curve: Curves.easeOutQuart,
-                builder: (_, t, _) => CustomPaint(
-                  painter: _TrendLinePainter(
-                    from: _prevPoints,
-                    to: targetPoints,
-                    t: t,
-                    accent: scheme.primary,
-                    surface: scheme.surface,
-                    gridColor: context.tactile.outlineSubtle,
+            child: targetPoints.isEmpty
+                ? Container(
+                    key: const ValueKey('lucian-period-empty-trend'),
+                    width: double.infinity,
+                    constraints: const BoxConstraints(minHeight: 72),
+                    padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm, vertical: AppSpacing.sm),
+                    decoration: BoxDecoration(
+                      color: scheme.surfaceContainerLowest,
+                      borderRadius: BorderRadius.circular(AppRadius.sm),
+                      border: Border.all(color: context.tactile.outlineSubtle),
+                    ),
+                    alignment: Alignment.centerLeft,
+                    child: AppReadableText(
+                      emptyTrendLabel,
+                      style: theme.textTheme.bodySmall?.copyWith(color: scheme.onSurfaceVariant),
+                      preferSingleLine: false,
+                    ),
+                  )
+                : Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      SizedBox(
+                        key: ValueKey(
+                          targetPoints.length == 1 ? 'lucian-period-single-point' : 'lucian-period-trend-plot',
+                        ),
+                        height: 112,
+                        width: double.infinity,
+                        child: TweenAnimationBuilder<double>(
+                          key: ValueKey('trend-${current.key}-${targetPoints.length}'),
+                          tween: Tween(begin: 0, end: 1),
+                          duration: reducedMotion || _prevPoints.length != targetPoints.length
+                              ? Duration.zero
+                              : AppDurations.wave,
+                          curve: Curves.easeOutQuart,
+                          builder: (_, t, _) => CustomPaint(
+                            painter: LucianTrendLinePainter(
+                              from: _prevPoints.length == targetPoints.length ? _prevPoints : targetPoints,
+                              to: targetPoints,
+                              t: t,
+                              accent: current.isDown ? sem.danger : scheme.primary,
+                              negativeAccent: sem.danger,
+                              surface: scheme.surface,
+                              gridColor: context.tactile.outlineSubtle,
+                            ),
+                          ),
+                        ),
+                      ),
+                      if (targetPoints.length == 1)
+                        Padding(
+                          padding: const EdgeInsets.only(bottom: AppSpacing.xxs),
+                          child: Text(
+                            singlePointLabel,
+                            style: theme.textTheme.labelSmall?.copyWith(color: scheme.onSurfaceVariant),
+                          ),
+                        ),
+                    ],
                   ),
-                ),
-              ),
-            ),
           ),
         ],
       ),
@@ -181,12 +280,14 @@ class _LucianPeriodControlState extends State<LucianPeriodControl> {
   }
 }
 
-class _TrendLinePainter extends CustomPainter {
-  const _TrendLinePainter({
+@visibleForTesting
+class LucianTrendLinePainter extends CustomPainter {
+  const LucianTrendLinePainter({
     required this.from,
     required this.to,
     required this.t,
     required this.accent,
+    required this.negativeAccent,
     required this.surface,
     required this.gridColor,
   });
@@ -195,13 +296,28 @@ class _TrendLinePainter extends CustomPainter {
   final List<double> to;
   final double t;
   final Color accent;
+  final Color negativeAccent;
   final Color surface;
   final Color gridColor;
 
+  List<double> interpolatedValues() {
+    if (to.isEmpty) return const <double>[];
+    return [
+      for (var i = 0; i < to.length; i++)
+        (from.isEmpty ? to[i] : from[i.clamp(0, from.length - 1)]) +
+            (to[i] - (from.isEmpty ? to[i] : from[i.clamp(0, from.length - 1)])) * t,
+    ];
+  }
+
+  LucianTrendGeometry geometryForSize(Size size) => LucianTrendGeometry.compute(interpolatedValues(), size);
+
   @override
   void paint(Canvas canvas, Size size) {
+    final geo = geometryForSize(size);
+    if (geo.offsets.isEmpty) return;
+
     final gridPaint = Paint()
-      ..color = gridColor.withValues(alpha: 0.65)
+      ..color = gridColor.withValues(alpha: 0.6)
       ..strokeWidth = 1;
     for (final frac in const [0.3, 0.65]) {
       final y = size.height * frac;
@@ -210,14 +326,26 @@ class _TrendLinePainter extends CustomPainter {
       }
     }
 
-    final n = to.length;
-    final pts = <Offset>[];
-    for (var i = 0; i < n; i++) {
-      final startVal = from[i.clamp(0, from.length - 1)];
-      final v = startVal + (to[i] - startVal) * t;
-      final x = n <= 1 ? size.width : (i * (size.width - 12)) / (n - 1) + 4;
-      final y = (size.height - 12) - v * (size.height - 22);
-      pts.add(Offset(x, y));
+    // Trục gốc 0 luôn được vẽ rõ để phân biệt miền dương / gốc 0 / miền âm (KX-07).
+    final zeroPaint = Paint()
+      ..color = (geo.hasNegative ? negativeAccent : gridColor).withValues(alpha: geo.hasNegative ? 0.55 : 0.85)
+      ..strokeWidth = 1.25;
+    canvas.drawLine(Offset(0, geo.zeroY), Offset(size.width, geo.zeroY), zeroPaint);
+
+    final pts = geo.offsets;
+    if (pts.length == 1) {
+      final single = pts.single;
+      if ((single.dy - geo.zeroY).abs() > 0.5) {
+        canvas.drawLine(
+          Offset(single.dx, geo.zeroY),
+          single,
+          Paint()
+            ..color = accent.withValues(alpha: 0.45)
+            ..strokeWidth = 2.0,
+        );
+      }
+      _drawEndpointMarker(canvas, single, geo.values.single < 0 ? negativeAccent : accent);
+      return;
     }
 
     final linePath = Path()..moveTo(pts.first.dx, pts.first.dy);
@@ -236,17 +364,20 @@ class _TrendLinePainter extends CustomPainter {
       );
     }
 
-    final areaPath = Path.from(linePath)
-      ..lineTo(pts.last.dx, size.height)
-      ..lineTo(pts.first.dx, size.height)
-      ..close();
-    final areaPaint = Paint()
-      ..shader = LinearGradient(
-        begin: Alignment.topCenter,
-        end: Alignment.bottomCenter,
-        colors: [accent.withValues(alpha: 0.24), accent.withValues(alpha: 0.0)],
-      ).createShader(Offset.zero & size);
-    canvas.drawPath(areaPath, areaPaint);
+    final hasNonZero = geo.values.any((v) => v.abs() > 1e-9);
+    if (hasNonZero) {
+      final areaPath = Path.from(linePath)
+        ..lineTo(pts.last.dx, geo.zeroY)
+        ..lineTo(pts.first.dx, geo.zeroY)
+        ..close();
+      final areaPaint = Paint()
+        ..shader = LinearGradient(
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+          colors: [accent.withValues(alpha: 0.22), accent.withValues(alpha: 0.03)],
+        ).createShader(Offset.zero & size);
+      canvas.drawPath(areaPath, areaPaint);
+    }
 
     final strokePaint = Paint()
       ..color = accent
@@ -256,19 +387,23 @@ class _TrendLinePainter extends CustomPainter {
       ..strokeJoin = StrokeJoin.round;
     canvas.drawPath(linePath, strokePaint);
 
-    final last = pts.last;
-    canvas.drawCircle(last, 9, Paint()..color = accent.withValues(alpha: 0.18));
-    canvas.drawCircle(last, 5.2, Paint()..color = surface);
+    _drawEndpointMarker(canvas, pts.last, geo.values.last < 0 ? negativeAccent : accent);
+  }
+
+  void _drawEndpointMarker(Canvas canvas, Offset center, Color markerColor) {
+    canvas.drawCircle(center, 9, Paint()..color = markerColor.withValues(alpha: 0.18));
+    canvas.drawCircle(center, 5.2, Paint()..color = surface);
     canvas.drawCircle(
-      last,
+      center,
       5.2,
       Paint()
-        ..color = accent
+        ..color = markerColor
         ..style = PaintingStyle.stroke
         ..strokeWidth = 2.8,
     );
   }
 
   @override
-  bool shouldRepaint(_TrendLinePainter old) => old.t != t || old.accent != accent || old.to != to;
+  bool shouldRepaint(LucianTrendLinePainter old) =>
+      old.t != t || old.accent != accent || old.to != to || old.from != from;
 }

@@ -17,9 +17,10 @@ import 'guard_pickup_sheets.dart';
 /// Phân đoạn 3 của Tab 2: Kiểm tra mã QR đón trẻ (`POST /guard/qr/resolve`) và
 /// tạo / xác thực mã OTP đón hộ (`POST /pickups/pickup-otp`, `.../verify`).
 class GuardQrOtpTab extends StatefulWidget {
-  const GuardQrOtpTab({super.key, required this.state});
+  const GuardQrOtpTab({super.key, required this.state, this.readOnly = false});
 
   final GuardGatePickupState state;
+  final bool readOnly;
 
   @override
   State<GuardQrOtpTab> createState() => _GuardQrOtpTabState();
@@ -106,19 +107,30 @@ class _GuardQrOtpTabState extends State<GuardQrOtpTab> {
               ),
               if (state.qrResult != null) ...[
                 const SizedBox(height: AppSpacing.sm),
-                _QrResultCard(result: state.qrResult!, bloc: bloc, busy: state.isSubmitting),
+                _QrResultCard(
+                  result: state.qrResult!,
+                  bloc: bloc,
+                  busy: state.isSubmitting,
+                  readOnly: widget.readOnly || state.unknownOutcome,
+                ),
               ],
             ],
           ),
         ),
         AppSectionHeader(title: l10n.guardOtpSectionTitle),
         if (state.verifiedOtpPickup != null)
-          GuardVerifiedOtpPickupCard(record: state.verifiedOtpPickup!, bloc: bloc, busy: state.isSubmitting)
+          GuardVerifiedOtpPickupCard(
+            record: state.verifiedOtpPickup!,
+            bloc: bloc,
+            busy: state.isSubmitting,
+            readOnly: widget.readOnly || state.unknownOutcome,
+          )
         else if (state.otpChallenge != null)
           GuardOtpVerifyCard(
             challenge: state.otpChallenge!,
             otpCtrl: _otpCodeCtrl,
             busy: state.isSubmitting,
+            readOnly: widget.readOnly || state.unknownOutcome,
             errorText: _otpVerifySubmitted && _otpCodeCtrl.text.trim().isEmpty ? l10n.commonRequiredField : null,
             onChanged: (_) {
               if (_otpVerifySubmitted) setState(() {});
@@ -148,6 +160,7 @@ class _GuardQrOtpTabState extends State<GuardQrOtpTab> {
             idLast4Ctrl: _pickerIdLast4Ctrl,
             plateCtrl: _pickerPlateCtrl,
             busy: state.isSubmitting,
+            readOnly: widget.readOnly || state.unknownOutcome,
             nameError: _otpRequestSubmitted && _pickerNameCtrl.text.trim().isEmpty ? l10n.commonRequiredField : null,
             phoneError: _otpRequestSubmitted && _pickerPhoneCtrl.text.trim().isEmpty ? l10n.commonRequiredField : null,
             onFieldChanged: () {
@@ -182,11 +195,12 @@ class _GuardQrOtpTabState extends State<GuardQrOtpTab> {
 }
 
 class _QrResultCard extends StatelessWidget {
-  const _QrResultCard({required this.result, required this.bloc, required this.busy});
+  const _QrResultCard({required this.result, required this.bloc, required this.busy, this.readOnly = false});
 
   final GuardQrResolveResult result;
   final GuardGatePickupBloc bloc;
   final bool busy;
+  final bool readOnly;
 
   @override
   Widget build(BuildContext context) {
@@ -213,7 +227,7 @@ class _QrResultCard extends StatelessWidget {
               label: l10n.guardVerifyConfirmHandoverBtn,
               icon: Icons.verified_user_rounded,
               loading: busy,
-              onPressed: busy ? null : () => showGuardConfirmPickupSheet(context, bloc: bloc, record: rec),
+              onPressed: busy || readOnly ? null : () => showGuardConfirmPickupSheet(context, bloc: bloc, record: rec),
             ),
           ],
         ),
@@ -245,7 +259,7 @@ class _QrResultCard extends StatelessWidget {
               label: l10n.guardRecordArrivalBtn,
               icon: Icons.login_rounded,
               loading: busy,
-              onPressed: busy
+              onPressed: busy || readOnly
                   ? null
                   : () => bloc.add(
                       GuardGateArrivalRecorded(

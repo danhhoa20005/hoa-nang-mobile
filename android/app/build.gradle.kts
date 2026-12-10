@@ -86,6 +86,13 @@ if (explicitInstallerProp != null && explicitInstallerProp != "true" && explicit
     throw GradleException("SECURITY (AUD-01): Giá trị -PenableSelfUpdateInstaller không hợp lệ: '$explicitInstallerProp'.")
 }
 val dartSelfUpdateEnabled = dartDefines["ENABLE_GITHUB_SELF_UPDATE"]?.trim()?.lowercase() in setOf("true", "1", "yes")
+val dartFcmEnabled = dartDefines["FCM_ENABLED"]?.trim()?.lowercase() in setOf("true", "1", "yes")
+
+if (isReleaseFlavorRequested && dartFcmEnabled && !file("google-services.json").exists()) {
+    throw GradleException(
+        "SECURITY (KX-10): Bản build Android release bật FCM_ENABLED=true bắt buộc có android/app/google-services.json hợp lệ.",
+    )
+}
 
 if (isPlayStoreBundleRequested && (effectiveChannel != "store" || explicitInstallerProp == "true" || dartSelfUpdateEnabled)) {
     throw GradleException(

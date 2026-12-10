@@ -149,5 +149,8 @@
   "pPushChatBodyGeneric": "You have {count} unread messages",
   "@pPushChatBodyGeneric": {"placeholders": {"count": {"type": "int"}}},
   "pPushSchoolDefaultTitle": "Update from Kindexa",
-  "pPushOtpMaskedNotice": "Pickup verification code ready — tap to view securely in the app."
+  "pPushOtpMaskedNotice": "Pickup verification code ready — tap to view securely in the app.",
+  "pCoreAverageShort": "AVG",
+  "pCoreInsufficientTrendData": "Not enough data points to plot a trend line",
+  "pCoreSinglePointTrendNote": "1 actual data point (0 baseline)"
 }

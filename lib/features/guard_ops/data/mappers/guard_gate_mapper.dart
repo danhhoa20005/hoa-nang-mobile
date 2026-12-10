@@ -1,5 +1,6 @@
 import '../../../../core/errors/app_exception.dart';
 import '../../../../core/errors/failure.dart';
+import '../../../../core/formatting/formatters.dart';
 import '../../../../core/network/api_response.dart';
 import '../../domain/entities/guard_gate_entities.dart';
 
@@ -75,6 +76,7 @@ abstract final class GuardGateMapper {
     String fallbackStudentId = '',
     String fallbackDate = '',
     bool isStudentAbsent = false,
+    bool allowDefaultScheduledStatus = true,
   }) => GuardPickupRecord(
     id: json.id('_id') ?? json.strOr('id'),
     studentId: json.id('studentId') ?? fallbackStudentId,
@@ -85,38 +87,61 @@ abstract final class GuardGateMapper {
     expectedPickupTime: json.strOr('expectedPickupTime'),
     picker: pickupPicker(json.obj('picker')),
     authorizationMethod: json.strOr('authorizationMethod', 'registered'),
-    status: json.strOr('status', 'scheduled'),
+    status: allowDefaultScheduledStatus ? json.strOr('status', 'scheduled') : json.strOr('status'),
     note: json.strOr('note'),
     confirmedByName: json.strOr('confirmedByName'),
     confirmedAt: json.dateTime('confirmedAt'),
     isStudentAbsent: isStudentAbsent || json.boolOr('isStudentAbsent'),
   );
 
-  static GuardPickupRoster pickupRoster(JsonMap json) {
-    final classroom = json.obj('classroom') ?? const <String, Object?>{};
+  static GuardPickupRoster pickupRoster(JsonMap json, {String? expectedClassroomId, String? expectedPickupDate}) {
+    final classroom = json.obj('classroom');
     final summary = json.obj('summary') ?? const <String, Object?>{};
-    final classroomId = classroom.id('_id') ?? json.id('classroomId') ?? '';
+    final classroomId = (classroom?.id('_id') ?? '').trim();
+    if (classroom == null ||
+        classroomId.isEmpty ||
+        (expectedClassroomId != null && classroomId != expectedClassroomId.trim())) {
+      throw const AppException(MalformedResponseFailure(message: 'Guard pickup roster classroom mismatch'));
+    }
     final classroomName = classroom.strOr('name').isNotEmpty ? classroom.strOr('name') : classroom.strOr('fullName');
-    final pickupDate = json.strOr('pickupDate');
+    final pickupDate = _dateKey(json['pickupDate']);
+    if (pickupDate == null || (expectedPickupDate != null && pickupDate != expectedPickupDate.trim())) {
+      throw const AppException(MalformedResponseFailure(message: 'Guard pickup roster date mismatch'));
+    }
+    if (!json.containsKey('roster') || json['roster'] is! List) {
+      throw const AppException(MalformedResponseFailure(message: 'Missing guard pickup roster list'));
+    }
+    final seenStudentIds = <String>{};
 
     final items = json
         .strictObjList('roster')
         .map((row) {
-          final studentId = row.id('studentId') ?? row.id('_id') ?? '';
+          final studentId = (row.id('studentId') ?? row.id('_id') ?? '').trim();
+          if (studentId.isEmpty || !seenStudentIds.add(studentId)) {
+            throw const AppException(MalformedResponseFailure(message: 'Empty or duplicate guard roster studentId'));
+          }
           final attendanceStatus = row.strOr('attendanceStatus', 'unmarked');
           final rowAbsent =
               attendanceStatus == 'absent' ||
               attendanceStatus == 'absent_permission' ||
               attendanceStatus == 'absent_no_permission';
-          final scheduledJson = row.obj('scheduledPickup');
-          final scheduled = scheduledJson == null
-              ? null
-              : pickupRecord(
-                  scheduledJson,
-                  fallbackStudentId: studentId,
-                  fallbackDate: pickupDate,
-                  isStudentAbsent: rowAbsent,
-                );
+          final scheduled = _linkedPickup(
+            row['scheduledPickup'],
+            studentId: studentId,
+            classroomId: classroomId,
+            pickupDate: pickupDate,
+            isStudentAbsent: rowAbsent,
+          );
+          final confirmed = _linkedPickup(
+            row['confirmedPickup'],
+            studentId: studentId,
+            classroomId: classroomId,
+            pickupDate: pickupDate,
+          );
+          final confirmedId = (row.id('confirmedPickupId') ?? '').trim();
+          if (confirmed != null && confirmedId.isNotEmpty && confirmedId != confirmed.id) {
+            throw const AppException(MalformedResponseFailure(message: 'Guard confirmed pickupId mismatch'));
+          }
 
           final rawOptions = row.strictObjList('pickerOptions');
           final options = rawOptions
@@ -155,7 +180,7 @@ abstract final class GuardGateMapper {
             isPresentToday: row.boolOr('isPresentToday'),
             pickerOptions: options,
             scheduledPickup: scheduled,
-            confirmedPickupId: row.id('confirmedPickupId') ?? row.obj('confirmedPickup')?.id('_id'),
+            confirmedPickupId: confirmedId.isNotEmpty ? confirmedId : confirmed?.id,
             departed: row.boolOr('departed'),
             departedAt: row.dateTime('departedAt'),
             departedPickerName: row.strOr('departedPickerName'),
@@ -173,8 +198,43 @@ abstract final class GuardGateMapper {
       presentCount: summary.intOr('presentCount'),
       departedCount: summary.intOr('departedCount'),
       waitingCount: summary.intOr('waitingCount'),
-      items: items,
+      items: List.unmodifiable(items),
     );
+  }
+
+  /// Kiểm tra ngày yêu cầu trước khi gửi mạng, không chuẩn hóa ngày lịch không tồn tại.
+  static bool isValidDateKey(String value) =>
+      RegExp(r'^\d{4}-\d{2}-\d{2}$').hasMatch(value) && SchoolTime.parseDateKey(value) != null;
+
+  static String? _dateKey(Object? raw) {
+    if (raw is! String || raw.trim().isEmpty) return null;
+    final value = raw.trim();
+    if (RegExp(r'^\d{4}-\d{2}-\d{2}$').hasMatch(value)) {
+      return isValidDateKey(value) ? value : null;
+    }
+    final instant = DateTime.tryParse(value);
+    return instant == null ? null : SchoolTime.dateKey(instant);
+  }
+
+  static GuardPickupRecord? _linkedPickup(
+    Object? raw, {
+    required String studentId,
+    required String classroomId,
+    required String pickupDate,
+    bool isStudentAbsent = false,
+  }) {
+    if (raw == null) return null;
+    if (raw is! Map<String, Object?>) {
+      throw const AppException(MalformedResponseFailure(message: 'Invalid linked guard pickup object'));
+    }
+    final id = (raw.id('_id') ?? raw.id('id') ?? '').trim();
+    final linkedStudentId = (raw.id('studentId') ?? '').trim();
+    final wrongDate = raw['pickupDate'] != null && _dateKey(raw['pickupDate']) != pickupDate;
+    final wrongClass = raw['classroomId'] != null && raw.id('classroomId')?.trim() != classroomId;
+    if (id.isEmpty || linkedStudentId != studentId || wrongDate || wrongClass) {
+      throw const AppException(MalformedResponseFailure(message: 'Linked guard pickup identity/scope mismatch'));
+    }
+    return pickupRecord(raw, fallbackDate: pickupDate, isStudentAbsent: isStudentAbsent);
   }
 
   static GuardQrResolveResult qrResolve(JsonMap json) {

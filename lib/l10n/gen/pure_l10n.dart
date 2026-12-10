@@ -193,6 +193,7 @@ abstract final class PureL10n {
   static String pCoreAppName([String? locale]) => _isEn(locale) ? 'Kindexa' : 'Kindexa';
   static String pCoreApprove([String? locale]) => _isEn(locale) ? 'Approve' : 'Phê duyệt';
   static String pCoreApproved([String? locale]) => _isEn(locale) ? 'Approved' : 'Đã phê duyệt';
+  static String pCoreAverageShort([String? locale]) => _isEn(locale) ? 'AVG' : 'TB';
   static String pCoreBannerClose([String? locale]) => _isEn(locale) ? 'Close banner' : 'Đóng dải tin';
   static String pCoreBannerNext([String? locale]) => _isEn(locale) ? 'Next announcement' : 'Tin tiếp theo';
   static String pCoreBannerPause([String? locale]) => _isEn(locale) ? 'Pause ticker' : 'Tạm dừng tin chạy';
@@ -209,6 +210,8 @@ abstract final class PureL10n {
   static String pCoreDismissAlert([String? locale]) => _isEn(locale) ? 'Dismiss alert' : 'Ẩn thông báo';
   static String pCoreHoursMinutes(int hours, int mins, [String? locale]) =>
       _isEn(locale) ? '${hours}h ${mins}m' : '${hours} giờ ${mins} phút';
+  static String pCoreInsufficientTrendData([String? locale]) =>
+      _isEn(locale) ? 'Not enough data points to plot a trend line' : 'Chưa đủ điểm dữ liệu để vẽ đường biểu diễn';
   static String pCoreMedicalNote([String? locale]) => _isEn(locale) ? 'Medical note' : 'Lưu ý y tế';
   static String pCoreMedicalReviewNeeded([String? locale]) =>
       _isEn(locale) ? 'Medical attention needed' : 'Cần lưu ý y tế';
@@ -222,6 +225,8 @@ abstract final class PureL10n {
   static String pCoreRejected([String? locale]) => _isEn(locale) ? 'Rejected' : 'Đã từ chối';
   static String pCoreSheetCollapse([String? locale]) => _isEn(locale) ? 'Collapse sheet' : 'Thu gọn bảng';
   static String pCoreSheetExpand([String? locale]) => _isEn(locale) ? 'Expand sheet' : 'Mở rộng bảng';
+  static String pCoreSinglePointTrendNote([String? locale]) =>
+      _isEn(locale) ? '1 actual data point (0 baseline)' : '1 điểm dữ liệu thực tế (gốc 0)';
   static String pCoreStaleShort([String? locale]) => _isEn(locale) ? 'May be outdated' : 'Có thể đã cũ';
   static String pCoreTimesheetConflict([String? locale]) => _isEn(locale)
       ? 'The timesheet was just updated to a newer version. Data has been reloaded — please review again before responding.'

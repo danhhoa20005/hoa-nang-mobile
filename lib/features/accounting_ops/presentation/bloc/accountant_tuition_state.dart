@@ -30,6 +30,10 @@ class AccountantTuitionState extends Equatable {
     this.submitStatus = SubmitStatus.idle,
     this.submitFailure,
     this.writeRecoveryFailure,
+    this.pendingPayment,
+    this.pendingPaymentReadSucceeded = false,
+    this.restoredPendingMarker,
+    this.restoredMarkerReadSucceeded = false,
     this.feedbackMessage,
     this.lastUpdated,
   }) : month = month ?? AccountingMonth.current();
@@ -61,6 +65,22 @@ class AccountantTuitionState extends Equatable {
   final SubmitStatus submitStatus;
   final Failure? submitFailure;
   final Failure? writeRecoveryFailure;
+
+  /// Yêu cầu thu tiền bất biến đang chờ đối soát; chỉ lưu trong bộ nhớ phiên.
+  final RecordPaymentInput? pendingPayment;
+
+  /// GET đúng hóa đơn đã thành công; chưa có nghĩa khoản thu đã ghi nhận.
+  final bool pendingPaymentReadSucceeded;
+
+  /// Dấu vết không chứa PII khôi phục từ Keychain/Keystore sau khi tiến trình bị đóng (`KX-03`).
+  final PendingWriteMarker? restoredPendingMarker;
+  final bool restoredMarkerReadSucceeded;
+
+  bool get canMutate =>
+      (submitStatus == SubmitStatus.idle || submitStatus == SubmitStatus.failure) &&
+      writeRecoveryFailure == null &&
+      pendingPayment == null &&
+      restoredPendingMarker == null;
   final String? feedbackMessage;
   final DateTime? lastUpdated;
 
@@ -110,6 +130,12 @@ class AccountantTuitionState extends Equatable {
     Failure? submitFailure,
     bool clearSubmitFailure = false,
     Failure? writeRecoveryFailure,
+    RecordPaymentInput? pendingPayment,
+    bool? pendingPaymentReadSucceeded,
+    PendingWriteMarker? restoredPendingMarker,
+    bool? restoredMarkerReadSucceeded,
+    bool clearPendingPayment = false,
+    bool clearRestoredPendingMarker = false,
     bool clearWriteRecoveryFailure = false,
     String? feedbackMessage,
     bool clearFeedback = false,
@@ -143,6 +169,10 @@ class AccountantTuitionState extends Equatable {
       submitStatus: submitStatus ?? this.submitStatus,
       submitFailure: clearSubmitFailure ? null : (submitFailure ?? this.submitFailure),
       writeRecoveryFailure: clearWriteRecoveryFailure ? null : (writeRecoveryFailure ?? this.writeRecoveryFailure),
+      pendingPayment: clearPendingPayment ? null : (pendingPayment ?? this.pendingPayment),
+      pendingPaymentReadSucceeded: pendingPaymentReadSucceeded ?? this.pendingPaymentReadSucceeded,
+      restoredPendingMarker: clearRestoredPendingMarker ? null : (restoredPendingMarker ?? this.restoredPendingMarker),
+      restoredMarkerReadSucceeded: restoredMarkerReadSucceeded ?? this.restoredMarkerReadSucceeded,
       feedbackMessage: clearFeedback ? null : (feedbackMessage ?? this.feedbackMessage),
       lastUpdated: lastUpdated ?? this.lastUpdated,
     );
@@ -177,6 +207,10 @@ class AccountantTuitionState extends Equatable {
     submitStatus,
     submitFailure,
     writeRecoveryFailure,
+    pendingPayment,
+    pendingPaymentReadSucceeded,
+    restoredPendingMarker,
+    restoredMarkerReadSucceeded,
     feedbackMessage,
     lastUpdated,
   ];

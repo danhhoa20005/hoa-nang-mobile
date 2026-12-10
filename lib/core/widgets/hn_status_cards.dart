@@ -223,7 +223,9 @@ class HnStatStrip extends StatelessWidget {
 
     return LayoutBuilder(
       builder: (context, constraints) {
-        final compact = constraints.maxWidth < 300 || MediaQuery.textScalerOf(context).scale(1) >= 1.65;
+        final textScale = MediaQuery.textScalerOf(context).scale(1);
+        final hasLongValue = items.any((i) => i.value.length >= 11);
+        final compact = constraints.maxWidth < 330 || textScale >= 1.35 || (hasLongValue && constraints.maxWidth < 480);
         if (compact) {
           return Column(
             children: [
@@ -273,23 +275,28 @@ class _StatTile extends StatelessWidget {
       item.label,
       style: theme.textTheme.labelSmall?.copyWith(color: scheme.onSurfaceVariant, fontWeight: FontWeight.w700),
       textAlign: horizontal ? TextAlign.start : TextAlign.center,
-      preferSingleLine: true,
+      preferSingleLine: !horizontal,
     );
-    final metric = FittedBox(
-      fit: BoxFit.scaleDown,
-      child: LucianRollingMetric(value: item.value, style: valueStyle),
-    );
+    final metric = LucianRollingMetric(value: item.value, maxLines: 2, style: valueStyle);
+    final stackCompactVertically =
+        horizontal && (MediaQuery.textScalerOf(context).scale(1) >= 1.55 || item.value.length >= 11);
 
     return AppCard(
       onTap: item.onTap,
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: AppSpacing.sm),
-      child: horizontal
+      child: stackCompactVertically
+          ? Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisSize: MainAxisSize.min,
+              children: [labelWidget, const SizedBox(height: 2), metric],
+            )
+          : horizontal
           ? Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
                 Expanded(child: labelWidget),
                 const SizedBox(width: AppSpacing.xs),
-                metric,
+                Flexible(child: metric),
               ],
             )
           : Column(

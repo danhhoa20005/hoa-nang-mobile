@@ -1337,14 +1337,29 @@ void main() {
       await Future<void>.delayed(const Duration(milliseconds: 30));
       expect(bloc.state.writeRecoveryFailure, isA<TimeoutFailure>());
 
-      // ValidationFailure clears writeRecoveryFailure
+      // Unrelated writes cannot bypass the pending payment lock.
       bloc.add(
         const AccountantTuitionAdjusted(
           InvoiceAdjustmentInput(invoiceId: 'inv-overdue', type: 'surcharge', amount: 50000, reason: 'Phụ thu'),
         ),
       );
       await Future<void>.delayed(const Duration(milliseconds: 30));
+      expect(bloc.state.writeRecoveryFailure, isA<TimeoutFailure>());
+      verifyNever(() => repo.adjustInvoice(any()));
+      when(() => repo.getInvoicePayments('inv-overdue', cancellation: any(named: 'cancellation')))
+          .thenAnswer((_) async => const Result.success(<InvoicePaymentRecord>[]));
+      when(() => repo.recordPayment(any())).thenAnswer((_) async => const Result.success(null));
+      bloc.add(const AccountantTuitionPaymentsLoaded('inv-overdue'));
+      await bloc.stream.firstWhere((state) => state.pendingPaymentReadSucceeded);
+      bloc.add(const AccountantTuitionPendingPaymentRetried());
+      await bloc.stream.firstWhere((state) => state.submitStatus == SubmitStatus.idle);
       expect(bloc.state.writeRecoveryFailure, isNull);
+      bloc.add(
+        const AccountantTuitionAdjusted(
+          InvoiceAdjustmentInput(invoiceId: 'inv-overdue', type: 'surcharge', amount: 50000, reason: 'Phụ thu'),
+        ),
+      );
+      await Future<void>.delayed(const Duration(milliseconds: 30));
       expect(bloc.state.submitFailure, isA<ValidationFailure>());
 
       // Fee schedule saved + refund created + refund paid + month changed

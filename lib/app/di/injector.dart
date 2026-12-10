@@ -14,8 +14,10 @@ import '../../core/network/redacted_log_interceptor.dart';
 import '../../core/network/retry_policy.dart';
 import '../../core/platform/system_notification_service.dart';
 import '../../core/session/session_events.dart';
+import '../../core/storage/pending_write_marker_storage.dart';
 import '../../core/storage/preferences_storage.dart';
 import '../../core/storage/token_storage.dart';
+import '../../features/auth/presentation/bloc/auth_bloc.dart';
 import '../../features/chat/domain/repositories/chat_repository.dart';
 import '../../features/notifications/domain/repositories/notifications_repository.dart';
 import '../../features/notifications/presentation/bloc/push_notification_bloc.dart';
@@ -48,6 +50,7 @@ Future<void> resetDependencies() async {
 Future<void> configureDependencies(
   AppConfig config, {
   TokenStorage? tokenStorage,
+  PendingWriteMarkerStorage? pendingWriteMarkerStorage,
   NetworkInfo? networkInfo,
   Future<SharedPreferences> Function()? preferencesLoader,
 }) {
@@ -56,6 +59,7 @@ Future<void> configureDependencies(
   final future = _configureDependenciesInternal(
     config,
     tokenStorage: tokenStorage,
+    pendingWriteMarkerStorage: pendingWriteMarkerStorage,
     networkInfo: networkInfo,
     preferencesLoader: preferencesLoader,
   );
@@ -70,6 +74,7 @@ Future<void> configureDependencies(
 Future<void> _configureDependenciesInternal(
   AppConfig config, {
   TokenStorage? tokenStorage,
+  PendingWriteMarkerStorage? pendingWriteMarkerStorage,
   NetworkInfo? networkInfo,
   Future<SharedPreferences> Function()? preferencesLoader,
 }) async {
@@ -81,6 +86,18 @@ Future<void> _configureDependenciesInternal(
       ..registerSingleton<AppConfig>(config)
       ..registerSingleton<PreferencesStorage>(preferencesStorage)
       ..registerSingleton<TokenStorage>(tokenStorage ?? SecureTokenStorage())
+      ..registerSingleton<PendingWriteMarkerStorage>(pendingWriteMarkerStorage ?? SecurePendingWriteMarkerStorage())
+      ..registerLazySingleton<ScopedPendingWriteTracker>(
+        () => ScopedPendingWriteTracker(
+          storage: sl<PendingWriteMarkerStorage>(),
+          accountResolver: () {
+            if (!sl.isRegistered<AuthBloc>()) return null;
+            final session = sl<AuthBloc>().state.session;
+            if (session == null) return null;
+            return (tenantId: session.tenant.id, userId: session.user.id);
+          },
+        ),
+      )
       ..registerSingleton<SessionEvents>(SessionEvents(), dispose: (e) => e.dispose())
       ..registerSingleton<NetworkInfo>(networkInfo ?? ConnectivityNetworkInfo());
 

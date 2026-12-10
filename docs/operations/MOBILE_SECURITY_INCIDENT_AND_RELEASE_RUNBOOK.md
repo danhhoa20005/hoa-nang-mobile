@@ -39,7 +39,7 @@ Do tệp `INTERNAL_RELEASE_HANDOFF.md` từng xuất hiện trong lịch sử Gi
 - **Giấy phép & Ghi nhận bản quyền (License Attribution):**
   - Font chữ `Nunito`: **SIL Open Font License 1.1** (`assets/fonts/OFL.txt` đóng gói sẵn).
   - Flutter SDK, Material Icons, `dio`, `bloc`/`flutter_bloc`, `go_router`, `equatable`, `shared_preferences`, `flutter_secure_storage`, `firebase_core`/`firebase_messaging`: giấy phép thương mại tương thích (**BSD-3-Clause / MIT / Apache-2.0** — `0` gói GPL/AGPL copyleft lây nhiễm).
-- **Theo dõi Advisory (`GHSA-frr6-h895-5pxp`):** Đã ghi nhận trong quy tắc bảo mật dự án — không liên quan bề mặt tấn công hiện tại của Kindexa, giữ theo dõi khi nâng cấp Flutter SDK định kỳ.
+- **Theo dõi Advisory (`GHSA-frr6-h895-5pxp`):** Đã được khắc phục hoàn toàn bằng việc cố định toolchain **Flutter `3.47.9` / Dart `3.13.7`** (`>= 3.47.8 / 3.13.7`) và khóa sàn chống hạ cấp tự động qua `tools/verify_version_provenance.py`.
 
 ### 2.2. Nguồn gốc Bản dựng (`Provenance`), Attestation & Ruleset Khuyến nghị cho Tổ chức
 - Mọi bản build AAB trên `.github/workflows/mobile-release.yml` chạy cổng `tools/verify_version_provenance.py`, kiểm tra khớp tuyệt đối `git tag vX.Y.Z` ↔ `pubspec.yaml` ↔ `AppBuildInfo` ↔ Android/iOS, kiểm tra `check_16kb_elf.py` & `verify_distribution_channel.py --aab`, và xuất kèm `app-release.aab.sha256` + `release-provenance.json` (không chứa bí mật).
@@ -67,7 +67,7 @@ Do tệp `INTERNAL_RELEASE_HANDOFF.md` từng xuất hiện trong lịch sử Gi
    - **Giai đoạn 2 (Public Store Staged Rollout / Apple 7-day Phased Release):** `5%` (24h) → `20%` (48h) → `50%` (48h) → `100%`.
 2. **Nguyên tắc Phục hồi (Không hứa Downgrade Store, Không tạo Kill Switch vượt quyền Server):**
    - Google Play và Apple App Store **không hỗ trợ tự động hạ cấp (downgrade)** thiết bị người dùng đã cài bản mới về bản cũ.
-   - Khi phát hiện lỗi nghiêm trọng (`SEV-1` / `SEV-2`): **Halt Staged Rollout / Pause Phased Release ngay lập tức** trên Console → chuẩn bị bản **Forward-Fix** (tăng `buildNumber` `+7`, giữ tương thích ngược với `storage.schemaVersion = 2`) → chạy đủ cổng `run_quality_gates.sh --full` → nộp bản sửa khẩn cấp (Expedited Review trên iOS nếu cần).
+   - Khi phát hiện lỗi nghiêm trọng (`SEV-1` / `SEV-2`): **Halt Staged Rollout / Pause Phased Release ngay lập tức** trên Console → chuẩn bị bản **Forward-Fix** (tăng `buildNumber` lớn hơn bản hiện hành `+8`, giữ tương thích ngược với `storage.schemaVersion = 2`) → chạy đủ cổng `run_quality_gates.sh --full` → nộp bản sửa khẩn cấp (Expedited Review trên iOS nếu cần).
 
 ---
 

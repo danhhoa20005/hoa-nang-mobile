@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""OPS-05 Single-Source Version & Artifact Provenance Verifier for Kindexa.
+"""OPS-05 & KX-09/10/16 Single-Source Version & Artifact Provenance Verifier for Kindexa.
 
 Verifies parity across:
 1. mobile/pubspec.yaml (`version: <semver>+<build>`)
@@ -7,7 +7,11 @@ Verifies parity across:
 3. mobile/android/app/build.gradle.kts (`flutter.versionCode` / `flutter.versionName`, fail-closed signing)
 4. mobile/ios/Runner/Info.plist (`$(FLUTTER_BUILD_NAME)` / `$(FLUTTER_BUILD_NUMBER)`)
 5. Optional `--git-tag vX.Y.Z` (or `vX.Y.Z+N`) tag parity check for release CI.
-6. Optional `--emit-manifest <json_path>` with `--artifact <path>` SHA-256 provenance manifest.
+6. Optional `--artifact-kind ipa` validation ensuring a real signed `.ipa` archive (containing
+   `Payload/Runner.app/Info.plist`, `PrivacyInfo.xcprivacy`, and `embedded.mobileprovision`) rather
+   than an unsigned `Info.plist` (`KX-09`, `KX-16`).
+7. Optional `--emit-manifest <json_path>` with `--artifact <path>` SHA-256 provenance manifest,
+   recording truthful `storeUrlsValidated`, `artifactKind`, and `pushRemoteEnabled` (`KX-10`, `KX-16`).
 """
 
 from __future__ import annotations
@@ -17,10 +21,14 @@ import hashlib
 import ipaddress
 import json
 import pathlib
+import plistlib
 import re
+import shutil
 import subprocess
 import sys
+import tempfile
 import urllib.parse
+import zipfile
 
 PUBSPEC_VERSION_RE = re.compile(r"^version:\s*([0-9]+\.[0-9]+\.[0-9]+)\+([1-9][0-9]*)\s*$", re.MULTILINE)
 DART_APP_VERSION_RE = re.compile(
@@ -40,6 +48,7 @@ PBXPROJ_IOS_RE = re.compile(r"IPHONEOS_DEPLOYMENT_TARGET\s*=\s*([0-9]+\.[0-9]+)\
 MIN_FLUTTER_VERSION = (3, 47, 8)
 MIN_DART_VERSION = (3, 13, 7)
 EXPECTED_IOS_DEPLOYMENT_TARGET = "15.0"
+CANONICAL_BUNDLE_ID = "vn.kindexa.app"
 
 
 def parse_pubspec_version(pubspec_text: str) -> tuple[str, int]:
@@ -177,6 +186,51 @@ def validate_parity(
     return pub_ver, pub_build
 
 
+def validate_signed_ipa_archive(
+    ipa_path: pathlib.Path,
+    *,
+    expected_bundle_id: str,
+    expected_version: str,
+    expected_build: int,
+) -> None:
+    if ipa_path.suffix.lower() != ".ipa" or not zipfile.is_zipfile(ipa_path):
+        raise ValueError(f"Signed iOS artifact '{ipa_path.name}' must be a valid .ipa ZIP archive")
+    with zipfile.ZipFile(ipa_path, "r") as zf:
+        names = set(zf.namelist())
+        app_dirs = sorted(
+            {
+                n.split("/")[1]
+                for n in names
+                if n.startswith("Payload/") and len(n.split("/")) >= 3 and n.split("/")[1].endswith(".app")
+            }
+        )
+        if len(app_dirs) != 1:
+            raise ValueError(f"IPA '{ipa_path.name}' must contain exactly one Payload/*.app bundle (got {app_dirs})")
+        app_prefix = f"Payload/{app_dirs[0]}"
+        info_member = f"{app_prefix}/Info.plist"
+        privacy_member = f"{app_prefix}/PrivacyInfo.xcprivacy"
+        provision_member = f"{app_prefix}/embedded.mobileprovision"
+        code_sig_member = f"{app_prefix}/_CodeSignature/CodeResources"
+
+        for required_member in (info_member, privacy_member, provision_member, code_sig_member):
+            if required_member not in names:
+                raise ValueError(f"Signed IPA '{ipa_path.name}' missing required bundle member '{required_member}'")
+
+        info_data = plistlib.loads(zf.read(info_member))
+        got_bundle_id = str(info_data.get("CFBundleIdentifier", "")).strip()
+        got_short_ver = str(info_data.get("CFBundleShortVersionString", "")).strip()
+        got_build_ver = str(info_data.get("CFBundleVersion", "")).strip()
+        if got_bundle_id != expected_bundle_id:
+            raise ValueError(
+                f"IPA CFBundleIdentifier mismatch: expected '{expected_bundle_id}', got '{got_bundle_id}'"
+            )
+        if got_short_ver != expected_version or got_build_ver != str(expected_build):
+            raise ValueError(
+                f"IPA version mismatch: expected '{expected_version}+{expected_build}', "
+                f"got '{got_short_ver}+{got_build_ver}'"
+            )
+
+
 FORBIDDEN_HOST_SUFFIXES = (".invalid", ".local", ".internal", ".test", ".localhost", ".example")
 FORBIDDEN_EXACT_HOSTS = {"localhost", "example.com", "www.example.com", "example.org", "example.net"}
 
@@ -219,7 +273,11 @@ def validate_store_urls(
         "accountDeletionUrl": (
             validate_public_https_url("ACCOUNT_DELETION_URL", account_deletion_url)
             if account_deletion_applicable
-            else (validate_public_https_url("ACCOUNT_DELETION_URL", account_deletion_url) if (account_deletion_url or "").strip() else None)
+            else (
+                validate_public_https_url("ACCOUNT_DELETION_URL", account_deletion_url)
+                if (account_deletion_url or "").strip()
+                else None
+            )
         ),
     }
     return checked
@@ -246,10 +304,10 @@ def resolve_git_sha(mobile_root: pathlib.Path, explicit_sha: str | None) -> str:
 
 
 def run_self_test() -> int:
-    good_pub = "name: school_mobile\nversion: 0.2.4+6\n"
+    good_pub = "name: school_mobile\nversion: 0.3.0+8\n"
     good_dart = (
-        "static const String appVersion = String.fromEnvironment('APP_VERSION', defaultValue: '0.2.4');\n"
-        "static const int buildNumber = int.fromEnvironment('APP_BUILD_NUMBER', defaultValue: 6);\n"
+        "static const String appVersion = String.fromEnvironment('APP_VERSION', defaultValue: '0.3.0');\n"
+        "static const int buildNumber = int.fromEnvironment('APP_BUILD_NUMBER', defaultValue: 8);\n"
     )
     good_gradle = "versionCode = flutter.versionCode\nversionName = flutter.versionName\n"
     good_plist = "<string>$(FLUTTER_BUILD_NAME)</string><string>$(FLUTTER_BUILD_NUMBER)</string>"
@@ -259,17 +317,17 @@ def run_self_test() -> int:
         dart_text=good_dart,
         gradle_text=good_gradle,
         plist_text=good_plist,
-        git_tag="refs/tags/v0.2.4",
+        git_tag="refs/tags/v0.3.0",
     )
-    assert (ver, build) == ("0.2.4", 6)
+    assert (ver, build) == ("0.3.0", 8)
 
     bad_cases = [
-        ("drift_version", {"dart_text": good_dart.replace("0.2.4", "0.2.3")}),
-        ("drift_build", {"dart_text": good_dart.replace("defaultValue: 6", "defaultValue: 5")}),
+        ("drift_version", {"dart_text": good_dart.replace("0.3.0", "0.2.5")}),
+        ("drift_build", {"dart_text": good_dart.replace("defaultValue: 8", "defaultValue: 7")}),
         ("bad_tag", {"git_tag": "v0.2.5"}),
-        ("bad_tag_build", {"git_tag": "v0.2.4+9"}),
-        ("hardcoded_gradle", {"gradle_text": 'versionCode = 6\nversionName = "0.2.4"\n'}),
-        ("hardcoded_plist", {"plist_text": "<string>0.2.4</string><string>6</string>"}),
+        ("bad_tag_build", {"git_tag": "v0.3.0+9"}),
+        ("hardcoded_gradle", {"gradle_text": 'versionCode = 8\nversionName = "0.3.0"\n'}),
+        ("hardcoded_plist", {"plist_text": "<string>0.3.0</string><string>8</string>"}),
     ]
     for label, overrides in bad_cases:
         kwargs = {
@@ -277,7 +335,7 @@ def run_self_test() -> int:
             "dart_text": good_dart,
             "gradle_text": good_gradle,
             "plist_text": good_plist,
-            "git_tag": "v0.2.4+6",
+            "git_tag": "v0.3.0+8",
         }
         kwargs.update(overrides)
         try:
@@ -318,7 +376,7 @@ def run_self_test() -> int:
     print("PASS [verify_version_provenance --self-test]: Store URL gate 1/1 valid & 7/7 invalid fixtures verified.")
 
     good_sdk_kwargs = {
-        "pubspec_text": "name: school_mobile\nversion: 0.2.5+7\nenvironment:\n  sdk: ^3.13.7\n",
+        "pubspec_text": "name: school_mobile\nversion: 0.3.0+8\nenvironment:\n  sdk: ^3.13.7\n",
         "workflow_texts": {"mobile-quality-gates.yml": "flutter-version: '3.47.9'\n"},
         "podfile_text": "platform :ios, '15.0'\n",
         "pbxproj_text": "IPHONEOS_DEPLOYMENT_TARGET = 15.0;\nIPHONEOS_DEPLOYMENT_TARGET = 15.0;\n",
@@ -343,7 +401,54 @@ def run_self_test() -> int:
             return 1
         except ValueError:
             pass
-    print("PASS [verify_version_provenance --self-test]: GHSA-frr6-h895-5pxp SDK & iOS 15.0 floor 1/1 valid & 6/6 downgrade fixtures verified.")
+    print(
+        "PASS [verify_version_provenance --self-test]: GHSA-frr6-h895-5pxp SDK & iOS 15.0 floor "
+        "1/1 valid & 6/6 downgrade fixtures verified."
+    )
+
+    tmp = pathlib.Path(tempfile.mkdtemp(prefix="verify_ipa_prov_"))
+    try:
+        valid_ipa = tmp / "Kindexa.ipa"
+        info_bytes = plistlib.dumps(
+            {
+                "CFBundleIdentifier": CANONICAL_BUNDLE_ID,
+                "CFBundleShortVersionString": "0.3.0",
+                "CFBundleVersion": "8",
+            }
+        )
+        with zipfile.ZipFile(valid_ipa, "w") as zf:
+            zf.writestr("Payload/Runner.app/Info.plist", info_bytes)
+            zf.writestr("Payload/Runner.app/PrivacyInfo.xcprivacy", plistlib.dumps({"NSPrivacyTracking": False}))
+            zf.writestr("Payload/Runner.app/embedded.mobileprovision", b"provision-profile")
+            zf.writestr("Payload/Runner.app/_CodeSignature/CodeResources", b"signature")
+
+        validate_signed_ipa_archive(
+            valid_ipa,
+            expected_bundle_id=CANONICAL_BUNDLE_ID,
+            expected_version="0.3.0",
+            expected_build=8,
+        )
+
+        unsigned_ipa = tmp / "Unsigned.ipa"
+        with zipfile.ZipFile(unsigned_ipa, "w") as zf:
+            zf.writestr("Payload/Runner.app/Info.plist", info_bytes)
+            zf.writestr("Payload/Runner.app/PrivacyInfo.xcprivacy", plistlib.dumps({"NSPrivacyTracking": False}))
+
+        try:
+            validate_signed_ipa_archive(
+                unsigned_ipa,
+                expected_bundle_id=CANONICAL_BUNDLE_ID,
+                expected_version="0.3.0",
+                expected_build=8,
+            )
+            print("SELF-TEST FAIL: expected ValueError for unsigned IPA without mobileprovision", file=sys.stderr)
+            return 1
+        except ValueError:
+            pass
+    finally:
+        shutil.rmtree(tmp, ignore_errors=True)
+
+    print("PASS [verify_version_provenance --self-test]: Signed IPA archive gate 1/1 valid & 1/1 unsigned rejected.")
     return 0
 
 
@@ -353,10 +458,23 @@ def main() -> int:
     parser.add_argument("--git-tag", default=None, help="Optional release git tag (vX.Y.Z or refs/tags/vX.Y.Z).")
     parser.add_argument("--git-sha", default=None, help="Optional hex commit SHA.")
     parser.add_argument("--channel", default="store", choices=("store", "internal", "dev"))
+    parser.add_argument(
+        "--artifact-kind",
+        default="source-only",
+        choices=("source-only", "aab", "apk", "ipa", "unsigned-ios-bundle"),
+        help="Explicit artifact classification recorded in provenance manifest (KX-09 / KX-16).",
+    )
+    parser.add_argument("--expected-bundle-id", default=CANONICAL_BUNDLE_ID)
+    parser.add_argument("--fcm-enabled", default="false", choices=("true", "false"))
+    parser.add_argument("--fcm-prod-approved", default="false", choices=("true", "false"))
     parser.add_argument("--artifact", action="append", default=[], help="Artifact file(s) to hash into manifest.")
     parser.add_argument("--emit-manifest", default=None, help="Output path for non-secret JSON provenance manifest.")
-    parser.add_argument("--require-store-urls", action="store_true", help="Fail closed if Store legal/support URLs are missing or non-public HTTPS.")
-    parser.add_argument("--api-url", default=None, help="Production API_BASE_URL to validate when --require-store-urls is set.")
+    parser.add_argument(
+        "--require-store-urls",
+        action="store_true",
+        help="Fail closed if Store legal/support URLs are missing or non-public HTTPS.",
+    )
+    parser.add_argument("--api-url", default=None, help="Production API_BASE_URL to validate.")
     parser.add_argument("--privacy-url", default=None, help="Public HTTPS PRIVACY_POLICY_URL.")
     parser.add_argument("--terms-url", default=None, help="Public HTTPS TERMS_URL.")
     parser.add_argument("--support-url", default=None, help="Public HTTPS SUPPORT_URL.")
@@ -393,10 +511,11 @@ def main() -> int:
             if (mobile_root / ".github/workflows").is_dir()
             else mobile_root.parent / ".github/workflows"
         )
-        wf_texts = {
-            wf.name: wf.read_text(encoding="utf-8")
-            for wf in sorted(workflows_dir.glob("mobile-*.yml"))
-        } if workflows_dir.is_dir() else {}
+        wf_texts = (
+            {wf.name: wf.read_text(encoding="utf-8") for wf in sorted(workflows_dir.glob("mobile-*.yml"))}
+            if workflows_dir.is_dir()
+            else {}
+        )
         runtime_flutter, runtime_dart = detect_active_flutter_sdk()
         validate_sdk_and_platform_floor(
             pubspec_text=pubspec_text,
@@ -422,11 +541,14 @@ def main() -> int:
         return 1
 
     artifacts_meta = []
+    ipa_candidates: list[pathlib.Path] = []
     for art in args.artifact:
         art_path = pathlib.Path(art)
         if not art_path.is_file():
             print(f"FAIL [verify_version_provenance]: Missing artifact '{art}'", file=sys.stderr)
             return 1
+        if art_path.suffix.lower() == ".ipa":
+            ipa_candidates.append(art_path)
         artifacts_meta.append(
             {
                 "file": art_path.name,
@@ -435,13 +557,34 @@ def main() -> int:
             }
         )
 
+    if args.artifact_kind == "ipa":
+        if not ipa_candidates:
+            print("FAIL [verify_version_provenance]: --artifact-kind ipa requires a signed .ipa artifact", file=sys.stderr)
+            return 1
+        try:
+            for ipa_file in ipa_candidates:
+                validate_signed_ipa_archive(
+                    ipa_file,
+                    expected_bundle_id=args.expected_bundle_id,
+                    expected_version=ver,
+                    expected_build=build,
+                )
+        except ValueError as exc:
+            print(f"FAIL [verify_version_provenance]: {exc}", file=sys.stderr)
+            return 1
+
     if args.emit_manifest:
         manifest = {
-            "applicationId": "vn.kindexa.app",
+            "applicationId": args.expected_bundle_id,
             "appVersion": ver,
             "buildNumber": build,
             "fullVersion": f"{ver}+{build}",
             "channel": args.channel,
+            "artifactKind": args.artifact_kind,
+            "isSignedStorePackage": args.artifact_kind in ("aab", "ipa"),
+            "pushRemoteEnabled": args.fcm_enabled == "true" and args.fcm_prod_approved == "true",
+            "fcmEnabled": args.fcm_enabled == "true",
+            "fcmProdApproved": args.fcm_prod_approved == "true",
             "gitSha": git_sha,
             "gitTag": args.git_tag or None,
             "flutterVersion": runtime_flutter,

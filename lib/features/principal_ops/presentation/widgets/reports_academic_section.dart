@@ -25,9 +25,12 @@ class ReportsClassQualitySection extends StatelessWidget {
 
   final ClassQualityReport? report;
 
-  double _parseRate(String label) {
-    final cleaned = label.replaceAll(RegExp(r'[^0-9.]'), '');
-    return (double.tryParse(cleaned) ?? 0).clamp(0, 100);
+  static String _formatMeanPercent(double value) {
+    final rounded = value.roundToDouble();
+    if ((value - rounded).abs() < 0.05) {
+      return '${value.round()}%';
+    }
+    return '${value.toStringAsFixed(1)}%';
   }
 
   @override
@@ -37,10 +40,26 @@ class ReportsClassQualitySection extends StatelessWidget {
       return PrincipalEmptyQueueCard(message: l10n.prinEmptyClassQuality);
     }
     final classes = report!.classes;
-    final avgRate =
-        classes.map((c) => _parseRate(c.attendanceRateLabel)).fold<double>(0, (a, b) => a + b) / classes.length;
+    final knownClasses = [
+      for (final cls in classes)
+        if (cls.resolvedAttendanceRate != null) cls,
+    ];
+    final double? avgRate = knownClasses.isEmpty
+        ? null
+        : knownClasses.fold<double>(0.0, (sum, c) => sum + c.resolvedAttendanceRate!) / knownClasses.length;
+    final avgValueText = avgRate == null ? l10n.prinInsufficientDataShort : _formatMeanPercent(avgRate);
+    final startDisplay = Formatters.dateKeyDisplay(report!.startDate);
+    final endDisplay = Formatters.dateKeyDisplay(report!.endDate);
+    final hasPartialMissingRates = knownClasses.length < classes.length;
+    final includedDeltaText = hasPartialMissingRates
+        ? l10n.prinClassesIncludedCount(knownClasses.length, classes.length)
+        : l10n.prinCountClasses(classes.length);
+    final attendanceCaption = hasPartialMissingRates
+        ? l10n.prinAvgAttendanceBasisNote(knownClasses.length, classes.length, startDisplay, endDisplay)
+        : l10n.prinAvgAttendanceCaption(startDisplay, endDisplay);
+
     final totalCare = classes.fold<int>(0, (sum, c) => sum + c.totalCareReports);
-    final maxCare = math.max(1, classes.map((c) => c.totalCareReports).fold<int>(0, math.max));
+    final maxCare = classes.map((c) => c.totalCareReports).fold<int>(0, math.max);
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -50,13 +69,10 @@ class ReportsClassQualitySection extends StatelessWidget {
             LucianPeriodSeries(
               key: 'attendance',
               label: l10n.prinStatAttendanceRate,
-              caption: l10n.prinAvgAttendanceCaption(
-                Formatters.dateKeyDisplay(report!.startDate),
-                Formatters.dateKeyDisplay(report!.endDate),
-              ),
-              valueText: '${avgRate.round()}%',
-              deltaText: l10n.prinCountClasses(classes.length),
-              points: classes.map((c) => (_parseRate(c.attendanceRateLabel) / 100).clamp(0.08, 1.0)).toList(),
+              caption: attendanceCaption,
+              valueText: avgValueText,
+              deltaText: includedDeltaText,
+              points: [for (final c in knownClasses) c.resolvedAttendanceRate! / 100.0],
             ),
             LucianPeriodSeries(
               key: 'care',
@@ -64,25 +80,29 @@ class ReportsClassQualitySection extends StatelessWidget {
               caption: l10n.prinCareLogCaption,
               valueText: l10n.prinDaysCount(totalCare),
               deltaText: l10n.prinCountFlaggedNotes(classes.fold<int>(0, (s, c) => s + c.flaggedNotesCount)),
-              points: classes.map((c) => (c.totalCareReports / maxCare).clamp(0.08, 1.0)).toList(),
+              points: [for (final c in classes) maxCare <= 0 ? 0.0 : (c.totalCareReports / maxCare)],
             ),
           ],
         ),
         const SizedBox(height: AppSpacing.sm),
-        LucianMorphBarChart(
-          title: l10n.prinClassAttendanceChartTitle,
-          summaryValueText: '${avgRate.round()}%',
-          bars: [
-            for (final cls in classes.take(7))
-              LucianBarDatum(
-                shortLabel: cls.className.replaceFirst(l10n.prinClassPrefixStrip, ''),
-                fullLabel: cls.className,
-                value: _parseRate(cls.attendanceRateLabel),
-                formattedValue: cls.attendanceRateLabel,
-                deltaText: l10n.prinCountChildren(cls.totalEnrolled),
-              ),
-          ],
-        ),
+        if (knownClasses.isEmpty)
+          AppNoticeBanner(tone: StatusTone.info, message: l10n.prinNoAttendanceRateBars)
+        else
+          LucianMorphBarChart(
+            title: l10n.prinClassAttendanceChartTitle,
+            summaryValueText: avgValueText,
+            summaryDeltaText: hasPartialMissingRates ? includedDeltaText : null,
+            bars: [
+              for (final cls in knownClasses.take(7))
+                LucianBarDatum(
+                  shortLabel: cls.className.replaceFirst(l10n.prinClassPrefixStrip, ''),
+                  fullLabel: cls.className,
+                  value: cls.resolvedAttendanceRate!,
+                  formattedValue: cls.attendanceRateLabel,
+                  deltaText: l10n.prinCountChildren(cls.totalEnrolled),
+                ),
+            ],
+          ),
         AppSectionHeader(title: l10n.prinClassQualityDetailHeader(classes.length), topPadding: AppSpacing.md),
         LucianAccordion(
           initialOpenIndex: 0,
@@ -91,7 +111,11 @@ class ReportsClassQualitySection extends StatelessWidget {
               LucianAccordionItem(
                 title: cls.className,
                 subtitle: l10n.prinClassQualityRowSub(cls.totalEnrolled, cls.schoolDaysCount),
-                trailingBadge: AppStatusChip(label: cls.attendanceRateLabel, tone: StatusTone.primary, dense: true),
+                trailingBadge: AppStatusChip(
+                  label: cls.resolvedAttendanceRate == null ? l10n.prinInsufficientDataShort : cls.attendanceRateLabel,
+                  tone: cls.resolvedAttendanceRate == null ? StatusTone.neutral : StatusTone.primary,
+                  dense: true,
+                ),
                 body: Column(
                   children: [
                     PrincipalKeyValueRow(

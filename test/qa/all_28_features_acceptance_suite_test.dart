@@ -637,7 +637,41 @@ void main() {
         verifyNever(() => mockRepo.directHandover(any()));
         verify(() => mockRepo.confirmPickup(any())).called(1);
 
-        // Reconciling via refresh clears unknownOutcome and allows subsequent confirmed write.
+        // Only the confirmed original target in both read sources releases the lock.
+        when(
+          () => mockRepo.getPickupRoster(
+            classroomId: any(named: 'classroomId'),
+            pickupDate: any(named: 'pickupDate'),
+            cancellation: any(named: 'cancellation'),
+          ),
+        ).thenAnswer(
+          (_) async => const Result.success(
+            GuardPickupRoster(
+              classroomId: 'cls-1',
+              classroomName: 'Mầm 1',
+              pickupDate: '2026-12-09',
+              totalStudents: 1,
+              presentCount: 1,
+              departedCount: 1,
+              waitingCount: 0,
+              items: [
+                GuardPickupRosterItem(
+                  studentId: 'stu-1',
+                  fullName: 'Bé Nguyễn Gia Bảo',
+                  departed: true,
+                  confirmedPickupId: 'pu-1',
+                ),
+              ],
+            ),
+          ),
+        );
+        when(
+          () => mockRepo.getScheduledPickups(
+            pickupDate: any(named: 'pickupDate'),
+            classroomId: any(named: 'classroomId'),
+            cancellation: any(named: 'cancellation'),
+          ),
+        ).thenAnswer((_) async => const Result.success([_sampleConfirmedPickup]));
         when(() => mockRepo.confirmPickup(any())).thenAnswer((_) async => const Result.success(_sampleConfirmedPickup));
         bloc.add(const GuardGateRefreshed());
         await Future<void>.delayed(const Duration(milliseconds: 20));
@@ -797,6 +831,7 @@ void main() {
             status: LoadStatus.success,
             segment: GuardGateSegment.classroomRoster,
             dateKey: '2026-12-09',
+            todayKey: '2026-12-09',
             classrooms: [_sampleGuardClassroom],
             selectedClassroomId: 'cls-1',
             roster: _samplePickupRoster,
@@ -807,7 +842,7 @@ void main() {
           _wrapTestApp(
             BlocProvider<GuardGatePickupBloc>.value(
               value: gateBloc,
-              child: GuardGatePickupView(key: UniqueKey()),
+              child: GuardGatePickupView(key: UniqueKey(), clock: () => _fixedClock),
             ),
             locale: const Locale('vi'),
             brightness: Brightness.light,
@@ -824,6 +859,7 @@ void main() {
             status: LoadStatus.success,
             segment: GuardGateSegment.classroomRoster,
             dateKey: '2026-12-09',
+            todayKey: '2026-12-09',
             classrooms: [_sampleGuardClassroom],
             selectedClassroomId: 'cls-1',
             roster: _samplePickupRoster,
@@ -834,7 +870,7 @@ void main() {
           _wrapTestApp(
             BlocProvider<GuardGatePickupBloc>.value(
               value: gateBloc,
-              child: GuardGatePickupView(key: UniqueKey()),
+              child: GuardGatePickupView(key: UniqueKey(), clock: () => _fixedClock),
             ),
             locale: const Locale('vi'),
             brightness: Brightness.light,
@@ -943,7 +979,9 @@ void main() {
         final gateBloc = _MockGuardGatePickupBloc();
         when(() => logsBloc.state).thenReturn(const GuardLogsState(status: LoadStatus.success));
         when(() => safetyBloc.state).thenReturn(const GuardSafetyState(status: LoadStatus.success));
-        when(() => gateBloc.state).thenReturn(const GuardGatePickupState(status: LoadStatus.success));
+        when(() => gateBloc.state).thenReturn(
+          const GuardGatePickupState(status: LoadStatus.success, dateKey: '2026-12-09', todayKey: '2026-12-09'),
+        );
 
         late BuildContext hostCtx;
         await tester.pumpWidget(

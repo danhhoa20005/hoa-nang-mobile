@@ -394,15 +394,26 @@ class StudentDetail extends Equatable {
 
 /// Trang danh sách học sinh có phân trang.
 class StudentPage extends Equatable {
-  const StudentPage({required this.items, required this.page, required this.hasMore, required this.total});
+  const StudentPage({
+    required this.items,
+    required this.page,
+    required this.hasMore,
+    required this.total,
+    this.paginationVerified = false,
+  });
 
   final List<StudentSummary> items;
   final int page;
   final bool hasMore;
   final int total;
 
+  /// Metadata phân trang hiện diện và hợp lệ trước khi áp dụng giá trị dự phòng.
+  /// Bắt buộc khi dùng tính đầy đủ của danh sách để đối soát thao tác ghi chưa xác nhận.
+  /// Cờ kiểm chứng chỉ có trong ứng dụng, không được gửi lên API.
+  final bool paginationVerified;
+
   @override
-  List<Object?> get props => [items, page, hasMore, total];
+  List<Object?> get props => [items, page, hasMore, total, paginationVerified];
 }
 
 /// Dữ liệu đầu vào khi giáo viên thêm học sinh vào lớp phụ trách (`POST /students`).

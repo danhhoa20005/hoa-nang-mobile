@@ -6,6 +6,7 @@ import '../../../../core/bloc/load_status.dart';
 import '../../../../core/errors/failure.dart';
 import '../../../../core/result/cancellation.dart';
 import '../../../../core/result/result.dart';
+import '../../../../core/storage/pending_write_marker_tracker.dart';
 import '../../../../l10n/gen/pure_l10n.dart';
 import '../../domain/entities/accounting_inputs.dart';
 import '../../domain/entities/accounting_period.dart';
@@ -20,8 +21,9 @@ part 'accountant_tuition_state.dart';
 /// SECURITY: Không cập nhật số tiền lạc quan (optimistic update); mọi ghi nhận
 /// thanh toán, điều chỉnh hay hoàn phí đều chờ server xác nhận rồi tải lại sổ.
 class AccountantTuitionBloc extends Bloc<AccountantTuitionEvent, AccountantTuitionState> {
-  AccountantTuitionBloc(this._repo, {AccountingMonth? initialMonth})
-    : super(AccountantTuitionState(month: initialMonth)) {
+  AccountantTuitionBloc(this._repo, {AccountingMonth? initialMonth, ScopedPendingWriteTracker? pendingWriteTracker})
+    : _pendingTracker = pendingWriteTracker,
+      super(AccountantTuitionState(month: initialMonth)) {
     on<AccountantTuitionScopeLoadEvent>(_onScopeLoad, transformer: restartable());
     on<AccountantTuitionUiStateEvent>(
       (e, emit) => emit(switch (e) {
@@ -41,10 +43,14 @@ class AccountantTuitionBloc extends Bloc<AccountantTuitionEvent, AccountantTuiti
   }
 
   final AccountingOpsRepository _repo;
+  final ScopedPendingWriteTracker? _pendingTracker;
   Cancellation? _loadCancel;
   Cancellation? _invoicesCancel;
   Cancellation? _paymentsCancel;
   Cancellation? _receiptCancel;
+  bool _writeInFlight = false;
+  bool _hydratedMarker = false;
+  ({AccountingMonth month, String? classroomId})? _pendingWriteScope;
 
   @override
   Future<void> close() {
@@ -62,12 +68,30 @@ class AccountantTuitionBloc extends Bloc<AccountantTuitionEvent, AccountantTuiti
     };
   }
 
+  Future<void> _hydratePendingMarkerOnce(Emitter<AccountantTuitionState> emit) async {
+    if (_hydratedMarker) return;
+    _hydratedMarker = true;
+    final tracker = _pendingTracker;
+    if (tracker == null || state.pendingPayment != null || state.restoredPendingMarker != null) return;
+    final marker = await tracker.read(PendingWriteDomain.tuition);
+    if (marker == null || emit.isDone) return;
+    emit(
+      state.copyWith(
+        restoredPendingMarker: marker,
+        restoredMarkerReadSucceeded: false,
+        writeRecoveryFailure: state.writeRecoveryFailure ?? const TimeoutFailure(isMutation: true),
+      ),
+    );
+  }
+
   Future<void> _startMonthLoad(
     Emitter<AccountantTuitionState> emit,
     AccountingMonth month, {
     bool loadClassrooms = false,
     bool clearPreview = false,
   }) async {
+    await _hydratePendingMarkerOnce(emit);
+    if (emit.isDone) return;
     final clearMonthData = clearPreview || month != state.month;
     emit(
       state.copyWith(
@@ -84,7 +108,6 @@ class AccountantTuitionBloc extends Bloc<AccountantTuitionEvent, AccountantTuiti
         clearFailure: true,
         clearPartialFailure: true,
         clearSubmitFailure: true,
-        clearWriteRecoveryFailure: true,
         clearBulkPreview: clearPreview,
       ),
     );
@@ -92,6 +115,18 @@ class AccountantTuitionBloc extends Bloc<AccountantTuitionEvent, AccountantTuiti
   }
 
   Future<void> _onRefreshed(AccountantTuitionRefreshed event, Emitter<AccountantTuitionState> emit) async {
+    if (_writeInFlight) return;
+    await _hydratePendingMarkerOnce(emit);
+    if (emit.isDone) return;
+    final pending = state.pendingPayment;
+    final restored = state.restoredPendingMarker;
+    final verifyInvoiceId =
+        pending?.invoiceId ??
+        (restored?.operationKind == 'record_payment' && restored!.targetId.isNotEmpty ? restored.targetId : null);
+    if (verifyInvoiceId != null && !event.loadMoreInvoices) {
+      await _onPaymentsLoaded(AccountantTuitionPaymentsLoaded(verifyInvoiceId), emit);
+      if (emit.isDone) return;
+    }
     if (event.loadMoreInvoices) {
       if (state.loadingMoreInvoices || !state.hasMoreInvoices) return;
       emit(state.copyWith(loadingMoreInvoices: true, clearSubmitFailure: true));
@@ -161,6 +196,9 @@ class AccountantTuitionBloc extends Bloc<AccountantTuitionEvent, AccountantTuiti
     _loadCancel?.cancel();
     _invoicesCancel?.cancel();
     final c = _loadCancel = Cancellation();
+    final requestedScope = (month: month, classroomId: state.classroomFilter);
+    final pendingPayment = state.pendingPayment;
+    final recoveryAtRequest = state.writeRecoveryFailure;
     final apiStatus = state.statusFilter == 'overdue' ? null : state.statusFilter;
     final futures = await (
       _repo.getAccountingPeriod(month.monthKey, cancellation: c),
@@ -202,6 +240,41 @@ class AccountantTuitionBloc extends Bloc<AccountantTuitionEvent, AccountantTuiti
       return;
     }
 
+    // GET danh sách thu không chứng minh khoản thu timeout đã hoàn tất.
+    // Với khoản thu, giữ payload/key và chỉ cho phép người dùng gửi lại đúng
+    // yêu cầu cũ theo hợp đồng Idempotency-Key hiện có sau GET đúng hóa đơn.
+    final restoredAtRequest = state.restoredPendingMarker;
+    var clearRestored = false;
+    bool? nextRestoredReadOk;
+    if (restoredAtRequest != null && identical(restoredAtRequest, state.restoredPendingMarker)) {
+      final sameMonth = restoredAtRequest.scopeKey.isEmpty || restoredAtRequest.scopeKey == month.monthKey;
+      final refundVerified =
+          restoredAtRequest.operationKind == 'pay_refund' &&
+          restoredAtRequest.targetId.isNotEmpty &&
+          (refundRes.valueOrNull?.any((r) => r.id == restoredAtRequest.targetId && r.status == 'paid') ?? false);
+      if (sameMonth && refundVerified && !restoredAtRequest.storageCorrupted) {
+        await _pendingTracker?.clear(PendingWriteDomain.tuition);
+        if (emit.isDone || c.isCancelled) return;
+        clearRestored = true;
+        nextRestoredReadOk = false;
+      } else if (sameMonth &&
+          failures.isEmpty &&
+          !restoredAtRequest.storageCorrupted &&
+          restoredAtRequest.operationKind != 'record_payment') {
+        nextRestoredReadOk = true;
+      }
+    }
+
+    final reconciled =
+        clearRestored ||
+        (pendingPayment == null &&
+            restoredAtRequest == null &&
+            recoveryAtRequest != null &&
+            identical(recoveryAtRequest, state.writeRecoveryFailure) &&
+            failures.isEmpty &&
+            _pendingWriteScope == requestedScope);
+    if (reconciled) _pendingWriteScope = null;
+
     final pageData = invRes.valueOrNull;
     final rawInvoices = invRes.isSuccess ? (pageData?.items ?? const <AccountantInvoice>[]) : state.invoices;
     final filtered = state.statusFilter == 'overdue'
@@ -226,7 +299,10 @@ class AccountantTuitionBloc extends Bloc<AccountantTuitionEvent, AccountantTuiti
         refundRequests: refundRes.valueOrNull ?? state.refundRequests,
         lastUpdated: DateTime.now(),
         clearFailure: true,
-        clearWriteRecoveryFailure: true,
+        clearWriteRecoveryFailure: reconciled,
+        clearPendingPayment: reconciled && pendingPayment == null,
+        clearRestoredPendingMarker: clearRestored,
+        restoredMarkerReadSucceeded: nextRestoredReadOk,
         partialFailure: partial,
         clearPartialFailure: partial == null,
       ),
@@ -252,14 +328,7 @@ class AccountantTuitionBloc extends Bloc<AccountantTuitionEvent, AccountantTuiti
     }
     res.fold(
       (f) {
-        emit(
-          state.copyWith(
-            status: LoadStatus.success,
-            loadingMoreInvoices: false,
-            submitStatus: SubmitStatus.failure,
-            submitFailure: f,
-          ),
-        );
+        emit(state.copyWith(status: LoadStatus.success, loadingMoreInvoices: false, partialFailure: f));
       },
       (pageData) {
         final incoming = state.statusFilter == 'overdue'
@@ -286,63 +355,159 @@ class AccountantTuitionBloc extends Bloc<AccountantTuitionEvent, AccountantTuiti
     );
   }
 
-  Future<void> _runOk<T>(Emitter<AccountantTuitionState> emit, Future<Result<T>> Function() action, String msg) {
-    return _runMutation(emit, () async => (await action()).map((_) => msg));
+  Future<void> _runOk<T>(
+    Emitter<AccountantTuitionState> emit,
+    Future<Result<T>> Function() action,
+    String msg, {
+    RecordPaymentInput? paymentInput,
+    String operationKind = 'tuition_write',
+    String targetId = '',
+    String idempotencyKey = '',
+    bool replayPending = false,
+  }) {
+    return _runMutation(
+      emit,
+      () async => (await action()).map((_) => msg),
+      paymentInput: paymentInput,
+      operationKind: operationKind,
+      targetId: targetId,
+      idempotencyKey: idempotencyKey,
+      replayPending: replayPending,
+    );
   }
 
   Future<void> _runMutation(
     Emitter<AccountantTuitionState> emit,
     Future<Result<String>> Function() action, {
     bool clearPreview = false,
+    RecordPaymentInput? paymentInput,
+    String operationKind = 'tuition_write',
+    String targetId = '',
+    String idempotencyKey = '',
+    bool replayPending = false,
   }) async {
+    final allowedReplay =
+        replayPending &&
+        paymentInput != null &&
+        identical(paymentInput, state.pendingPayment) &&
+        state.pendingPaymentReadSucceeded &&
+        paymentInput.idempotencyKey?.trim().isNotEmpty == true;
+    if (_writeInFlight || (!state.canMutate && !allowedReplay)) return;
+    _writeInFlight = true;
+    _loadCancel?.cancel();
+    _invoicesCancel?.cancel();
+    _pendingWriteScope = (month: state.month, classroomId: state.classroomFilter);
+    await _pendingTracker?.record(
+      domain: PendingWriteDomain.tuition,
+      operationKind: paymentInput != null ? 'record_payment' : operationKind,
+      targetId: paymentInput?.invoiceId ?? targetId,
+      scopeKey: state.month.monthKey,
+      idempotencyKey: paymentInput?.idempotencyKey ?? idempotencyKey,
+    );
+    if (emit.isDone) {
+      _writeInFlight = false;
+      return;
+    }
     emit(
       state.copyWith(
         submitStatus: SubmitStatus.submitting,
         clearSubmitFailure: true,
-        clearWriteRecoveryFailure: true,
+        pendingPayment: paymentInput,
+        pendingPaymentReadSucceeded: false,
+        clearPendingPayment: paymentInput == null,
         clearFeedback: true,
       ),
     );
-    final res = await action();
-    if (emit.isDone) return;
-    await res.fold(
-      (f) async {
-        final isRecovery = f is TimeoutFailure || f is NetworkFailure || f is ConflictFailure;
-        emit(
-          state.copyWith(
-            submitStatus: SubmitStatus.failure,
-            submitFailure: f,
-            writeRecoveryFailure: isRecovery ? f : null,
-            clearWriteRecoveryFailure: !isRecovery,
-          ),
-        );
-      },
-      (msg) async {
-        emit(state.copyWith(submitStatus: SubmitStatus.success, feedbackMessage: msg, clearBulkPreview: clearPreview));
-        await _loadAll(emit, month: state.month);
-        if (emit.isDone) return;
-        emit(state.copyWith(submitStatus: SubmitStatus.idle));
-      },
-    );
+    try {
+      final res = await action();
+      if (emit.isDone) return;
+      await res.fold(
+        (f) async {
+          final isUnknown = f is TimeoutFailure || f is NetworkFailure || f is MalformedResponseFailure;
+          final isRecovery = isUnknown || f is ConflictFailure;
+          if (!isUnknown) {
+            await _pendingTracker?.clear(PendingWriteDomain.tuition);
+          }
+          if (!isRecovery) _pendingWriteScope = null;
+          if (emit.isDone) return;
+          emit(
+            state.copyWith(
+              submitStatus: SubmitStatus.failure,
+              submitFailure: f,
+              writeRecoveryFailure: isRecovery ? f : null,
+              clearWriteRecoveryFailure: !isRecovery,
+              clearPendingPayment: !isUnknown,
+            ),
+          );
+        },
+        (msg) async {
+          _pendingWriteScope = null;
+          await _pendingTracker?.clear(PendingWriteDomain.tuition);
+          if (emit.isDone) return;
+          emit(
+            state.copyWith(
+              submitStatus: SubmitStatus.success,
+              feedbackMessage: msg,
+              clearBulkPreview: clearPreview,
+              clearPendingPayment: true,
+              clearRestoredPendingMarker: true,
+              clearWriteRecoveryFailure: true,
+              pendingPaymentReadSucceeded: false,
+              restoredMarkerReadSucceeded: false,
+            ),
+          );
+          await _loadAll(emit, month: state.month);
+          if (emit.isDone) return;
+          emit(state.copyWith(submitStatus: SubmitStatus.idle));
+        },
+      );
+    } finally {
+      _writeInFlight = false;
+    }
   }
 
   Future<void> _onBulkPreviewed(AccountantTuitionBulkPreviewed event, Emitter<AccountantTuitionState> emit) async {
+    if (!state.canMutate || _writeInFlight) return;
     final requestedPeriod = event.input.period;
     emit(state.copyWith(bulkPreviewLoading: true, clearSubmitFailure: true));
     final res = await _repo.previewBulkTuition(event.input);
     if (emit.isDone || requestedPeriod != state.month.periodKey) return;
     res.fold(
-      (f) => emit(state.copyWith(bulkPreviewLoading: false, submitStatus: SubmitStatus.failure, submitFailure: f)),
+      (f) => emit(state.copyWith(bulkPreviewLoading: false, partialFailure: f)),
       (preview) => emit(state.copyWith(bulkPreviewLoading: false, bulkPreview: preview)),
     );
   }
 
   Future<void> _onInvoiceWrite(AccountantTuitionInvoiceWriteEvent event, Emitter<AccountantTuitionState> emit) {
     return switch (event) {
+      AccountantTuitionRestoredMarkerReconciled() => () async {
+        if (_writeInFlight || state.restoredPendingMarker == null || !state.restoredMarkerReadSucceeded) return;
+        await _pendingTracker?.clear(PendingWriteDomain.tuition);
+        if (emit.isDone) return;
+        emit(
+          state.copyWith(
+            clearRestoredPendingMarker: true,
+            restoredMarkerReadSucceeded: false,
+            clearWriteRecoveryFailure: state.pendingPayment == null,
+            clearSubmitFailure: true,
+          ),
+        );
+      }(),
+      AccountantTuitionPendingPaymentRetried() =>
+        state.pendingPayment == null
+            ? Future<void>.value()
+            : _runOk(
+                emit,
+                () => _repo.recordPayment(state.pendingPayment!),
+                PureL10n.pAcctPaymentRecordedSuccess(),
+                paymentInput: state.pendingPayment,
+                replayPending: true,
+              ),
       AccountantTuitionPaymentRecorded(:final input) => _runOk(
         emit,
         () => _repo.recordPayment(input),
         PureL10n.pAcctPaymentRecordedSuccess(),
+        paymentInput: input,
       ),
       AccountantTuitionAdjusted(:final input) => _runOk(
         emit,
@@ -391,22 +556,51 @@ class AccountantTuitionBloc extends Bloc<AccountantTuitionEvent, AccountantTuiti
         emit,
         () => _repo.payRefundRequest(input),
         PureL10n.pAcctRefundPaidSuccess(),
+        operationKind: 'pay_refund',
+        targetId: input.refundId,
+        idempotencyKey: input.idempotencyKey ?? '',
       ),
     };
   }
 
   Future<void> _onPaymentsLoaded(AccountantTuitionPaymentsLoaded event, Emitter<AccountantTuitionState> emit) async {
-    emit(state.copyWith(paymentsStatus: LoadStatus.loading, invoicePayments: const [], clearReceipt: true));
+    if (_writeInFlight) return;
+    final pending = state.pendingPayment;
+    final restored = state.restoredPendingMarker;
+    final verifyingPending = pending != null && pending.invoiceId == event.invoiceId;
+    final verifyingRestored =
+        restored != null &&
+        !restored.storageCorrupted &&
+        restored.operationKind == 'record_payment' &&
+        restored.targetId == event.invoiceId;
+    emit(
+      state.copyWith(
+        paymentsStatus: LoadStatus.loading,
+        invoicePayments: const [],
+        clearReceipt: true,
+        pendingPaymentReadSucceeded: verifyingPending ? false : null,
+        restoredMarkerReadSucceeded: verifyingRestored ? false : null,
+      ),
+    );
     _paymentsCancel?.cancel();
     final c = _paymentsCancel = Cancellation();
     final res = await _repo.getInvoicePayments(event.invoiceId, cancellation: c);
     if (emit.isDone || c.isCancelled || res.failureOrNull is CancelledFailure) return;
-    res.fold(
-      (f) => emit(state.copyWith(paymentsStatus: LoadStatus.failure, submitFailure: f)),
-      (items) => emit(
-        state.copyWith(paymentsStatus: items.isEmpty ? LoadStatus.empty : LoadStatus.success, invoicePayments: items),
-      ),
-    );
+    res.fold((f) => emit(state.copyWith(paymentsStatus: LoadStatus.failure, submitFailure: f)), (items) {
+      final scopeMatches = items.every((item) => item.invoiceId == event.invoiceId && item.id.isNotEmpty);
+      emit(
+        state.copyWith(
+          paymentsStatus: items.isEmpty ? LoadStatus.empty : LoadStatus.success,
+          invoicePayments: items,
+          pendingPaymentReadSucceeded: verifyingPending && identical(pending, state.pendingPayment)
+              ? scopeMatches
+              : null,
+          restoredMarkerReadSucceeded: verifyingRestored && identical(restored, state.restoredPendingMarker)
+              ? scopeMatches
+              : null,
+        ),
+      );
+    });
   }
 
   Future<void> _onReceiptLoaded(AccountantTuitionReceiptLoaded event, Emitter<AccountantTuitionState> emit) async {

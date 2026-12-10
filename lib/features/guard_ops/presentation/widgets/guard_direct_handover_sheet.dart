@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../../app/theme/app_tokens.dart';
 import '../../../../core/localization/l10n.dart';
@@ -17,18 +18,36 @@ Future<void> showGuardDirectHandoverSheet(
   required GuardPickupRosterItem item,
   String defaultOtpId = '',
 }) {
+  final expectedDateKey = bloc.state.dateKey;
   return showAppBottomSheet<void>(
     context,
-    builder: (_) => _DirectHandoverSheetBody(bloc: bloc, item: item, defaultOtpId: defaultOtpId),
+    builder: (_) => BlocBuilder<GuardGatePickupBloc, GuardGatePickupState>(
+      bloc: bloc,
+      builder: (context, state) => _DirectHandoverSheetBody(
+        bloc: bloc,
+        item: item,
+        defaultOtpId: defaultOtpId,
+        expectedDateKey: expectedDateKey,
+        canWrite: state.canMutate() && state.dateKey == expectedDateKey,
+      ),
+    ),
   );
 }
 
 class _DirectHandoverSheetBody extends StatefulWidget {
-  const _DirectHandoverSheetBody({required this.bloc, required this.item, required this.defaultOtpId});
+  const _DirectHandoverSheetBody({
+    required this.bloc,
+    required this.item,
+    required this.defaultOtpId,
+    required this.expectedDateKey,
+    required this.canWrite,
+  });
 
   final GuardGatePickupBloc bloc;
   final GuardPickupRosterItem item;
   final String defaultOtpId;
+  final String expectedDateKey;
+  final bool canWrite;
 
   @override
   State<_DirectHandoverSheetBody> createState() => _DirectHandoverSheetBodyState();
@@ -83,6 +102,7 @@ class _DirectHandoverSheetBodyState extends State<_DirectHandoverSheetBody> {
   bool get _hasValidPicker => _manualMode ? _nameCtrl.text.trim().length >= 2 : _selectedOption != null;
 
   bool get _canSubmit =>
+      widget.canWrite &&
       _hasValidPicker &&
       _identityVerified &&
       (!_requiresPhoto || _photoCompared) &&
@@ -213,6 +233,7 @@ class _DirectHandoverSheetBodyState extends State<_DirectHandoverSheetBody> {
                 : () {
                     widget.bloc.add(
                       GuardGateDirectHandoverSubmitted(
+                        expectedDateKey: widget.expectedDateKey,
                         studentId: widget.item.studentId,
                         studentName: widget.item.fullName,
                         identityVerified: _identityVerified,

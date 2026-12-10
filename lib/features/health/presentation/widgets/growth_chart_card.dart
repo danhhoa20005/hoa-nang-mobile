@@ -12,10 +12,12 @@ import '../../../students/domain/entities/student.dart';
 
 enum _GrowthMetric { height, weight }
 
-/// Biểu đồ tăng trưởng đơn giản vẽ bằng [CustomPainter], không dùng package ngoài.
-///
-/// NOTE: Chỉ hiển thị nguyên trạng số liệu chiều cao/cân nặng theo thời gian;
-/// tuyệt đối không tính hay đưa ra chẩn đoán/đánh giá y tế tự động.
+/// Biểu đồ tăng trưởng vẽ bằng [CustomPainter], không dùng package ngoài (`KX-08` / `AT-25`):
+/// - Tôn trọng hệ số phóng chữ hệ thống (`TextScaler`) cả trên trục Y/X lẫn chiều cao khung vẽ.
+/// - Trục ngang tỷ lệ theo khoảng thời gian thực giữa các lần đo khi có ngày/tháng hợp lệ;
+///   khi thiếu mốc ngày thì công bố rõ là sắp theo thứ tự lần đo.
+/// - Cung cấp bảng số liệu chữ co giãn đầy đủ bên dưới cho người dùng chữ lớn / trình đọc màn hình.
+/// - Chỉ hiển thị nguyên trạng số liệu chiều cao/cân nặng, tuyệt đối không chẩn đoán y tế tự động.
 class GrowthChartCard extends StatefulWidget {
   const GrowthChartCard({super.key, required this.records});
 
@@ -26,6 +28,8 @@ class GrowthChartCard extends StatefulWidget {
 }
 
 class _GrowthChartCardState extends State<GrowthChartCard> {
+  static final RegExp _yearMonthRe = RegExp(r'^(\d{4})-(\d{2})$');
+
   _GrowthMetric _metric = _GrowthMetric.height;
 
   @override
@@ -43,10 +47,12 @@ class _GrowthChartCardState extends State<GrowthChartCard> {
       );
     }
 
+    final unit = _metric == _GrowthMetric.height ? 'cm' : 'kg';
     final metricLabel = _metric == _GrowthMetric.height ? l10n.healthGrowthSeriesHeight : l10n.healthGrowthSeriesWeight;
-    final summary = points
-        .map((p) => '${p.dateLabel}: ${p.value.toStringAsFixed(1)} ${_metric == _GrowthMetric.height ? 'cm' : 'kg'}')
-        .join(', ');
+    final summary = points.map((p) => '${p.dateLabel}: ${p.value.toStringAsFixed(1)} $unit').join(', ');
+    final fontScale = MediaQuery.textScalerOf(context).scale(1).clamp(1.0, 2.0);
+    final chartHeight = 180.0 + (fontScale - 1.0) * 44.0;
+    final proportionalAxis = GrowthChartPainter.usesProportionalTimeAxis(points);
 
     return AppCard(
       child: Column(
@@ -79,7 +85,7 @@ class _GrowthChartCardState extends State<GrowthChartCard> {
               label: l10n.healthGrowthChartSemantics(metricLabel, points.length, summary),
               excludeSemantics: true,
               child: SizedBox(
-                height: 180,
+                height: chartHeight,
                 width: double.infinity,
                 child: CustomPaint(
                   painter: GrowthChartPainter(
@@ -88,6 +94,7 @@ class _GrowthChartCardState extends State<GrowthChartCard> {
                     gridColor: theme.colorScheme.outlineVariant,
                     labelColor: theme.colorScheme.onSurfaceVariant,
                     surfaceColor: theme.colorScheme.surface,
+                    fontScale: fontScale,
                   ),
                 ),
               ),
@@ -98,16 +105,37 @@ class _GrowthChartCardState extends State<GrowthChartCard> {
                 l10n.healthGrowthSinglePointNote,
                 style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant),
               ),
+            ] else if (!proportionalAxis) ...[
+              const SizedBox(height: AppSpacing.xs),
+              Text(
+                l10n.healthGrowthSequenceAxisNote,
+                style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant),
+              ),
             ],
             const SizedBox(height: AppSpacing.sm),
-            Wrap(
-              spacing: AppSpacing.sm,
-              runSpacing: AppSpacing.xxs,
+            Text(
+              l10n.healthGrowthDataTableHeader,
+              style: theme.textTheme.labelMedium?.copyWith(
+                color: theme.colorScheme.onSurfaceVariant,
+                fontWeight: FontWeight.w800,
+              ),
+            ),
+            const SizedBox(height: AppSpacing.xxs),
+            Column(
+              key: const ValueKey('growth-chart-scalable-table'),
+              crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                for (final point in points.reversed.take(4))
-                  Text(
-                    '${point.dateLabel}: ${point.value.toStringAsFixed(1)} ${_metric == _GrowthMetric.height ? 'cm' : 'kg'}',
-                    style: theme.textTheme.labelSmall?.copyWith(color: theme.colorScheme.onSurfaceVariant),
+                for (final point in points.reversed)
+                  Padding(
+                    padding: const EdgeInsets.symmetric(vertical: 2),
+                    child: Text(
+                      '${point.dateLabel}: ${point.value.toStringAsFixed(1)} $unit',
+                      style: theme.textTheme.bodySmall?.copyWith(
+                        fontWeight: FontWeight.w600,
+                        color: theme.colorScheme.onSurfaceVariant,
+                        fontFeatures: const [FontFeature.tabularFigures()],
+                      ),
+                    ),
                   ),
               ],
             ),
@@ -120,17 +148,32 @@ class _GrowthChartCardState extends State<GrowthChartCard> {
   List<GrowthChartPoint> _extractPoints() {
     final locale = Localizations.localeOf(context).languageCode;
     final result = <GrowthChartPoint>[];
+    var seq = 0;
     for (final r in widget.records) {
       final value = _metric == _GrowthMetric.height ? r.heightCm : r.weightKg;
       if (value == null) continue;
+      seq++;
       final trimmedMonth = r.month.trim();
+      final timestamp = _resolveTimestamp(r.date, trimmedMonth);
       final label = r.date != null
           ? Formatters.date(r.date, locale)
-          : (trimmedMonth.isNotEmpty ? Formatters.period(trimmedMonth) : '—');
-      final shortLabel = r.date != null ? '${r.date!.month}/${r.date!.year % 100}' : _shortPeriod(trimmedMonth);
-      result.add(GrowthChartPoint(dateLabel: label, shortLabel: shortLabel, value: value));
+          : (trimmedMonth.isNotEmpty ? Formatters.period(trimmedMonth) : '#$seq');
+      final shortLabel = r.date != null
+          ? '${r.date!.month}/${r.date!.year % 100}'
+          : (trimmedMonth.isNotEmpty ? _shortPeriod(trimmedMonth) : '#$seq');
+      result.add(GrowthChartPoint(dateLabel: label, shortLabel: shortLabel, value: value, timestamp: timestamp));
     }
     return result;
+  }
+
+  static DateTime? _resolveTimestamp(DateTime? date, String rawMonth) {
+    if (date != null) return DateTime.utc(date.year, date.month, date.day);
+    final match = _yearMonthRe.firstMatch(rawMonth);
+    if (match == null) return null;
+    final year = int.tryParse(match.group(1)!);
+    final month = int.tryParse(match.group(2)!);
+    if (year == null || month == null || month < 1 || month > 12) return null;
+    return DateTime.utc(year, month, 1);
   }
 
   static String _shortPeriod(String rawMonth) {
@@ -147,11 +190,12 @@ class _GrowthChartCardState extends State<GrowthChartCard> {
 /// Điểm dữ liệu bất biến cho [GrowthChartPainter] hỗ trợ so sánh giá trị trong `shouldRepaint`.
 @immutable
 class GrowthChartPoint {
-  const GrowthChartPoint({required this.dateLabel, required this.shortLabel, required this.value});
+  const GrowthChartPoint({required this.dateLabel, required this.shortLabel, required this.value, this.timestamp});
 
   final String dateLabel;
   final String shortLabel;
   final double value;
+  final DateTime? timestamp;
 
   @override
   bool operator ==(Object other) =>
@@ -159,13 +203,14 @@ class GrowthChartPoint {
       other is GrowthChartPoint &&
           other.dateLabel == dateLabel &&
           other.shortLabel == shortLabel &&
-          other.value == value;
+          other.value == value &&
+          other.timestamp == timestamp;
 
   @override
-  int get hashCode => Object.hash(dateLabel, shortLabel, value);
+  int get hashCode => Object.hash(dateLabel, shortLabel, value, timestamp);
 }
 
-/// Painter vẽ đường biểu đồ tăng trưởng (tách tên công khai phục vụ unit test `shouldRepaint`).
+/// Painter vẽ đường biểu đồ tăng trưởng (tách tên công khai phục vụ unit test `shouldRepaint` & hình học `AT-25`).
 class GrowthChartPainter extends CustomPainter {
   const GrowthChartPainter({
     required this.points,
@@ -173,6 +218,7 @@ class GrowthChartPainter extends CustomPainter {
     required this.gridColor,
     required this.labelColor,
     required this.surfaceColor,
+    this.fontScale = 1.0,
   });
 
   final List<GrowthChartPoint> points;
@@ -180,14 +226,65 @@ class GrowthChartPainter extends CustomPainter {
   final Color gridColor;
   final Color labelColor;
   final Color surfaceColor;
+  final double fontScale;
+
+  double get effectiveFontSize => 12.0 * fontScale.clamp(1.0, 2.2);
+
+  static bool usesProportionalTimeAxis(List<GrowthChartPoint> pts) {
+    if (pts.length < 2) return false;
+    for (var i = 0; i < pts.length; i++) {
+      final ts = pts[i].timestamp;
+      if (ts == null) return false;
+      if (i > 0 && ts.isBefore(pts[i - 1].timestamp!)) return false;
+    }
+    return pts.last.timestamp!.millisecondsSinceEpoch > pts.first.timestamp!.millisecondsSinceEpoch;
+  }
+
+  @visibleForTesting
+  List<Offset> computeOffsets(Size size) {
+    if (points.isEmpty) return const <Offset>[];
+    final scale = fontScale.clamp(1.0, 2.2);
+    final leftPad = 30.0 + 14.0 * scale;
+    const rightPad = 16.0;
+    final topPad = 10.0 + 4.0 * scale;
+    final bottomPad = 16.0 + 12.0 * scale;
+    final chartWidth = math.max(1.0, size.width - leftPad - rightPad);
+    final chartHeight = math.max(1.0, size.height - topPad - bottomPad);
+
+    final values = points.map((p) => p.value).toList(growable: false);
+    final rawMin = values.reduce(math.min);
+    final rawMax = values.reduce(math.max);
+    final spread = (rawMax - rawMin).abs();
+    final pad = spread < 0.5 ? 2.0 : spread * 0.18;
+    final minVal = math.max(0.0, rawMin - pad);
+    final maxVal = rawMax + pad;
+    final range = math.max(0.1, maxVal - minVal);
+
+    final proportional = usesProportionalTimeAxis(points);
+    final minMs = proportional ? points.first.timestamp!.millisecondsSinceEpoch : 0;
+    final spanMs = proportional ? (points.last.timestamp!.millisecondsSinceEpoch - minMs).toDouble() : 1.0;
+
+    return [
+      for (var i = 0; i < points.length; i++)
+        Offset(
+          points.length == 1
+              ? leftPad + chartWidth / 2
+              : proportional
+              ? leftPad + chartWidth * ((points[i].timestamp!.millisecondsSinceEpoch - minMs) / spanMs)
+              : leftPad + (chartWidth * i / (points.length - 1)),
+          topPad + chartHeight * (1 - ((points[i].value - minVal) / range)),
+        ),
+    ];
+  }
 
   @override
   void paint(Canvas canvas, Size size) {
     if (points.isEmpty) return;
-    const leftPad = 40.0;
-    const rightPad = 14.0;
-    const topPad = 12.0;
-    const bottomPad = 24.0;
+    final scale = fontScale.clamp(1.0, 2.2);
+    final leftPad = 30.0 + 14.0 * scale;
+    const rightPad = 16.0;
+    final topPad = 10.0 + 4.0 * scale;
+    final bottomPad = 16.0 + 12.0 * scale;
     final chartWidth = math.max(1.0, size.width - leftPad - rightPad);
     final chartHeight = math.max(1.0, size.height - topPad - bottomPad);
 
@@ -203,6 +300,7 @@ class GrowthChartPainter extends CustomPainter {
     final gridPaint = Paint()
       ..color = gridColor
       ..strokeWidth = 1;
+    final fontSize = effectiveFontSize;
 
     for (var i = 0; i < 3; i++) {
       final ratio = i / 2;
@@ -212,20 +310,14 @@ class GrowthChartPainter extends CustomPainter {
       _drawText(
         canvas: canvas,
         text: axisVal.toStringAsFixed(0),
-        offset: Offset(0, y - 7),
+        offset: Offset(0, y - fontSize * 0.6),
         maxWidth: leftPad - 6,
         align: TextAlign.right,
+        fontSize: fontSize,
       );
     }
 
-    final offsets = <Offset>[];
-    for (var i = 0; i < points.length; i++) {
-      final x = points.length == 1 ? leftPad + chartWidth / 2 : leftPad + (chartWidth * i / (points.length - 1));
-      final normalized = (points[i].value - minVal) / range;
-      final y = topPad + chartHeight * (1 - normalized);
-      offsets.add(Offset(x, y));
-    }
-
+    final offsets = computeOffsets(size);
     if (offsets.length > 1) {
       final linePaint = Paint()
         ..color = lineColor
@@ -242,19 +334,27 @@ class GrowthChartPainter extends CustomPainter {
 
     final dotFill = Paint()..color = lineColor;
     final dotCenter = Paint()..color = surfaceColor;
+    final labelBoxWidth = 42.0 * scale;
+    var lastPaintedRight = -1e9;
     for (var i = 0; i < offsets.length; i++) {
       final pt = offsets[i];
       canvas
         ..drawCircle(pt, 5, dotFill)
         ..drawCircle(pt, 2.2, dotCenter);
-      if (i == 0 || i == offsets.length - 1 || offsets.length <= 5) {
+      final left = (pt.dx - labelBoxWidth / 2)
+          .clamp(leftPad - 8.0, math.max(leftPad - 8.0, size.width - labelBoxWidth))
+          .toDouble();
+      final isEdge = i == 0 || i == offsets.length - 1;
+      if ((isEdge || offsets.length <= 5) && left >= lastPaintedRight + 4.0) {
         _drawText(
           canvas: canvas,
           text: points[i].shortLabel,
-          offset: Offset(pt.dx - 22, topPad + chartHeight + 6),
-          maxWidth: 44,
+          offset: Offset(left, topPad + chartHeight + 4),
+          maxWidth: labelBoxWidth,
           align: TextAlign.center,
+          fontSize: fontSize,
         );
+        lastPaintedRight = left + labelBoxWidth;
       }
     }
   }
@@ -265,6 +365,7 @@ class GrowthChartPainter extends CustomPainter {
     required Offset offset,
     required double maxWidth,
     required TextAlign align,
+    required double fontSize,
   }) {
     final tp = TextPainter(
       text: TextSpan(
@@ -272,8 +373,8 @@ class GrowthChartPainter extends CustomPainter {
         style: TextStyle(
           fontFamily: 'Nunito',
           color: labelColor,
-          fontSize: 12,
-          height: 16 / 12,
+          fontSize: fontSize,
+          height: 1.3,
           fontWeight: FontWeight.w600,
         ),
       ),
@@ -286,12 +387,11 @@ class GrowthChartPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(covariant GrowthChartPainter oldDelegate) {
-    // PERFORMANCE: So sánh sâu theo giá trị từng điểm thay vì reference list để
-    // tránh vẽ lại thừa mỗi lần build; đồng thời kiểm tra đủ cả surfaceColor.
     return !listEquals(oldDelegate.points, points) ||
         oldDelegate.lineColor != lineColor ||
         oldDelegate.gridColor != gridColor ||
         oldDelegate.labelColor != labelColor ||
-        oldDelegate.surfaceColor != surfaceColor;
+        oldDelegate.surfaceColor != surfaceColor ||
+        oldDelegate.fontScale != fontScale;
   }
 }

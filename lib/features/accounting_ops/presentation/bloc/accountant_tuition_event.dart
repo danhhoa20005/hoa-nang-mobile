@@ -207,3 +207,13 @@ final class AccountantTuitionReceiptLoaded extends AccountantTuitionEvent {
   @override
   List<Object?> get props => [paymentId];
 }
+
+/// Người dùng xác nhận gửi lại đúng yêu cầu thu tiền đã ghim sau GET đối soát.
+final class AccountantTuitionPendingPaymentRetried extends AccountantTuitionInvoiceWriteEvent {
+  const AccountantTuitionPendingPaymentRetried();
+}
+
+/// Người dùng xác nhận đã đối soát danh sách giao dịch thực tế sau khi khôi phục dấu vết từ lần đóng tiến trình (`KX-03`).
+final class AccountantTuitionRestoredMarkerReconciled extends AccountantTuitionInvoiceWriteEvent {
+  const AccountantTuitionRestoredMarkerReconciled();
+}

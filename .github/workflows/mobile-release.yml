@@ -1,9 +1,12 @@
 name: Mobile Signed Release Build (Manual / Tag Only)
 
-# Release workflow tách biệt khỏi PR CI (HN-R12).
+# Release workflow tách biệt khỏi PR CI (HN-R12 / KX-09 / KX-10 / KX-16).
 # Chạy thủ công qua workflow_dispatch hoặc tag v*.*.*, yêu cầu môi trường được bảo vệ
-# với keystore production thật — TUYỆT ĐỐI không dùng allowDebugReleaseSigning.
-# Hỗ trợ đồng thời cả bố cục monorepo (`mobile/`) và repo độc lập (`kindexa`).
+# `production-mobile-release` với chứng chỉ ký phát hành thật — TUYỆT ĐỐI không dùng allowDebugReleaseSigning.
+# Tách bạch trung thực 3 job:
+# 1. `verify-and-build-android-aab`: Ký Android App Bundle (.aab) + kiểm định 16 KB ELF/RELRO + conditional Firebase.
+# 2. `verify-ios-compile-smoke`: Kiểm chứng biên dịch iOS release `--no-codesign` + `PrivacyInfo.xcprivacy` (không tự xưng IPA).
+# 3. `build-signed-ios-ipa`: Cài chứng chỉ Apple Distribution + Provisioning Profile vào keychain tạm, archive/export `.ipa` + `.dSYM.zip` ký thật và kiểm định gói `.ipa`.
 
 on:
   workflow_dispatch:
@@ -12,6 +15,11 @@ on:
         description: 'HTTPS Production API Base URL (ví dụ https://chaosin3d.io.vn/api/v1)'
         required: true
         type: string
+      enable_remote_push:
+        description: 'Bật FCM + APNs remote push production (yêu cầu secrets cấu hình Firebase & APNs)'
+        required: false
+        default: false
+        type: boolean
   push:
     tags:
       - 'v*.*.*'
@@ -43,13 +51,18 @@ jobs:
           echo "mobile_prefix=${MOBILE_PREFIX}" >> "$GITHUB_OUTPUT"
           echo "MOBILE_DIR=${MOBILE_DIR}" >> "$GITHUB_ENV"
 
-      - name: Validate HTTPS API URL & Signing Secrets
+      - name: Validate HTTPS API URL, Signing Secrets & Optional FCM Config (KX-10)
+        id: push_cfg
+        working-directory: ${{ steps.layout.outputs.mobile_dir }}
         env:
           API_URL: ${{ github.event.inputs.api_base_url || vars.PROD_API_BASE_URL }}
           KEYSTORE_B64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
           KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
           KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
           KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+          RAW_PUSH_ENABLE: ${{ github.event.inputs.enable_remote_push || vars.PROD_FCM_ENABLED || 'false' }}
+          RAW_PUSH_APPROVED: ${{ vars.PROD_FCM_APPROVED || github.event.inputs.enable_remote_push || 'false' }}
+          GOOGLE_SERVICES_B64: ${{ secrets.ANDROID_GOOGLE_SERVICES_JSON_BASE64 }}
         run: |
           if [[ ! "$API_URL" =~ ^https:// ]]; then
             echo "ERROR: Production API_BASE_URL must start with https://"
@@ -59,6 +72,31 @@ jobs:
             echo "BLOCKED_EXTERNAL: Missing Android production signing secrets in environment."
             exit 1
           fi
+          FCM_ENABLED="false"
+          FCM_APPROVED="false"
+          if [[ "$RAW_PUSH_ENABLE" == "true" ]]; then
+            if [[ "$RAW_PUSH_APPROVED" != "true" || -z "$GOOGLE_SERVICES_B64" ]]; then
+              echo "BLOCKED_EXTERNAL (KX-10): enable_remote_push=true requires PROD_FCM_APPROVED=true and ANDROID_GOOGLE_SERVICES_JSON_BASE64."
+              exit 1
+            fi
+            echo "$GOOGLE_SERVICES_B64" | base64 -d > android/app/google-services.json
+            chmod 600 android/app/google-services.json
+            python3 - <<'PY'
+          import json, pathlib, sys
+          data = json.loads(pathlib.Path("android/app/google-services.json").read_text(encoding="utf-8"))
+          pkgs = [
+              c.get("client_info", {}).get("android_client_info", {}).get("package_name")
+              for c in data.get("client", [])
+          ]
+          if "vn.kindexa.app" not in pkgs:
+              print(f"ERROR (KX-10): google-services.json does not contain package_name 'vn.kindexa.app' (got {pkgs})", file=sys.stderr)
+              sys.exit(1)
+          PY
+            FCM_ENABLED="true"
+            FCM_APPROVED="true"
+          fi
+          echo "fcm_enabled=${FCM_ENABLED}" >> "$GITHUB_OUTPUT"
+          echo "fcm_approved=${FCM_APPROVED}" >> "$GITHUB_OUTPUT"
 
       - name: Setup Java 17 & Flutter 3.47.9
         uses: actions/setup-java@b6effb05e454b25005698d916606bdc6ffcbf961 # v5
@@ -89,29 +127,22 @@ jobs:
           python3 tools/verify_supply_chain.py --self-test
           python3 tools/verify_supply_chain.py
           python3 tools/verify_distribution_channel.py
+          python3 tools/check_16kb_elf.py --self-test
           python3 tools/verify_version_provenance.py --self-test
+          TAG_ARGS=()
           if [[ "$REF_TYPE" == "tag" ]]; then
-            python3 tools/verify_version_provenance.py \
-              --git-tag "$REF_NAME" \
-              --git-sha "$GITHUB_SHA" \
-              --channel store \
-              --require-store-urls \
-              --api-url "$API_URL" \
-              --privacy-url "$PRIVACY_URL" \
-              --terms-url "$TERMS_URL" \
-              --support-url "$SUPPORT_URL" \
-              --account-deletion-url "$ACCOUNT_DELETION_URL"
-          else
-            python3 tools/verify_version_provenance.py \
-              --git-sha "$GITHUB_SHA" \
-              --channel store \
-              --require-store-urls \
-              --api-url "$API_URL" \
-              --privacy-url "$PRIVACY_URL" \
-              --terms-url "$TERMS_URL" \
-              --support-url "$SUPPORT_URL" \
-              --account-deletion-url "$ACCOUNT_DELETION_URL"
+            TAG_ARGS=(--git-tag "$REF_NAME")
           fi
+          python3 tools/verify_version_provenance.py \
+            "${TAG_ARGS[@]}" \
+            --git-sha "$GITHUB_SHA" \
+            --channel store \
+            --require-store-urls \
+            --api-url "$API_URL" \
+            --privacy-url "$PRIVACY_URL" \
+            --terms-url "$TERMS_URL" \
+            --support-url "$SUPPORT_URL" \
+            --account-deletion-url "$ACCOUNT_DELETION_URL"
           flutter pub get --enforce-lockfile
           flutter analyze --fatal-infos --fatal-warnings
           dart run tools/check_architecture.dart
@@ -125,14 +156,18 @@ jobs:
           echo "$KEYSTORE_B64" | base64 -d > "$RUNNER_TEMP/release-keystore.jks"
           chmod 600 "$RUNNER_TEMP/release-keystore.jks"
 
-      - name: Build signed Android App Bundle (AAB) & verify 16 KB ELF alignment
+      - name: Build signed Android App Bundle (AAB) & verify 16 KB ELF + RELRO
         working-directory: ${{ steps.layout.outputs.mobile_dir }}
         env:
+          REF_NAME: ${{ github.ref_name }}
+          REF_TYPE: ${{ github.ref_type }}
           API_URL: ${{ github.event.inputs.api_base_url || vars.PROD_API_BASE_URL }}
           PRIVACY_URL: ${{ vars.PRIVACY_POLICY_URL }}
           TERMS_URL: ${{ vars.TERMS_URL }}
           SUPPORT_URL: ${{ vars.SUPPORT_URL }}
           ACCOUNT_DELETION_URL: ${{ vars.ACCOUNT_DELETION_URL }}
+          FCM_ENABLED: ${{ steps.push_cfg.outputs.fcm_enabled }}
+          FCM_APPROVED: ${{ steps.push_cfg.outputs.fcm_approved }}
           KEYSTORE_PATH: ${{ runner.temp }}/release-keystore.jks
           KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
           KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
@@ -144,6 +179,8 @@ jobs:
             --dart-define=REQUIRE_STORE_URLS=true \
             --dart-define=APP_GIT_SHA="$GITHUB_SHA" \
             --dart-define=ENABLE_GITHUB_SELF_UPDATE=false \
+            --dart-define=FCM_ENABLED="$FCM_ENABLED" \
+            --dart-define=FCM_PROD_APPROVED="$FCM_APPROVED" \
             --dart-define=API_BASE_URL="$API_URL" \
             --dart-define=PRIVACY_POLICY_URL="$PRIVACY_URL" \
             --dart-define=TERMS_URL="$TERMS_URL" \
@@ -152,15 +189,32 @@ jobs:
           python3 tools/check_16kb_elf.py build/app/outputs/bundle/release/app-release.aab
           python3 tools/verify_distribution_channel.py --aab build/app/outputs/bundle/release/app-release.aab
           sha256sum build/app/outputs/bundle/release/app-release.aab > build/app/outputs/bundle/release/app-release.aab.sha256
+          TAG_ARGS=()
+          if [[ "$REF_TYPE" == "tag" ]]; then
+            TAG_ARGS=(--git-tag "$REF_NAME")
+          fi
           python3 tools/verify_version_provenance.py \
+            "${TAG_ARGS[@]}" \
             --git-sha "$GITHUB_SHA" \
             --channel store \
+            --artifact-kind aab \
+            --fcm-enabled "$FCM_ENABLED" \
+            --fcm-prod-approved "$FCM_APPROVED" \
+            --require-store-urls \
+            --api-url "$API_URL" \
+            --privacy-url "$PRIVACY_URL" \
+            --terms-url "$TERMS_URL" \
+            --support-url "$SUPPORT_URL" \
+            --account-deletion-url "$ACCOUNT_DELETION_URL" \
             --artifact build/app/outputs/bundle/release/app-release.aab \
             --emit-manifest build/app/outputs/bundle/release/release-provenance.json
 
-      - name: Cleanup runner temp keystore
+      - name: Cleanup runner temp keystore & decoded google-services.json
         if: always()
-        run: rm -f "$RUNNER_TEMP/release-keystore.jks"
+        working-directory: ${{ steps.layout.outputs.mobile_dir }}
+        run: |
+          rm -f "$RUNNER_TEMP/release-keystore.jks"
+          rm -f android/app/google-services.json
 
       - name: Upload signed AAB & SHA-256 provenance
         uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
@@ -172,8 +226,8 @@ jobs:
             ${{ steps.layout.outputs.mobile_prefix }}build/app/outputs/bundle/release/release-provenance.json
           retention-days: 30
 
-  verify-ios-release-archive:
-    name: Verify & Build Production iOS Release Bundle / IPA (macOS 26 / Xcode 26)
+  verify-ios-compile-smoke:
+    name: Verify iOS Release Compile Smoke (--no-codesign, macOS 26 / Xcode 26)
     runs-on: macos-26
     environment: production-mobile-release
     timeout-minutes: 35
@@ -202,7 +256,7 @@ jobs:
           channel: stable
           cache: true
 
-      - name: Validate iOS Store Provenance, Deployment Target 15.0 & Privacy Manifest
+      - name: Build unsigned iOS release bundle (--no-codesign) & verify PrivacyInfo.xcprivacy
         working-directory: ${{ steps.layout.outputs.mobile_dir }}
         env:
           REF_NAME: ${{ github.ref_name }}
@@ -212,49 +266,12 @@ jobs:
           TERMS_URL: ${{ vars.TERMS_URL }}
           SUPPORT_URL: ${{ vars.SUPPORT_URL }}
           ACCOUNT_DELETION_URL: ${{ vars.ACCOUNT_DELETION_URL }}
-          APPLE_TEAM_ID: ${{ secrets.APPLE_DISTRIBUTION_TEAM_ID }}
         run: |
           xcodebuild -version
           python3 tools/scan_secrets.py
           python3 tools/verify_supply_chain.py
-          if [[ "$REF_TYPE" == "tag" ]]; then
-            python3 tools/verify_version_provenance.py \
-              --git-tag "$REF_NAME" \
-              --git-sha "$GITHUB_SHA" \
-              --channel store \
-              --require-store-urls \
-              --api-url "$API_URL" \
-              --privacy-url "$PRIVACY_URL" \
-              --terms-url "$TERMS_URL" \
-              --support-url "$SUPPORT_URL" \
-              --account-deletion-url "$ACCOUNT_DELETION_URL"
-          else
-            python3 tools/verify_version_provenance.py \
-              --git-sha "$GITHUB_SHA" \
-              --channel store \
-              --require-store-urls \
-              --api-url "$API_URL" \
-              --privacy-url "$PRIVACY_URL" \
-              --terms-url "$TERMS_URL" \
-              --support-url "$SUPPORT_URL" \
-              --account-deletion-url "$ACCOUNT_DELETION_URL"
-          fi
-          if [[ "$APPLE_TEAM_ID" == "8PH76Z79P7" ]]; then
-            echo "ERROR: Personal development team ID 8PH76Z79P7 cannot be used for App Store distribution."
-            exit 1
-          fi
           plutil -lint ios/Runner/Info.plist ios/Runner/PrivacyInfo.xcprivacy
           grep -q "ITSAppUsesNonExemptEncryption" ios/Runner/Info.plist
-
-      - name: Build iOS release bundle (--no-codesign) & verify compiled PrivacyInfo.xcprivacy
-        working-directory: ${{ steps.layout.outputs.mobile_dir }}
-        env:
-          API_URL: ${{ github.event.inputs.api_base_url || vars.PROD_API_BASE_URL }}
-          PRIVACY_URL: ${{ vars.PRIVACY_POLICY_URL }}
-          TERMS_URL: ${{ vars.TERMS_URL }}
-          SUPPORT_URL: ${{ vars.SUPPORT_URL }}
-          ACCOUNT_DELETION_URL: ${{ vars.ACCOUNT_DELETION_URL }}
-        run: |
           flutter pub get --enforce-lockfile
           flutter build ios --release --no-codesign \
             --dart-define=APP_ENV=prod \
@@ -262,6 +279,8 @@ jobs:
             --dart-define=REQUIRE_STORE_URLS=true \
             --dart-define=APP_GIT_SHA="$GITHUB_SHA" \
             --dart-define=ENABLE_GITHUB_SELF_UPDATE=false \
+            --dart-define=FCM_ENABLED=false \
+            --dart-define=FCM_PROD_APPROVED=false \
             --dart-define=API_BASE_URL="$API_URL" \
             --dart-define=PRIVACY_POLICY_URL="$PRIVACY_URL" \
             --dart-define=TERMS_URL="$TERMS_URL" \
@@ -269,15 +288,251 @@ jobs:
             --dart-define=ACCOUNT_DELETION_URL="$ACCOUNT_DELETION_URL"
           test -f build/ios/iphoneos/Runner.app/PrivacyInfo.xcprivacy
           plutil -lint build/ios/iphoneos/Runner.app/PrivacyInfo.xcprivacy build/ios/iphoneos/Runner.app/Info.plist
+          TAG_ARGS=()
+          if [[ "$REF_TYPE" == "tag" ]]; then
+            TAG_ARGS=(--git-tag "$REF_NAME")
+          fi
           python3 tools/verify_version_provenance.py \
+            "${TAG_ARGS[@]}" \
             --git-sha "$GITHUB_SHA" \
             --channel store \
+            --artifact-kind unsigned-ios-bundle \
+            --require-store-urls \
+            --api-url "$API_URL" \
+            --privacy-url "$PRIVACY_URL" \
+            --terms-url "$TERMS_URL" \
+            --support-url "$SUPPORT_URL" \
+            --account-deletion-url "$ACCOUNT_DELETION_URL" \
             --artifact build/ios/iphoneos/Runner.app/Info.plist \
-            --emit-manifest build/ios/iphoneos/ios-release-provenance.json
+            --emit-manifest build/ios/iphoneos/ios-compile-smoke-provenance.json
 
-      - name: Upload iOS release provenance manifest
+      - name: Upload unsigned iOS compile smoke provenance
         uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
         with:
-          name: kindexa-ios-provenance-${{ github.sha }}
-          path: ${{ steps.layout.outputs.mobile_prefix }}build/ios/iphoneos/ios-release-provenance.json
+          name: kindexa-ios-compile-smoke-provenance-${{ github.sha }}
+          path: ${{ steps.layout.outputs.mobile_prefix }}build/ios/iphoneos/ios-compile-smoke-provenance.json
+          retention-days: 30
+
+  build-signed-ios-ipa:
+    name: Build Signed Production iOS IPA & dSYM (macOS 26 / Xcode 26)
+    runs-on: macos-26
+    environment: production-mobile-release
+    timeout-minutes: 40
+    steps:
+      - name: Checkout immutable tag/commit
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+
+      - name: Detect mobile root directory
+        id: layout
+        run: |
+          if [ -d mobile ] && [ -f mobile/pubspec.yaml ]; then
+            MOBILE_DIR="mobile"
+            MOBILE_PREFIX="mobile/"
+          else
+            MOBILE_DIR="."
+            MOBILE_PREFIX=""
+          fi
+          echo "mobile_dir=${MOBILE_DIR}" >> "$GITHUB_OUTPUT"
+          echo "mobile_prefix=${MOBILE_PREFIX}" >> "$GITHUB_OUTPUT"
+          echo "MOBILE_DIR=${MOBILE_DIR}" >> "$GITHUB_ENV"
+
+      - name: Validate Apple Distribution Signing Secrets & Optional APNs/Firebase Config (KX-09, KX-10)
+        id: ios_signing
+        working-directory: ${{ steps.layout.outputs.mobile_dir }}
+        env:
+          APPLE_TEAM_ID: ${{ secrets.APPLE_DISTRIBUTION_TEAM_ID }}
+          CERT_P12_B64: ${{ secrets.APPLE_DISTRIBUTION_CERT_P12_BASE64 }}
+          CERT_PASSWORD: ${{ secrets.APPLE_DISTRIBUTION_CERT_PASSWORD }}
+          PROFILE_B64: ${{ secrets.APPLE_PROVISIONING_PROFILE_BASE64 }}
+          KEYCHAIN_PASSWORD: ${{ secrets.APPLE_TEMP_KEYCHAIN_PASSWORD || secrets.APPLE_DISTRIBUTION_CERT_PASSWORD }}
+          RAW_PUSH_ENABLE: ${{ github.event.inputs.enable_remote_push || vars.PROD_FCM_ENABLED || 'false' }}
+          RAW_PUSH_APPROVED: ${{ vars.PROD_FCM_APPROVED || github.event.inputs.enable_remote_push || 'false' }}
+          IOS_FIREBASE_PLIST_B64: ${{ secrets.IOS_GOOGLE_SERVICE_INFO_PLIST_BASE64 }}
+        run: |
+          if [[ -z "$APPLE_TEAM_ID" || -z "$CERT_P12_B64" || -z "$CERT_PASSWORD" || -z "$PROFILE_B64" ]]; then
+            echo "BLOCKED_EXTERNAL (KX-09): Missing APPLE_DISTRIBUTION_TEAM_ID, APPLE_DISTRIBUTION_CERT_P12_BASE64, APPLE_DISTRIBUTION_CERT_PASSWORD, or APPLE_PROVISIONING_PROFILE_BASE64."
+            exit 1
+          fi
+          if [[ "$APPLE_TEAM_ID" == "8PH76Z79P7" ]]; then
+            echo "ERROR (KX-09): Personal development team ID 8PH76Z79P7 cannot be used for App Store distribution."
+            exit 1
+          fi
+          KEYCHAIN_PATH="$RUNNER_TEMP/kindexa-release.keychain-db"
+          CERT_PATH="$RUNNER_TEMP/distribution.p12"
+          RAW_PROFILE_PATH="$RUNNER_TEMP/distribution.mobileprovision"
+          echo "$CERT_P12_B64" | base64 -d > "$CERT_PATH"
+          echo "$PROFILE_B64" | base64 -d > "$RAW_PROFILE_PATH"
+          chmod 600 "$CERT_PATH" "$RAW_PROFILE_PATH"
+
+          security create-keychain -p "$KEYCHAIN_PASSWORD" "$KEYCHAIN_PATH"
+          security set-keychain-settings -lut 21600 "$KEYCHAIN_PATH"
+          security unlock-keychain -p "$KEYCHAIN_PASSWORD" "$KEYCHAIN_PATH"
+          security import "$CERT_PATH" -P "$CERT_PASSWORD" -A -t cert -f pkcs12 -k "$KEYCHAIN_PATH"
+          security set-key-partition-list -S apple-tool:,apple:,codesign: -s -k "$KEYCHAIN_PASSWORD" "$KEYCHAIN_PATH"
+          security list-keychains -d user -s "$KEYCHAIN_PATH" login.keychain-db
+
+          PROFILE_PLIST="$RUNNER_TEMP/profile.plist"
+          security cms -D -i "$RAW_PROFILE_PATH" > "$PROFILE_PLIST"
+          PROFILE_UUID="$(/usr/libexec/PlistBuddy -c 'Print :UUID' "$PROFILE_PLIST")"
+          PROFILE_NAME="$(/usr/libexec/PlistBuddy -c 'Print :Name' "$PROFILE_PLIST")"
+          APP_ID_ENT="$(/usr/libexec/PlistBuddy -c 'Print :Entitlements:application-identifier' "$PROFILE_PLIST")"
+          if [[ "$APP_ID_ENT" != "${APPLE_TEAM_ID}.vn.kindexa.app" ]]; then
+            echo "ERROR (KX-09): Provisioning profile application-identifier '$APP_ID_ENT' does not match '${APPLE_TEAM_ID}.vn.kindexa.app'."
+            exit 1
+          fi
+          mkdir -p "$HOME/Library/MobileDevice/Provisioning Profiles"
+          cp "$RAW_PROFILE_PATH" "$HOME/Library/MobileDevice/Provisioning Profiles/${PROFILE_UUID}.mobileprovision"
+
+          FCM_ENABLED="false"
+          FCM_APPROVED="false"
+          if [[ "$RAW_PUSH_ENABLE" == "true" ]]; then
+            if [[ "$RAW_PUSH_APPROVED" != "true" || -z "$IOS_FIREBASE_PLIST_B64" ]]; then
+              echo "BLOCKED_EXTERNAL (KX-10): enable_remote_push=true on iOS requires PROD_FCM_APPROVED=true and IOS_GOOGLE_SERVICE_INFO_PLIST_BASE64."
+              exit 1
+            fi
+            APS_ENV="$(/usr/libexec/PlistBuddy -c 'Print :Entitlements:aps-environment' "$PROFILE_PLIST" 2>/dev/null || true)"
+            if [[ "$APS_ENV" != "production" ]]; then
+              echo "ERROR (KX-10): Provisioning profile lacks aps-environment=production required for APNs remote push."
+              exit 1
+            fi
+            echo "$IOS_FIREBASE_PLIST_B64" | base64 -d > ios/Runner/GoogleService-Info.plist
+            plutil -lint ios/Runner/GoogleService-Info.plist
+            PLIST_BUNDLE_ID="$(/usr/libexec/PlistBuddy -c 'Print :BUNDLE_ID' ios/Runner/GoogleService-Info.plist)"
+            if [[ "$PLIST_BUNDLE_ID" != "vn.kindexa.app" ]]; then
+              echo "ERROR (KX-10): GoogleService-Info.plist BUNDLE_ID '$PLIST_BUNDLE_ID' != 'vn.kindexa.app'."
+              exit 1
+            fi
+            cat > ios/Runner/Runner.entitlements <<'PLIST'
+          <?xml version="1.0" encoding="UTF-8"?>
+          <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+          <plist version="1.0">
+          <dict>
+            <key>aps-environment</key>
+            <string>production</string>
+          </dict>
+          </plist>
+          PLIST
+            plutil -lint ios/Runner/Runner.entitlements
+            FCM_ENABLED="true"
+            FCM_APPROVED="true"
+          fi
+
+          EXPORT_PLIST="$RUNNER_TEMP/ExportOptions.plist"
+          cat > "$EXPORT_PLIST" <<PLIST
+          <?xml version="1.0" encoding="UTF-8"?>
+          <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+          <plist version="1.0">
+          <dict>
+            <key>method</key>
+            <string>app-store-connect</string>
+            <key>signingStyle</key>
+            <string>manual</string>
+            <key>teamID</key>
+            <string>${APPLE_TEAM_ID}</string>
+            <key>uploadSymbols</key>
+            <true/>
+            <key>stripSwiftSymbols</key>
+            <true/>
+            <key>provisioningProfiles</key>
+            <dict>
+              <key>vn.kindexa.app</key>
+              <string>${PROFILE_NAME}</string>
+            </dict>
+          </dict>
+          </plist>
+          PLIST
+          plutil -lint "$EXPORT_PLIST"
+          echo "export_plist=${EXPORT_PLIST}" >> "$GITHUB_OUTPUT"
+          echo "profile_uuid=${PROFILE_UUID}" >> "$GITHUB_OUTPUT"
+          echo "fcm_enabled=${FCM_ENABLED}" >> "$GITHUB_OUTPUT"
+          echo "fcm_approved=${FCM_APPROVED}" >> "$GITHUB_OUTPUT"
+
+      - name: Setup Flutter 3.47.9 (pinned)
+        uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2
+        with:
+          flutter-version: '3.47.9'
+          channel: stable
+          cache: true
+
+      - name: Archive & Export Signed iOS IPA + dSYMs & Verify IPA Structure
+        working-directory: ${{ steps.layout.outputs.mobile_dir }}
+        env:
+          REF_NAME: ${{ github.ref_name }}
+          REF_TYPE: ${{ github.ref_type }}
+          API_URL: ${{ github.event.inputs.api_base_url || vars.PROD_API_BASE_URL }}
+          PRIVACY_URL: ${{ vars.PRIVACY_POLICY_URL }}
+          TERMS_URL: ${{ vars.TERMS_URL }}
+          SUPPORT_URL: ${{ vars.SUPPORT_URL }}
+          ACCOUNT_DELETION_URL: ${{ vars.ACCOUNT_DELETION_URL }}
+          EXPORT_PLIST: ${{ steps.ios_signing.outputs.export_plist }}
+          FCM_ENABLED: ${{ steps.ios_signing.outputs.fcm_enabled }}
+          FCM_APPROVED: ${{ steps.ios_signing.outputs.fcm_approved }}
+        run: |
+          flutter pub get --enforce-lockfile
+          flutter build ipa --release \
+            --export-options-plist="$EXPORT_PLIST" \
+            --dart-define=APP_ENV=prod \
+            --dart-define=APP_CHANNEL=store \
+            --dart-define=REQUIRE_STORE_URLS=true \
+            --dart-define=APP_GIT_SHA="$GITHUB_SHA" \
+            --dart-define=ENABLE_GITHUB_SELF_UPDATE=false \
+            --dart-define=FCM_ENABLED="$FCM_ENABLED" \
+            --dart-define=FCM_PROD_APPROVED="$FCM_APPROVED" \
+            --dart-define=API_BASE_URL="$API_URL" \
+            --dart-define=PRIVACY_POLICY_URL="$PRIVACY_URL" \
+            --dart-define=TERMS_URL="$TERMS_URL" \
+            --dart-define=SUPPORT_URL="$SUPPORT_URL" \
+            --dart-define=ACCOUNT_DELETION_URL="$ACCOUNT_DELETION_URL"
+
+          IPA_FILE="$(ls build/ios/ipa/*.ipa | head -n 1)"
+          if [[ -z "$IPA_FILE" || ! -f "$IPA_FILE" ]]; then
+            echo "ERROR (KX-09): flutter build ipa completed without producing a .ipa archive."
+            exit 1
+          fi
+          ditto -c -k --sequesterRsrc --keepParent build/ios/archive/Runner.xcarchive/dSYMs build/ios/ipa/Runner-dSYMs.zip
+          shasum -a 256 "$IPA_FILE" build/ios/ipa/Runner-dSYMs.zip > build/ios/ipa/SHA256SUMS.txt
+
+          TAG_ARGS=()
+          if [[ "$REF_TYPE" == "tag" ]]; then
+            TAG_ARGS=(--git-tag "$REF_NAME")
+          fi
+          python3 tools/verify_version_provenance.py \
+            "${TAG_ARGS[@]}" \
+            --git-sha "$GITHUB_SHA" \
+            --channel store \
+            --artifact-kind ipa \
+            --fcm-enabled "$FCM_ENABLED" \
+            --fcm-prod-approved "$FCM_APPROVED" \
+            --require-store-urls \
+            --api-url "$API_URL" \
+            --privacy-url "$PRIVACY_URL" \
+            --terms-url "$TERMS_URL" \
+            --support-url "$SUPPORT_URL" \
+            --account-deletion-url "$ACCOUNT_DELETION_URL" \
+            --artifact "$IPA_FILE" \
+            --artifact build/ios/ipa/Runner-dSYMs.zip \
+            --emit-manifest build/ios/ipa/ios-signed-ipa-provenance.json
+
+      - name: Cleanup ephemeral Apple keychain, profile & temporary push plist
+        if: always()
+        working-directory: ${{ steps.layout.outputs.mobile_dir }}
+        env:
+          PROFILE_UUID: ${{ steps.ios_signing.outputs.profile_uuid }}
+        run: |
+          security delete-keychain "$RUNNER_TEMP/kindexa-release.keychain-db" 2>/dev/null || true
+          rm -f "$RUNNER_TEMP/distribution.p12" "$RUNNER_TEMP/distribution.mobileprovision" "$RUNNER_TEMP/profile.plist" "$RUNNER_TEMP/ExportOptions.plist"
+          if [[ -n "$PROFILE_UUID" ]]; then
+            rm -f "$HOME/Library/MobileDevice/Provisioning Profiles/${PROFILE_UUID}.mobileprovision"
+          fi
+          rm -f ios/Runner/GoogleService-Info.plist ios/Runner/Runner.entitlements
+
+      - name: Upload signed iOS IPA, dSYM & SHA-256 provenance
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+        with:
+          name: kindexa-ios-signed-ipa-${{ github.sha }}
+          path: |
+            ${{ steps.layout.outputs.mobile_prefix }}build/ios/ipa/*.ipa
+            ${{ steps.layout.outputs.mobile_prefix }}build/ios/ipa/Runner-dSYMs.zip
+            ${{ steps.layout.outputs.mobile_prefix }}build/ios/ipa/SHA256SUMS.txt
+            ${{ steps.layout.outputs.mobile_prefix }}build/ios/ipa/ios-signed-ipa-provenance.json
           retention-days: 30

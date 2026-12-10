@@ -1494,6 +1494,19 @@
       }
     }
   },
+  "acctPendingPaymentFixedIntent": "Khoản thu đang chờ xác minh. Số tiền và nội dung được giữ nguyên. Sau khi tải lại sổ thu, bạn có thể xác nhận lại cùng yêu cầu; ứng dụng không tự gửi lại.",
+  "acctRetryPendingPayment": "Xác nhận lại khoản thu đang chờ",
+  "acctPendingExpenseFixedIntent": "Thao tác chi/lương đang chờ xác minh kết quả từ máy chủ. Nội dung và khóa chống trùng được đóng băng để ngăn chi trùng.",
+  "acctRetryPendingExpense": "Xác nhận lại đúng khoản chi đang chờ",
+  "acctRestoredPendingWriteNotice": "Phát hiện một thao tác tài chính trước khi đóng ứng dụng chưa xác minh kết quả (mã tham chiếu: {target}). Hãy tải lại sổ để đối soát trước khi thao tác mới.",
+  "@acctRestoredPendingWriteNotice": {
+    "placeholders": {
+      "target": {
+        "type": "Object"
+      }
+    }
+  },
+  "acctConfirmLedgerReconciled": "Đã kiểm tra sổ thực tế — mở khóa thao tác",
   "announcementsTitle": "Thông báo lớp",
   "announcementsNewTitle": "Gửi thông báo lớp",
   "announcementsNewAction": "Gửi thông báo",
@@ -2225,6 +2238,9 @@
   "diagnosticsSheetSubtitle": "Nội dung dưới đây đã loại bỏ hoàn toàn mật khẩu, mã phiên và thông tin cá nhân của học sinh. Bạn có thể kiểm tra trước khi sao chép gửi bộ phận hỗ trợ.",
   "diagnosticsCopyAction": "Sao chép mã chẩn đoán",
   "diagnosticsCopiedToast": "Đã sao chép thông tin chẩn đoán an toàn",
+  "commonAverageShort": "TB",
+  "commonInsufficientTrendData": "Chưa đủ điểm dữ liệu để vẽ đường biểu diễn",
+  "commonSinglePointTrendNote": "1 điểm dữ liệu thực tế (gốc 0)",
   "dailyCareParentTitle": "Sổ bé",
   "dailyCareTeacherTitle": "Sổ chăm sóc lớp",
   "dailyCareFilterAll": "Tất cả",
@@ -2654,6 +2670,7 @@
   "guardGateQrOtpTab": "QR & OTP",
   "guardUnknownOutcomeTitle": "Chưa xác nhận được kết quả thao tác",
   "guardUnknownOutcomeFallback": "Thao tác vừa gửi bị mất kết nối hoặc quá thời gian chờ. Hãy tải lại trạng thái từ máy chủ để kiểm tra trước khi thực hiện lại.",
+  "guardUnknownOtpOutcomeHint": "Chưa xác minh được kết quả gửi hoặc xác thực mã OTP. Tải lại danh sách không xác nhận được thao tác này. Hãy đối chiếu với người phụ trách trước khi tiếp tục; ứng dụng đang khóa thao tác ghi để tránh gửi lặp.",
   "guardReloadStatusBtn": "Tải lại trạng thái",
   "guardHomeEyebrow": "BẢO VỆ CỔNG",
   "guardHomeTitle": "Trực cổng · {date}",
@@ -3627,6 +3644,8 @@
       }
     }
   },
+  "healthGrowthSequenceAxisNote": "Trục ngang sắp theo thứ tự lần đo do một số bản ghi chưa có ngày đo cụ thể.",
+  "healthGrowthDataTableHeader": "Bảng số liệu các lần đo",
   "hrOpsPrevMonth": "Tháng trước",
   "hrOpsNextMonth": "Tháng sau",
   "hrOpsNotifications": "Thông báo",
@@ -10042,6 +10061,36 @@
   },
   "prinEmptyHrAuditLog": "Không có bản ghi nhật ký kiểm toán HR trong khoảng thời gian này.",
   "prinFieldAuditSource": "Nguồn thao tác",
+  "prinInsufficientDataShort": "Chưa đủ dữ liệu",
+  "prinClassesIncludedCount": "{included}/{total} lớp có dữ liệu",
+  "@prinClassesIncludedCount": {
+    "placeholders": {
+      "included": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "prinAvgAttendanceBasisNote": "Trung bình cộng trên {included}/{total} lớp có dữ liệu điểm danh ({start} → {end})",
+  "@prinAvgAttendanceBasisNote": {
+    "placeholders": {
+      "included": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      },
+      "start": {
+        "type": "String"
+      },
+      "end": {
+        "type": "String"
+      }
+    }
+  },
+  "prinNoAttendanceRateBars": "Các lớp trong kỳ chưa có tỷ lệ chuyên cần được ghi nhận. Xem chi tiết từng lớp bên dưới.",
   "profileReqTitle": "Yêu cầu cập nhật hồ sơ",
   "profileReqCreateTitle": "Gửi yêu cầu cập nhật",
   "profileReqNewButton": "Tạo yêu cầu",
@@ -11321,7 +11370,7 @@
     }
   },
   "teacherHomePresentSuffix": "bé có mặt",
-  "teacherHomeStudentsFraction": "{recorded}/{total} bé",
+  "teacherHomeStudentsFraction": "{recorded}/{total} đã điểm danh",
   "@teacherHomeStudentsFraction": {
     "placeholders": {
       "recorded": {
@@ -11332,7 +11381,7 @@
       }
     }
   },
-  "teacherHomeStudentsCountChip": "{count} bé",
+  "teacherHomeStudentsCountChip": "{count} đã điểm danh",
   "@teacherHomeStudentsCountChip": {
     "placeholders": {
       "count": {

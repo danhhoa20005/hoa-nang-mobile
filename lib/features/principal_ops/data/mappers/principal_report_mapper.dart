@@ -54,6 +54,18 @@ abstract final class PrincipalReportMapper {
     );
   }
 
+  static String _formatAttendanceRateLabel(double? rate, Object? rawValue) {
+    if (rate == null) {
+      final rawStr = rawValue is String ? rawValue.trim() : '';
+      return rawStr.isNotEmpty ? rawStr : PureL10n.pPrinInsufficientData();
+    }
+    final rounded = rate.roundToDouble();
+    if ((rate - rounded).abs() < 0.05) {
+      return '${rate.round()}%';
+    }
+    return '${rate.toStringAsFixed(1)}%';
+  }
+
   static ClassQualityReport classQualityFromJson(JsonMap json) {
     final period = json.obj('period') ?? const <String, Object?>{};
     return ClassQualityReport(
@@ -65,11 +77,14 @@ abstract final class PrincipalReportMapper {
             final att = e.obj('attendance') ?? const <String, Object?>{};
             final care = e.obj('careSummary') ?? const <String, Object?>{};
             final fb = e.obj('parentFeedback') ?? const <String, Object?>{};
+            final rawRate = att['attendanceRate'];
+            final parsedRate = parseKnownAttendanceRate(rawRate);
             return ClassQualityItem(
               classroomId: e.id('classroomId') ?? '',
               className: e.strOr('className'),
               totalEnrolled: e.intOr('totalEnrolled'),
-              attendanceRateLabel: att.strOr('attendanceRate', PureL10n.pPrinInsufficientData()),
+              attendanceRate: parsedRate,
+              attendanceRateLabel: _formatAttendanceRateLabel(parsedRate, rawRate),
               schoolDaysCount: att.intOr('schoolDaysCount'),
               presentCount: att.intOr('presentCount'),
               lateCount: att.intOr('lateCount'),

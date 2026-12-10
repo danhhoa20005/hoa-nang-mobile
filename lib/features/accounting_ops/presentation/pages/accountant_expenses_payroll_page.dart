@@ -20,6 +20,7 @@ import '../bloc/accountant_expenses_bloc.dart';
 import '../widgets/accountant_expense_detail_sheet.dart';
 import '../widgets/accountant_pending_tx_sheet.dart';
 import '../widgets/accountant_tx_detail_sheet.dart';
+import '../widgets/accounting_disburse_sheets.dart';
 import '../widgets/accounting_shared_widgets.dart';
 import '../widgets/accounting_write_recovery_banner.dart';
 import '../widgets/expenses_tabs.dart';
@@ -46,6 +47,11 @@ class AccountantExpensesPayrollView extends StatelessWidget {
   const AccountantExpensesPayrollView({super.key});
 
   Future<void> _confirmMarkReviewed(BuildContext context, PayrollRecord record) async {
+    final bloc = context.read<AccountantExpensesBloc>();
+    if (!bloc.state.canMutate) {
+      await showPendingExpenseWriteSheet<void>(context, bloc: bloc);
+      return;
+    }
     final l10n = context.l10n;
     final ok = await showAppConfirmDialog(
       context,
@@ -55,7 +61,7 @@ class AccountantExpensesPayrollView extends StatelessWidget {
       icon: Icons.send_outlined,
     );
     if (ok && context.mounted) {
-      context.read<AccountantExpensesBloc>().add(AccountantPayrollMarkedReviewed(record.id));
+      bloc.add(AccountantPayrollMarkedReviewed(record.id));
     }
   }
 
@@ -122,16 +128,26 @@ class AccountantExpensesPayrollView extends StatelessWidget {
   }
 
   Future<void> _openAdjustPayroll(BuildContext context, PayrollRecord record) async {
+    final bloc = context.read<AccountantExpensesBloc>();
+    if (!bloc.state.canMutate) {
+      await showPendingExpenseWriteSheet<void>(context, bloc: bloc);
+      return;
+    }
     final input = await showPayrollAdjustSheet(context, record: record);
     if (input != null && context.mounted) {
-      context.read<AccountantExpensesBloc>().add(AccountantPayrollAdjusted(input));
+      bloc.add(AccountantPayrollAdjusted(input));
     }
   }
 
   Future<void> _openPayPayroll(BuildContext context, PayrollRecord record) async {
+    final bloc = context.read<AccountantExpensesBloc>();
+    if (!bloc.state.canMutate) {
+      await showPendingExpenseWriteSheet<void>(context, bloc: bloc);
+      return;
+    }
     final input = await showPayrollPaySheet(context, record: record);
     if (input != null && context.mounted) {
-      context.read<AccountantExpensesBloc>().add(AccountantPayrollMarkedPaid(input));
+      bloc.add(AccountantPayrollMarkedPaid(input));
     }
   }
 
@@ -180,7 +196,9 @@ class AccountantExpensesPayrollView extends StatelessWidget {
               builder: (context, state) {
                 final meter = _buildSegmentMeter(context, state);
                 return AsyncContent(
-                  status: state.status,
+                  status: (state.pendingWrite != null || state.restoredPendingMarker != null)
+                      ? LoadStatus.success
+                      : state.status,
                   failure: state.failure,
                   onRetry: () => bloc.add(AccountantExpensesStarted(month: state.month)),
                   onRefresh: () async {
@@ -199,6 +217,10 @@ class AccountantExpensesPayrollView extends StatelessWidget {
                               failure: state.writeRecoveryFailure,
                               onReload: () => bloc.add(const AccountantExpensesRefreshed()),
                             ),
+                          if (state.pendingWrite != null || state.restoredPendingMarker != null) ...[
+                            PendingExpenseWriteCard(bloc: bloc, state: state),
+                            const SizedBox(height: AppSpacing.sm),
+                          ],
                           AccountingMonthSwitcher(
                             month: state.month,
                             periodInfo: state.periodInfo,

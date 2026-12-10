@@ -33,9 +33,6 @@ Tài liệu chuẩn hóa toàn bộ quy tắc bảo mật theo **OWASP MASVS**, 
 ## 3. Theo dõi Cảnh báo Bảo mật Nền tảng (SDK Advisory)
 
 ### GHSA-frr6-h895-5pxp — Thu hồi chứng chỉ trung gian eMudhra (TLS MitM trên Android/Windows/Linux)
-- **Nguồn phát hiện:** Đối chiếu trong quá trình thẩm định `evanca/flutter-ai-rules` (`ced864a`, 11/2026).
-- **Trạng thái hiện tại của dự án:** Dự án đang cố định toolchain **Flutter `3.44.4` / Dart `3.12.2`** (theo CI `.github/workflows/mobile-asset-pipeline-ci.yml` và `mobile-release.yml`).
-- **Tác động:** Bản vá loại bỏ chứng chỉ trung gian eMudhra được biên dịch trong Flutter Engine từ **Flutter ≥ `3.47.8` / Dart ≥ `3.13.7`** (ảnh hưởng kết nối TLS trên Android, Windows, Linux; iOS/macOS/Web không bị ảnh hưởng vì dùng trust store hệ điều hành).
-- **Hành động khuyến nghị:**
-  - Không tự ý nâng SDK trong các PR tính năng/quy chuẩn vì sẽ thay đổi toàn bộ lockfile, CI pin và golden rendering.
-  - Lập một đợt nâng cấp toolchain độc lập trước đợt phát hành production Android tiếp theo (`Flutter 3.44.4 → ≥ 3.47.8`, `Dart 3.12.2 → ≥ 3.13.7`), cập nhật đồng bộ `pubspec.yaml`, `.github/workflows/*.yml`, chạy lại toàn bộ cổng chất lượng và rebuild lại bản cài Android production.
+- **Nguồn phát hiện:** Đối chiếu advisory bảo mật nền tảng Flutter/Dart về thu hồi chứng chỉ trung gian eMudhra.
+- **Trạng thái hiện tại của dự án (`ĐÃ KHẮC PHỤC & KHÓA CỔNG TỰ ĐỘNG`):** Dự án đã nâng cấp và ghim cố định toolchain **Flutter `3.47.9` / Dart `3.13.7`** trên `pubspec.yaml` và toàn bộ `.github/workflows/mobile-*.yml` (vượt ngưỡng bản vá tối thiểu **Flutter ≥ `3.47.8` / Dart ≥ `3.13.7`**).
+- **Cơ chế chống hạ cấp (Anti-Downgrade Gate):** `tools/verify_version_provenance.py` kiểm tra tự động trong mọi lượt chạy cổng chất lượng và CI phát hành, chặn cứng (`exit 1`) nếu `pubspec.yaml`, workflow CI hoặc runtime SDK tụt xuống dưới `Flutter 3.47.8 / Dart 3.13.7`.

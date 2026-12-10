@@ -217,5 +217,8 @@
   "diagnosticsSheetTitle": "Safe diagnostic summary",
   "diagnosticsSheetSubtitle": "The summary below contains no passwords, session tokens, or student personal data. Please review it before copying for support.",
   "diagnosticsCopyAction": "Copy diagnostic summary",
-  "diagnosticsCopiedToast": "Copied safe diagnostic summary"
+  "diagnosticsCopiedToast": "Copied safe diagnostic summary",
+  "commonAverageShort": "AVG",
+  "commonInsufficientTrendData": "Not enough data points to plot a trend line",
+  "commonSinglePointTrendNote": "1 actual data point (0 baseline)"
 }

@@ -153,6 +153,8 @@ void main() {
             ],
             'scheduledPickup': {
               '_id': 'rec1',
+              'studentId': 's1',
+              'pickupDate': '2026-12-03',
               'status': 'scheduled',
               'expectedPickupTime': '16:30',
               'picker': {

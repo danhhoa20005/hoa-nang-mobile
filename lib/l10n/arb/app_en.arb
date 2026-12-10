@@ -1494,6 +1494,19 @@
       }
     }
   },
+  "acctPendingPaymentFixedIntent": "This payment is awaiting confirmation. Its amount and details stay unchanged. After reloading the ledger, you can confirm the same request again; the app never resends it automatically.",
+  "acctRetryPendingPayment": "Confirm the pending payment again",
+  "acctPendingExpenseFixedIntent": "This expense/payroll operation is awaiting server confirmation. Its payload and idempotency key are frozen to prevent duplicate disbursement.",
+  "acctRetryPendingExpense": "Confirm the exact pending disbursement again",
+  "acctRestoredPendingWriteNotice": "A financial operation started before the app closed has an unverified outcome (reference: {target}). Reload and verify the ledger before starting a new write.",
+  "@acctRestoredPendingWriteNotice": {
+    "placeholders": {
+      "target": {
+        "type": "Object"
+      }
+    }
+  },
+  "acctConfirmLedgerReconciled": "Verified actual ledger — unlock operations",
   "announcementsTitle": "Class announcements",
   "announcementsNewTitle": "New class announcement",
   "announcementsNewAction": "New announcement",
@@ -2225,6 +2238,9 @@
   "diagnosticsSheetSubtitle": "The summary below contains no passwords, session tokens, or student personal data. Please review it before copying for support.",
   "diagnosticsCopyAction": "Copy diagnostic summary",
   "diagnosticsCopiedToast": "Copied safe diagnostic summary",
+  "commonAverageShort": "AVG",
+  "commonInsufficientTrendData": "Not enough data points to plot a trend line",
+  "commonSinglePointTrendNote": "1 actual data point (0 baseline)",
   "dailyCareParentTitle": "Care book",
   "dailyCareTeacherTitle": "Class care report",
   "dailyCareFilterAll": "All",
@@ -2654,6 +2670,7 @@
   "guardGateQrOtpTab": "QR & OTP",
   "guardUnknownOutcomeTitle": "Action result unconfirmed",
   "guardUnknownOutcomeFallback": "The submitted action lost connection or timed out. Please reload status from the server to verify before retrying.",
+  "guardUnknownOtpOutcomeHint": "The OTP request or verification result is unconfirmed. Reloading the list cannot verify this action. Check with the responsible staff member before continuing; write actions remain locked to prevent duplicate requests.",
   "guardReloadStatusBtn": "Reload status",
   "guardHomeEyebrow": "GATE SECURITY",
   "guardHomeTitle": "Gate duty · {date}",
@@ -3627,6 +3644,8 @@
       }
     }
   },
+  "healthGrowthSequenceAxisNote": "Horizontal axis is ordered by measurement sequence because some records lack exact dates.",
+  "healthGrowthDataTableHeader": "Recorded measurements",
   "hrOpsPrevMonth": "Previous month",
   "hrOpsNextMonth": "Next month",
   "hrOpsNotifications": "Notifications",
@@ -10042,6 +10061,36 @@
   },
   "prinEmptyHrAuditLog": "No HR audit log entries for this period.",
   "prinFieldAuditSource": "Action Source",
+  "prinInsufficientDataShort": "Insufficient data",
+  "prinClassesIncludedCount": "{included}/{total} classes with data",
+  "@prinClassesIncludedCount": {
+    "placeholders": {
+      "included": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "prinAvgAttendanceBasisNote": "Simple mean across {included}/{total} classes with attendance data ({start} → {end})",
+  "@prinAvgAttendanceBasisNote": {
+    "placeholders": {
+      "included": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      },
+      "start": {
+        "type": "String"
+      },
+      "end": {
+        "type": "String"
+      }
+    }
+  },
+  "prinNoAttendanceRateBars": "No classes have recorded attendance rates for this period yet. Review per-class details below.",
   "profileReqTitle": "Profile Update Requests",
   "profileReqCreateTitle": "New Update Request",
   "profileReqNewButton": "New request",
@@ -11321,7 +11370,7 @@
     }
   },
   "teacherHomePresentSuffix": "present",
-  "teacherHomeStudentsFraction": "{recorded}/{total} students",
+  "teacherHomeStudentsFraction": "{recorded}/{total} recorded",
   "@teacherHomeStudentsFraction": {
     "placeholders": {
       "recorded": {
@@ -11332,7 +11381,7 @@
       }
     }
   },
-  "teacherHomeStudentsCountChip": "{count} kids",
+  "teacherHomeStudentsCountChip": "{count} recorded",
   "@teacherHomeStudentsCountChip": {
     "placeholders": {
       "count": {

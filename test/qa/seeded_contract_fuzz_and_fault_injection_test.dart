@@ -364,7 +364,41 @@ void main() {
       await Future<void>.delayed(const Duration(milliseconds: 25));
       expect(handoverCalls, 1);
 
-      // 3. Reconcile via server GET refresh -> unlocks cleanly, then cross-midnight 00:05 UTC+7 locks stale roster
+      // 3. Negative control (KX-02/KX-14): GET roster still showing waiting MUST keep unknown-write lock active
+      bloc.add(const TeacherPickupRefreshed());
+      await Future<void>.delayed(const Duration(milliseconds: 25));
+      expect(bloc.state.needsVerificationReload, isTrue);
+      expect(bloc.state.hasPendingWrite, isTrue);
+      expect(bloc.state.canMutate('2026-12-09'), isFalse);
+
+      // Once server GET roster reflects the departed target state, lock reconciles cleanly; cross-midnight blocks stale roster
+      const rosterDeparted = PickupClassRoster(
+        classroomId: 'c1',
+        classroomName: 'Lớp Mầm 1',
+        pickupDate: '2026-12-09',
+        summary: PickupRosterSummary(totalStudents: 1, presentCount: 1, departedCount: 1, waitingCount: 0),
+        roster: [
+          PickupRosterItem(
+            studentId: 's1',
+            studentCode: '201',
+            fullName: 'Bé Gia Hân',
+            className: 'Lớp Mầm 1',
+            attendanceStatus: 'present',
+            isPresentToday: true,
+            departed: true,
+            confirmedPickupId: 'cp-s1',
+            pickerOptions: [PickupOption(key: 'p1', fullName: 'Mẹ Gia Hân', relationship: 'Mẹ')],
+          ),
+        ],
+      );
+      when(
+        () => repo.getClassRoster(
+          classroomId: 'c1',
+          pickupDate: any(named: 'pickupDate'),
+          cancellation: any(named: 'cancellation'),
+        ),
+      ).thenAnswer((_) async => const Result.success(rosterDeparted));
+
       bloc.add(const TeacherPickupRefreshed());
       await Future<void>.delayed(const Duration(milliseconds: 25));
       expect(bloc.state.needsVerificationReload, isFalse);

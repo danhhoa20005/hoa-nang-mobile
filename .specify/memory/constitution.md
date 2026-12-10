@@ -25,7 +25,7 @@
 - All UI spacing, radii, typography (`Nunito`), and semantic colors MUST consume canonical tokens (`AppSpacing` 10-step scale `4dp–64dp`, `AppRadius`, `AppTypography`, `AppColors`). Raw spacing literals, hardcoded colors, routine typography below `12sp`, and `TextOverflow.ellipsis` on critical readable content are prohibited.
 - Text rendering MUST respect OS accessibility text scaling (`100%` to `200%`, `TextScaler.linear(2.0)`): adaptive text widgets MUST prefer multi-line wrapping/reflow and MUST NOT divide out or paint-shrink text below the OS-requested scale factor to hide layout overflow.
 - User-facing copy MUST be 100% localized in both Vietnamese and English via `lib/l10n/arb/fragments/<feature>_{vi,en}.arb` with `0` hardcoded Vietnamese strings in `lib/`.
-- Every interactive control MUST provide a touch target `>= 48dp`, Light and Dark theme parity, overflow-free layout down to `320dp` width at `200%` text scaling, and complete `Semantics`—any interactive wrapper using `excludeSemantics: true` MUST expose `SemanticsAction.tap` (`onTap`) when enabled and omit executable tap actions when disabled or loading.
+- Every interactive control MUST provide a touch target `>= 48dp`, parity across supported runtime themes (the current product is Light-only; Dark remains an optional component compatibility test), overflow-free layout down to `320dp` width at `200%` text scaling, and complete `Semantics`—any interactive wrapper using `excludeSemantics: true` MUST expose `SemanticsAction.tap` (`onTap`) when enabled and omit executable tap actions when disabled or loading.
 
 ### V. Falsifiable Testing, Coverage Ratchet & Honest Verification Gates (NON-NEGOTIABLE)
 - Every bug fix MUST begin with a failing reproduction test; every test MUST fail when the production invariant it guards is broken (no tautological mock-echo tests, no mocking the unit under test).
@@ -59,10 +59,14 @@ All specification-driven features and roadmaps MUST execute the complete 9-comma
 8. `/speckit-implement` — Check checklist gates, execute phased tasks, verify tests, and mark completed tasks `[X]`.
 9. `/speckit-converge` — Audit actual codebase against `constitution.md`, `spec.md`, `plan.md`, and `tasks.md` (append-only). A feature is **COMPLETE (`CONVERGED & VERIFIED`)** if and only if `/speckit-converge` reports **`Converged`** (`0` `missing`, `partial`, `contradicts`, or `unrequested` gaps) AND all automated quality gates exit `0` (with any external or physical-hardware checks honestly classified as `BLOCKED_EXTERNAL` or `DEVICE_ONLY`).
 
+## Amendment 2026-12-09
+
+Version 2.0.0 reconciles Principle IV with the existing owner-approved Light-only runtime described in `docs/production_upgrade/IMPLEMENTATION_REPORT.md`. It removes the obsolete runtime Dark-mode obligation; component Dark tests remain useful compatibility checks. Full OS-requested text scaling, 48dp targets, and all safety and verification obligations remain mandatory.
+
 ## Governance
 
 - This Constitution supersedes ad-hoc conventions across the mobile workspace. Any code or plan contradicting a `MUST` rule in Principles I–VI is classified as a `CRITICAL` finding during `/speckit-analyze` and `/speckit-converge`.
 - Amendments require updating `.specify/memory/constitution.md` via `/speckit-constitution`, documenting rationale, and incrementing the semantic version (`MAJOR` for incompatible principle removals/redefinitions, `MINOR` for new principles or expanded obligations, `PATCH` for wording clarifications).
 - Runtime engineering guidance in `AGENTS.md` and `.agents/rules/*.md` MUST remain aligned with this Constitution.
 
-**Version**: 1.3.0 | **Ratified**: 2026-12-05 | **Last Amended**: 2026-12-09
+**Version**: 2.0.0 | **Ratified**: 2026-12-05 | **Last Amended**: 2026-12-09

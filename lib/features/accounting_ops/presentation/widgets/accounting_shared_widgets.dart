@@ -118,10 +118,8 @@ class FinanceKpiItem {
 }
 
 /// Lưới thẻ KPI tài chính đồng đều chiều cao chuẩn Facebook Insights (2 cột bằng phẳng qua [HnCardGrid],
-/// 1 cột trên màn hẹp/chữ lớn) kết hợp cuộn số **Lucian #098** ([LucianRollingMetric]).
-///
-/// NOTE: Dùng `FittedBox(scaleDown)` cho chuỗi tiền tệ VNĐ dài (hàng trăm triệu/tỷ)
-/// để không bao giờ bị tràn ngang `RenderFlex` ở mọi độ rộng màn hình.
+/// tự chuyển 1 cột trên màn hẹp `<= 350dp` hoặc chữ lớn `>= 135%` thay vì co chữ bằng `FittedBox`)
+/// kết hợp cuộn số **Lucian #098** ([LucianRollingMetric]).
 class FinanceKpiGrid extends StatelessWidget {
   const FinanceKpiGrid({super.key, required this.items});
 
@@ -133,8 +131,8 @@ class FinanceKpiGrid extends StatelessWidget {
     return HnCardGrid(
       columns: 2,
       compactColumns: 1,
-      compactWidth: 340,
-      compactTextScale: 1.45,
+      compactWidth: 350,
+      compactTextScale: 1.35,
       spacing: AppSpacing.sm,
       runSpacing: AppSpacing.sm,
       expandLastOrphan: true,
@@ -180,16 +178,13 @@ class _FinanceKpiCard extends StatelessWidget {
             ],
           ),
           const SizedBox(height: AppSpacing.xs),
-          FittedBox(
-            fit: BoxFit.scaleDown,
-            alignment: Alignment.centerLeft,
-            child: LucianRollingMetric(
-              value: item.value,
-              style: theme.textTheme.titleMedium?.copyWith(
-                fontWeight: FontWeight.w800,
-                color: fg,
-                fontFeatures: const [FontFeature.tabularFigures()],
-              ),
+          LucianRollingMetric(
+            value: item.value,
+            maxLines: 2,
+            style: theme.textTheme.titleMedium?.copyWith(
+              fontWeight: FontWeight.w800,
+              color: fg,
+              fontFeatures: const [FontFeature.tabularFigures()],
             ),
           ),
         ],

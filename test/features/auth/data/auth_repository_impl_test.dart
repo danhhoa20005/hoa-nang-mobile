@@ -46,6 +46,7 @@ void main() {
     prefs = _MockPrefs();
     events = SessionEvents();
     when(() => prefs.setLastSchoolCode(any())).thenAnswer((_) async {});
+    when(() => client.cancelInflightRequests(any())).thenReturn(null);
     when(() => client.cancelAll()).thenReturn(null);
     repo = AuthRepositoryImpl(
       remote: AuthRemoteDataSource(client),
@@ -157,7 +158,7 @@ void main() {
     expect(await tokens.readToken(), isNull);
     expect(cleared, isTrue);
     verifyInOrder([
-      () => client.cancelAll(),
+      () => client.cancelInflightRequests(),
       () => client.post(
         '/auth/logout',
         body: {'all': true},

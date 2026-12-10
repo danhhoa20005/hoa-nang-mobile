@@ -113,5 +113,7 @@
         "type": "String"
       }
     }
-  }
+  },
+  "healthGrowthSequenceAxisNote": "Horizontal axis is ordered by measurement sequence because some records lack exact dates.",
+  "healthGrowthDataTableHeader": "Recorded measurements"
 }

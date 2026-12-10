@@ -2,6 +2,7 @@ import 'package:get_it/get_it.dart';
 
 import '../../core/formatting/formatters.dart';
 import '../../core/network/api_client.dart';
+import '../../core/storage/pending_write_marker_tracker.dart';
 import 'data/repositories/pickup_repository_impl.dart';
 import 'domain/repositories/pickup_repository.dart';
 import 'domain/usecases/pickup_otp_usecases.dart';
@@ -28,7 +29,13 @@ void registerPickupsModule(GetIt sl) {
     ..registerFactory(() => ParentPickupBloc(getPickups: sl(), getStudentDetail: sl(), cancelPickup: sl()))
     ..registerFactory(() => CreatePickupBloc(getStudentDetail: sl(), createPickup: sl()))
     ..registerFactory(
-      () => TeacherPickupBloc(getRoster: sl(), confirmPickup: sl(), directHandover: sl(), undoHandover: sl()),
+      () => TeacherPickupBloc(
+        getRoster: sl(),
+        confirmPickup: sl(),
+        directHandover: sl(),
+        undoHandover: sl(),
+        pendingWriteTracker: sl.isRegistered<ScopedPendingWriteTracker>() ? sl<ScopedPendingWriteTracker>() : null,
+      ),
     )
     ..registerFactory(() => TeacherPickupOtpBloc(searchStudents: sl(), requestOtp: sl(), verifyOtp: sl()));
 }

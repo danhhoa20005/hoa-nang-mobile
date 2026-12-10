@@ -2418,5 +2418,23 @@
     }
   },
   "prinEmptyHrAuditLog": "Không có bản ghi nhật ký kiểm toán HR trong khoảng thời gian này.",
-  "prinFieldAuditSource": "Nguồn thao tác"
+  "prinFieldAuditSource": "Nguồn thao tác",
+  "prinInsufficientDataShort": "Chưa đủ dữ liệu",
+  "prinClassesIncludedCount": "{included}/{total} lớp có dữ liệu",
+  "@prinClassesIncludedCount": {
+    "placeholders": {
+      "included": {"type": "int"},
+      "total": {"type": "int"}
+    }
+  },
+  "prinAvgAttendanceBasisNote": "Trung bình cộng trên {included}/{total} lớp có dữ liệu điểm danh ({start} → {end})",
+  "@prinAvgAttendanceBasisNote": {
+    "placeholders": {
+      "included": {"type": "int"},
+      "total": {"type": "int"},
+      "start": {"type": "String"},
+      "end": {"type": "String"}
+    }
+  },
+  "prinNoAttendanceRateBars": "Các lớp trong kỳ chưa có tỷ lệ chuyên cần được ghi nhận. Xem chi tiết từng lớp bên dưới."
 }

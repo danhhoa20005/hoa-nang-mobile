@@ -1492,5 +1492,18 @@
         "type": "Object"
       }
     }
-  }
+  },
+  "acctPendingPaymentFixedIntent": "Khoản thu đang chờ xác minh. Số tiền và nội dung được giữ nguyên. Sau khi tải lại sổ thu, bạn có thể xác nhận lại cùng yêu cầu; ứng dụng không tự gửi lại.",
+  "acctRetryPendingPayment": "Xác nhận lại khoản thu đang chờ",
+  "acctPendingExpenseFixedIntent": "Thao tác chi/lương đang chờ xác minh kết quả từ máy chủ. Nội dung và khóa chống trùng được đóng băng để ngăn chi trùng.",
+  "acctRetryPendingExpense": "Xác nhận lại đúng khoản chi đang chờ",
+  "acctRestoredPendingWriteNotice": "Phát hiện một thao tác tài chính trước khi đóng ứng dụng chưa xác minh kết quả (mã tham chiếu: {target}). Hãy tải lại sổ để đối soát trước khi thao tác mới.",
+  "@acctRestoredPendingWriteNotice": {
+    "placeholders": {
+      "target": {
+        "type": "Object"
+      }
+    }
+  },
+  "acctConfirmLedgerReconciled": "Đã kiểm tra sổ thực tế — mở khóa thao tác"
 }

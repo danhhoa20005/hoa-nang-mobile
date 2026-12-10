@@ -1927,6 +1927,28 @@ class AppLocalizationsVi extends AppLocalizations {
   }
 
   @override
+  String get acctPendingPaymentFixedIntent =>
+      'Khoản thu đang chờ xác minh. Số tiền và nội dung được giữ nguyên. Sau khi tải lại sổ thu, bạn có thể xác nhận lại cùng yêu cầu; ứng dụng không tự gửi lại.';
+
+  @override
+  String get acctRetryPendingPayment => 'Xác nhận lại khoản thu đang chờ';
+
+  @override
+  String get acctPendingExpenseFixedIntent =>
+      'Thao tác chi/lương đang chờ xác minh kết quả từ máy chủ. Nội dung và khóa chống trùng được đóng băng để ngăn chi trùng.';
+
+  @override
+  String get acctRetryPendingExpense => 'Xác nhận lại đúng khoản chi đang chờ';
+
+  @override
+  String acctRestoredPendingWriteNotice(Object target) {
+    return 'Phát hiện một thao tác tài chính trước khi đóng ứng dụng chưa xác minh kết quả (mã tham chiếu: $target). Hãy tải lại sổ để đối soát trước khi thao tác mới.';
+  }
+
+  @override
+  String get acctConfirmLedgerReconciled => 'Đã kiểm tra sổ thực tế — mở khóa thao tác';
+
+  @override
   String get announcementsTitle => 'Thông báo lớp';
 
   @override
@@ -3367,6 +3389,15 @@ class AppLocalizationsVi extends AppLocalizations {
   String get diagnosticsCopiedToast => 'Đã sao chép thông tin chẩn đoán an toàn';
 
   @override
+  String get commonAverageShort => 'TB';
+
+  @override
+  String get commonInsufficientTrendData => 'Chưa đủ điểm dữ liệu để vẽ đường biểu diễn';
+
+  @override
+  String get commonSinglePointTrendNote => '1 điểm dữ liệu thực tế (gốc 0)';
+
+  @override
   String get dailyCareParentTitle => 'Sổ bé';
 
   @override
@@ -3992,6 +4023,10 @@ class AppLocalizationsVi extends AppLocalizations {
   @override
   String get guardUnknownOutcomeFallback =>
       'Thao tác vừa gửi bị mất kết nối hoặc quá thời gian chờ. Hãy tải lại trạng thái từ máy chủ để kiểm tra trước khi thực hiện lại.';
+
+  @override
+  String get guardUnknownOtpOutcomeHint =>
+      'Chưa xác minh được kết quả gửi hoặc xác thực mã OTP. Tải lại danh sách không xác nhận được thao tác này. Hãy đối chiếu với người phụ trách trước khi tiếp tục; ứng dụng đang khóa thao tác ghi để tránh gửi lặp.';
 
   @override
   String get guardReloadStatusBtn => 'Tải lại trạng thái';
@@ -5392,6 +5427,13 @@ class AppLocalizationsVi extends AppLocalizations {
   String rdHealthVaxFacility(String facility) {
     return 'Cơ sở tiêm: $facility';
   }
+
+  @override
+  String get healthGrowthSequenceAxisNote =>
+      'Trục ngang sắp theo thứ tự lần đo do một số bản ghi chưa có ngày đo cụ thể.';
+
+  @override
+  String get healthGrowthDataTableHeader => 'Bảng số liệu các lần đo';
 
   @override
   String get hrOpsPrevMonth => 'Tháng trước';
@@ -13076,6 +13118,23 @@ class AppLocalizationsVi extends AppLocalizations {
   String get prinFieldAuditSource => 'Nguồn thao tác';
 
   @override
+  String get prinInsufficientDataShort => 'Chưa đủ dữ liệu';
+
+  @override
+  String prinClassesIncludedCount(int included, int total) {
+    return '$included/$total lớp có dữ liệu';
+  }
+
+  @override
+  String prinAvgAttendanceBasisNote(int included, int total, String start, String end) {
+    return 'Trung bình cộng trên $included/$total lớp có dữ liệu điểm danh ($start → $end)';
+  }
+
+  @override
+  String get prinNoAttendanceRateBars =>
+      'Các lớp trong kỳ chưa có tỷ lệ chuyên cần được ghi nhận. Xem chi tiết từng lớp bên dưới.';
+
+  @override
   String get profileReqTitle => 'Yêu cầu cập nhật hồ sơ';
 
   @override
@@ -15517,12 +15576,12 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String teacherHomeStudentsFraction(int recorded, int total) {
-    return '$recorded/$total bé';
+    return '$recorded/$total đã điểm danh';
   }
 
   @override
   String teacherHomeStudentsCountChip(int count) {
-    return '$count bé';
+    return '$count đã điểm danh';
   }
 
   @override

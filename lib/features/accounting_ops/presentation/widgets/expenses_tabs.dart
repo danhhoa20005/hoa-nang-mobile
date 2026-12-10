@@ -35,6 +35,7 @@ class PurchaseExpensesTab extends StatelessWidget {
     final theme = Theme.of(context);
     final semantic = context.semantic;
     final isClosed = state.isPeriodClosed;
+    final writeLocked = isClosed || !state.canMutate;
     final orders = state.expenseOrders;
     final recorded = state.purchaseExpenses;
     final (dBg, dFg) = AppStatusChip.toneColors(context, StatusTone.danger);
@@ -77,7 +78,7 @@ class PurchaseExpensesTab extends StatelessWidget {
                   AppButton(
                     label: isClosed ? l10n.acctPeriodClosedChip : l10n.acctRecordPurchaseExpense,
                     icon: Icons.payments_outlined,
-                    onPressed: isClosed ? null : () => onRecordPurchaseExpense(order),
+                    onPressed: writeLocked ? null : () => onRecordPurchaseExpense(order),
                   ),
                 ],
               ),
@@ -151,6 +152,7 @@ class OperatingExpensesTab extends StatelessWidget {
     final theme = Theme.of(context);
     final semantic = context.semantic;
     final isClosed = state.isPeriodClosed;
+    final writeLocked = isClosed || !state.canMutate;
     final requests = state.operatingRequests;
     final expenses = state.operatingExpenses;
     final (wBg, wFg) = AppStatusChip.toneColors(context, StatusTone.warning);
@@ -166,7 +168,7 @@ class OperatingExpensesTab extends StatelessWidget {
               icon: Icons.add_rounded,
               variant: AppButtonVariant.tonal,
               expand: false,
-              onPressed: onCreateRequest,
+              onPressed: state.canMutate ? onCreateRequest : null,
             ),
           ],
         ),
@@ -182,6 +184,7 @@ class OperatingExpensesTab extends StatelessWidget {
             _OperatingRequestCard(
               request: req,
               isPeriodClosed: isClosed,
+              writeLocked: writeLocked,
               onDisburse: () => onDisburseRequest(req),
               onTap: onTapOperatingRequest == null ? null : () => onTapOperatingRequest!(req),
             ),
@@ -234,12 +237,14 @@ class _OperatingRequestCard extends StatelessWidget {
   const _OperatingRequestCard({
     required this.request,
     required this.isPeriodClosed,
+    required this.writeLocked,
     required this.onDisburse,
     this.onTap,
   });
 
   final OperatingExpenseRequestItem request;
   final bool isPeriodClosed;
+  final bool writeLocked;
   final VoidCallback onDisburse;
   final VoidCallback? onTap;
 
@@ -249,8 +254,8 @@ class _OperatingRequestCard extends StatelessWidget {
     final theme = Theme.of(context);
     final semantic = context.semantic;
     final (label, tone, icon) = AccountingStatusHelpers.requestStatus(request.status);
-    // SECURITY: Chỉ giải ngân khoản đã được Ban Giám hiệu duyệt (`approved`) và kỳ đang mở.
-    final canDisburse = request.canDisburse && !isPeriodClosed;
+    // SECURITY: Chỉ giải ngân khoản đã được Ban Giám hiệu duyệt (`approved`), kỳ đang mở và không khóa recovery.
+    final canDisburse = request.canDisburse && !writeLocked;
 
     return AppCard(
       onTap: onTap,

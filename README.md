@@ -4,18 +4,18 @@
 
 > Hỗ trợ đồng thời cả bố cục **monorepo** (`mobile/`) và **kho độc lập** (`kindexa`, gốc tại `.`). Nếu chạy từ monorepo, thực hiện `cd mobile` trước các lệnh bên dưới; nếu ở kho độc lập, chạy trực tiếp tại thư mục gốc.
 >
-> **Quy chuẩn nhánh Git (`main` & `developer`):** Kho GitHub `kindexa` chỉ duy trì đúng **2 nhánh** — `main` (nhánh phát hành ổn định) và `developer` (nhánh phát triển chính; mọi commit hằng ngày đều đẩy lên `developer` và hợp nhất sang `main` khi phát hành).
+> **Quy chuẩn nhánh Git (`main` & `developer`):** Kho GitHub `kindexa` có **2 nhánh dài hạn** — `main` (phát hành ổn định) và `developer` (phát triển chính). Đợt hoàn thiện mobile dùng nhánh tạm `codex/kindexa-developer-remediation` và draft PR vào `developer` để review mã, tài liệu và CI trước khi hợp nhất. Việc phát hành từ `main` được thực hiện riêng.
 
 ---
 
 ## Kiến trúc & Công nghệ
 
 - **Toolchain đã xác minh:** Flutter `3.47.9` (stable, vá `GHSA-frr6-h895-5pxp`), Dart `3.13.7`, Android `compileSdk=36` / `targetSdk=36` / `minSdk=24` / NDK `28.2.13676358` (AGP `9.0.1`, Gradle `9.1.0`, hỗ trợ trang nhớ 16 KB ELF & edge-to-edge Android 15/16), Xcode `26.6` / iOS SDK `26.5` (`IPHONEOS_DEPLOYMENT_TARGET=15.0`, kèm `PrivacyInfo.xcprivacy`).
-- **Hệ thiết kế & Bản địa hóa:** Material Design 3, hệ token *Green & Sunshine*, font `Nunito` (5 trọng lượng, OFL), Light/Dark Mode, Tiếng Việt (mặc định) & Tiếng Anh (`4,670` khóa `vi`/`en` đồng bộ qua ARB fragments + `PureL10n`, 0 chuỗi tiếng Việt hardcode người dùng).
+- **Hệ thiết kế & Bản địa hóa:** Material Design 3, hệ token *Green & Sunshine*, font `Nunito` (5 trọng lượng, OFL), giao diện Sáng theo lựa chọn sản phẩm, Tiếng Việt (mặc định) & Tiếng Anh (`4,686` khóa `vi`/`en` đồng bộ qua ARB fragments + `PureL10n`, 0 chuỗi tiếng Việt hardcode người dùng).
 - **Feature-first Clean Architecture:** `domain` (Dart thuần) · `data` (DTO / mapper / datasource / repository) · `presentation` (Full BLoC Event/State, pages, widgets).
 - **Quy mô hiện tại:** **28 features**, **83 BLoCs / 0 Cubits** (cấm `Cubit` bằng cổng tĩnh), **68 pages**.
 - **DI & Điều hướng:** `get_it`, `go_router` (`StatefulShellRoute.indexedStack`), phân quyền & ẩn tab phân hệ tắt tập trung qua `RoleNavRegistry` + `RouteGuard` + `UnreadBadgesBloc` cô lập theo `SessionScope`.
-- **Mạng & Bảo mật:** `dio`, `flutter_secure_storage` (JWT lưu Keychain/Keystore theo hàng đợi tuần tự fail-closed), `connectivity_plus`, bắt buộc HTTPS trên `staging`/`prod`, cấm cleartext & Auto Backup Android, lá chắn riêng tư native (`FLAG_SECURE` Android & blur cover iOS), `RedactedLogger` che PII/secrets (`RAW_DEV_LOG` gate), chỉ retry `GET`, ghim `Idempotency-Key` theo phiên modal cho giao dịch trọng yếu, không lưu cục bộ hồ sơ trẻ em/sức khỏe/tài chính.
+- **Mạng & Bảo mật:** `dio`, `flutter_secure_storage` (JWT và marker đối soát không PII lưu Keychain/Keystore theo hàng đợi tuần tự fail-closed), `connectivity_plus`, bắt buộc HTTPS trên `staging`/`prod`, cấm cleartext & Auto Backup Android, lá chắn riêng tư native (`FLAG_SECURE` Android & blur cover iOS), `RedactedLogger` che PII/secrets (`RAW_DEV_LOG` gate), chỉ tự động retry `GET`; thao tác thu/chi tiền và bàn giao trẻ chưa rõ kết quả giữ nguyên intent/`Idempotency-Key` xuyên đóng modal, đổi lớp/ngày và khôi phục đối soát không PII sau process death. Không lưu cục bộ hồ sơ trẻ em/sức khỏe/tài chính.
 
 ---
 

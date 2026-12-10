@@ -48,6 +48,7 @@ class PayrollTab extends StatelessWidget {
     final payrolls = summary?.payrolls ?? const <PayrollRecord>[];
     final revealed = state.salaryRevealed;
     final isClosed = state.isPeriodClosed;
+    final writeLocked = isClosed || !state.canMutate;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -101,6 +102,7 @@ class PayrollTab extends StatelessWidget {
               record: record,
               revealed: revealed,
               isPeriodClosed: isClosed,
+              writeLocked: writeLocked,
               onTap: onTapPayroll == null ? null : () => onTapPayroll!(record),
               onAdjust: () => onAdjustPayroll(record),
               onMarkReviewed: () => onMarkReviewed(record),
@@ -118,6 +120,7 @@ class _PayrollCard extends StatelessWidget {
     required this.record,
     required this.revealed,
     required this.isPeriodClosed,
+    required this.writeLocked,
     required this.onAdjust,
     required this.onMarkReviewed,
     required this.onMarkPaid,
@@ -127,6 +130,7 @@ class _PayrollCard extends StatelessWidget {
   final PayrollRecord record;
   final bool revealed;
   final bool isPeriodClosed;
+  final bool writeLocked;
   final VoidCallback onAdjust;
   final VoidCallback onMarkReviewed;
   final VoidCallback onMarkPaid;
@@ -196,7 +200,7 @@ class _PayrollCard extends StatelessWidget {
                     icon: Icons.tune_rounded,
                     variant: AppButtonVariant.outlined,
                     expand: false,
-                    onPressed: isPeriodClosed ? null : onAdjust,
+                    onPressed: writeLocked ? null : onAdjust,
                   ),
                 if (record.canMarkReviewed)
                   AppButton(
@@ -204,14 +208,14 @@ class _PayrollCard extends StatelessWidget {
                     icon: Icons.send_outlined,
                     variant: AppButtonVariant.tonal,
                     expand: false,
-                    onPressed: (isPeriodClosed || !readyForReview) ? null : onMarkReviewed,
+                    onPressed: (writeLocked || !readyForReview) ? null : onMarkReviewed,
                   ),
                 if (record.canMarkPaid)
                   AppButton(
                     label: isPeriodClosed ? l10n.acctPeriodClosedShort : l10n.acctConfirmPaySalary,
                     icon: Icons.payments_outlined,
                     expand: false,
-                    onPressed: isPeriodClosed ? null : onMarkPaid,
+                    onPressed: writeLocked ? null : onMarkPaid,
                   ),
               ],
             ),

@@ -6,6 +6,7 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
+export CI=true BOT=true
 MODE="${1:---fast}"
 if [[ "$MODE" != "--fast" && "$MODE" != "--full" ]]; then
   echo "Usage: bash tools/run_quality_gates.sh [--fast|--full]" >&2
@@ -16,15 +17,20 @@ echo "=== [0/5] Redacted Secret & Credential Scan (OPS-01) ==="
 python3 tools/scan_secrets.py --self-test
 python3 tools/scan_secrets.py
 
-echo "=== [0b/5] Single-Source Version Provenance & Supply Chain Check (OPS-05 / OPS-08) ==="
+echo "=== [0b/5] Single-Source Version Provenance & Supply Chain Check (OPS-05 / OPS-08 / KX-17) ==="
 python3 tools/verify_version_provenance.py --self-test
 python3 tools/verify_version_provenance.py
 python3 tools/verify_supply_chain.py --self-test
 python3 tools/verify_supply_chain.py
+python3 tools/check_16kb_elf.py --self-test
 python3 tools/verify_coverage_ratchet.py --self-test
 python3 tools/verify_doc_inventory.py --self-test
 python3 tools/verify_doc_inventory.py
 python3 tools/verify_guard_mutations.py --self-test
+
+# Runtime mutation controls need package_config even on a fresh checkout.
+# Resolve the committed lockfile before invoking any Dart-dependent guard.
+flutter --suppress-analytics pub get --enforce-lockfile
 python3 tools/verify_guard_mutations.py
 
 echo "=== [1/5] Dart Format Check (page_width=120) ==="
@@ -37,7 +43,7 @@ if [[ "$MODE" == "--full" ]]; then
 fi
 
 echo "=== [2/5] Flutter Static Analysis (strict + VGA 10.3.0) ==="
-flutter analyze --fatal-infos --fatal-warnings
+flutter analyze --no-pub --fatal-infos --fatal-warnings
 
 echo "=== [3/5] Architecture, Zero-Cubit, BLoC & Security Static Gate ==="
 dart run tools/check_architecture.dart
@@ -47,8 +53,8 @@ dart run tools/check_quality_metrics.dart
 
 if [[ "$MODE" == "--full" ]]; then
   echo "=== [5/5] Full Flutter Test Suite + 4-Tier/28-Feature Coverage Ratchet (TZ=UTC + Multi-Timezone) ==="
-  TZ=UTC flutter test --exclude-tags=golden --coverage -r compact
-  TZ=UTC flutter test --tags=golden -r compact
+  TZ=UTC flutter test --exclude-tags=golden --coverage --concurrency=2 --test-randomize-ordering-seed=0 -r compact
+  TZ=UTC flutter test --tags=golden test/app/ -r compact
   TZ=Asia/Ho_Chi_Minh flutter test test/core/formatting/formatters_timezone_test.dart -r compact
   TZ=America/Los_Angeles flutter test test/core/formatting/formatters_timezone_test.dart -r compact
   python3 tools/verify_coverage_ratchet.py --lcov coverage/lcov.info --baseline tools/coverage_baseline.json

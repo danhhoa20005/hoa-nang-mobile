@@ -1,3 +1,5 @@
+> Cập nhật phạm vi09/12/2026: đợt hiện tại chỉ hoàn thiện mobile theo API hiện có. Các kết quả/điểm và yêu cầu full-stack bên dưới thuộc hồ sơ lịch sử; xem [hồ sơ mobile hiện hành](../mobile-remediation-2026-12-09/README.md) để biết thay đổi và bằng chứng của nhánh remediation.
+
 # Kindexa (Hoa Nắng Mobile) — Hồ sơ Bàn giao Nghiệm thu (`handoff.md`)
 
 ## 1. Tóm tắt Trạng thái Bàn giao Cuối cùng

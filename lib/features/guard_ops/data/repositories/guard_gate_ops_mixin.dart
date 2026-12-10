@@ -1,3 +1,4 @@
+import '../../../../core/errors/failure.dart';
 import '../../../../core/network/api_endpoints.dart';
 import '../../../../core/network/api_response.dart';
 import '../../../../core/result/cancellation.dart';
@@ -23,14 +24,25 @@ mixin GuardGateOpsMixin on GuardOpsBaseRepository {
     required String classroomId,
     required String pickupDate,
     Cancellation? cancellation,
-  }) => guardResult(() async {
-    final body = await api.get(
-      ApiEndpoints.pickupRoster(classroomId),
-      query: {'pickupDate': pickupDate},
-      cancellation: cancellation,
-    );
-    return GuardGateMapper.pickupRoster(requireDataMap(body));
-  });
+  }) {
+    final targetClass = classroomId.trim();
+    final targetDate = pickupDate.trim();
+    if (targetClass.isEmpty || !GuardGateMapper.isValidDateKey(targetDate)) {
+      return Future.value(const Result.failure(ValidationFailure()));
+    }
+    return guardResult(() async {
+      final body = await api.get(
+        ApiEndpoints.pickupRoster(targetClass),
+        query: {'pickupDate': targetDate},
+        cancellation: cancellation,
+      );
+      return GuardGateMapper.pickupRoster(
+        requireDataMap(body),
+        expectedClassroomId: targetClass,
+        expectedPickupDate: targetDate,
+      );
+    });
+  }
 
   Future<Result<List<GuardPickupRecord>>> getScheduledPickups({
     required String pickupDate,
@@ -56,7 +68,7 @@ mixin GuardGateOpsMixin on GuardOpsBaseRepository {
         if (params.forceAbsentHandover) 'forceAbsentHandover': true,
       },
     );
-    return GuardGateMapper.pickupRecord(requireDataMap(body));
+    return GuardGateMapper.pickupRecord(requireDataMap(body), allowDefaultScheduledStatus: false);
   });
 
   Future<Result<GuardPickupRecord>> directHandover(GuardDirectHandoverParams params) => guardResult(() async {
@@ -76,13 +88,13 @@ mixin GuardGateOpsMixin on GuardOpsBaseRepository {
       if (params.forceAbsentHandover) 'forceAbsentHandover': true,
     };
     final body = await api.post(ApiEndpoints.directHandover, body: payload);
-    return GuardGateMapper.pickupRecord(requireDataMap(body));
+    return GuardGateMapper.pickupRecord(requireDataMap(body), allowDefaultScheduledStatus: false);
   });
 
   Future<Result<GuardPickupRecord>> undoHandover({required String pickupId, required String reason}) =>
       guardResult(() async {
         final body = await api.post(ApiEndpoints.pickupUndo(pickupId), body: {'reason': reason.trim()});
-        return GuardGateMapper.pickupRecord(requireDataMap(body));
+        return GuardGateMapper.pickupRecord(requireDataMap(body), allowDefaultScheduledStatus: false);
       });
 
   Future<Result<List<GuardStudentSummary>>> searchGuardStudents({

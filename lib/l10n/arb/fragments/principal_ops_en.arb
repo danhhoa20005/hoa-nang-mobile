@@ -2418,5 +2418,23 @@
     }
   },
   "prinEmptyHrAuditLog": "No HR audit log entries for this period.",
-  "prinFieldAuditSource": "Action Source"
+  "prinFieldAuditSource": "Action Source",
+  "prinInsufficientDataShort": "Insufficient data",
+  "prinClassesIncludedCount": "{included}/{total} classes with data",
+  "@prinClassesIncludedCount": {
+    "placeholders": {
+      "included": {"type": "int"},
+      "total": {"type": "int"}
+    }
+  },
+  "prinAvgAttendanceBasisNote": "Simple mean across {included}/{total} classes with attendance data ({start} → {end})",
+  "@prinAvgAttendanceBasisNote": {
+    "placeholders": {
+      "included": {"type": "int"},
+      "total": {"type": "int"},
+      "start": {"type": "String"},
+      "end": {"type": "String"}
+    }
+  },
+  "prinNoAttendanceRateBars": "No classes have recorded attendance rates for this period yet. Review per-class details below."
 }

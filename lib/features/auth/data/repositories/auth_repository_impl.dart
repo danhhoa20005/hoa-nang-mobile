@@ -21,14 +21,17 @@ class AuthRepositoryImpl implements AuthRepository {
     required ApiClient apiClient,
     required SessionEvents sessionEvents,
     Duration logoutTimeout = defaultLogoutTimeout,
+    Duration pushRevokeTimeout = defaultPushRevokeTimeout,
   }) : _remote = remote,
        _tokens = tokenStorage,
        _prefs = preferences,
        _client = apiClient,
        _events = sessionEvents,
-       _logoutTimeout = logoutTimeout;
+       _logoutTimeout = logoutTimeout,
+       _pushRevokeTimeout = pushRevokeTimeout;
 
   static const Duration defaultLogoutTimeout = Duration(seconds: 5);
+  static const Duration defaultPushRevokeTimeout = Duration(seconds: 3);
 
   final AuthRemoteDataSource _remote;
   final TokenStorage _tokens;
@@ -36,6 +39,7 @@ class AuthRepositoryImpl implements AuthRepository {
   final ApiClient _client;
   final SessionEvents _events;
   final Duration _logoutTimeout;
+  final Duration _pushRevokeTimeout;
   int _authGeneration = 0;
 
   @override
@@ -129,35 +133,45 @@ class AuthRepositoryImpl implements AuthRepository {
 
   @override
   Future<LogoutOutcome> logout({bool allDevices = false}) async {
-    // SECURITY: hủy ngay mọi request đọc/ghi đang chạy và xóa cache RAM trước khi gọi /auth/logout
-    // để dữ liệu nháp nhạy cảm không tồn tại trong lúc chờ mạng.
+    // SECURITY (`KX-05`): Hủy ngay các request nghiệp vụ đang bay và xóa cache RAM, nhưng giữ nguyên
+    // `sessionGeneration` + JWT trong cửa sổ timeout giới hạn để thu hồi liên kết push (`DELETE /push/devices/:id`)
+    // và `/auth/logout` bằng đúng credential của phiên cũ trước khi `_resetLocal()` xóa sạch JWT.
     final logoutGen = ++_authGeneration;
-    _client.cancelAll();
+    _client.cancelInflightRequests();
     _events.clearSessionCaches();
+    final revokeBudget = _pushRevokeTimeout <= _logoutTimeout ? _pushRevokeTimeout : _logoutTimeout;
+    if (_authGeneration == logoutGen) {
+      await _events.runPreLogoutTeardowns(timeout: revokeBudget);
+    }
     final logoutCancel = Cancellation();
     var remoteStatus = RemoteRevocationStatus.failed;
     Failure? remoteFailure;
-    try {
-      await _remote
-          .logout(allDevices: allDevices, cancellation: logoutCancel)
-          .timeout(
-            _logoutTimeout,
-            onTimeout: () {
-              logoutCancel.cancel();
-              throw const AppException(TimeoutFailure(isMutation: true));
-            },
-          );
-      remoteStatus = RemoteRevocationStatus.confirmed;
-    } on AppException catch (e) {
-      logoutCancel.cancel();
-      remoteFailure = e.failure;
-      remoteStatus = e.failure is NetworkFailure || e.failure is TimeoutFailure || e.failure is CancelledFailure
-          ? RemoteRevocationStatus.unconfirmed
-          : RemoteRevocationStatus.failed;
-    } on Object {
-      logoutCancel.cancel();
-      remoteFailure = const UnknownFailure();
-      remoteStatus = RemoteRevocationStatus.failed;
+    if (_authGeneration == logoutGen) {
+      try {
+        await _remote
+            .logout(allDevices: allDevices, cancellation: logoutCancel)
+            .timeout(
+              _logoutTimeout,
+              onTimeout: () {
+                logoutCancel.cancel();
+                throw const AppException(TimeoutFailure(isMutation: true));
+              },
+            );
+        remoteStatus = RemoteRevocationStatus.confirmed;
+      } on AppException catch (e) {
+        logoutCancel.cancel();
+        remoteFailure = e.failure;
+        remoteStatus = e.failure is NetworkFailure || e.failure is TimeoutFailure || e.failure is CancelledFailure
+            ? RemoteRevocationStatus.unconfirmed
+            : RemoteRevocationStatus.failed;
+      } on Object {
+        logoutCancel.cancel();
+        remoteFailure = const UnknownFailure();
+        remoteStatus = RemoteRevocationStatus.failed;
+      }
+    } else {
+      remoteFailure = const CancelledFailure();
+      remoteStatus = RemoteRevocationStatus.unconfirmed;
     }
     // SECURITY: Nếu một phiên đăng nhập mới đã hình thành trong lúc /auth/logout treo mạng,
     // không gọi _resetLocal() đè lên JWT mới của phiên kế tiếp.

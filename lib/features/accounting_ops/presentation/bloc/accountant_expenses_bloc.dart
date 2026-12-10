@@ -6,6 +6,8 @@ import '../../../../core/bloc/load_status.dart';
 import '../../../../core/errors/failure.dart';
 import '../../../../core/result/cancellation.dart';
 import '../../../../core/result/result.dart';
+import '../../../../core/storage/pending_write_marker_tracker.dart';
+import '../../../../core/utils/idempotency.dart';
 import '../../../../l10n/gen/pure_l10n.dart';
 import '../../domain/entities/accounting_inputs.dart';
 import '../../domain/entities/accounting_period.dart';
@@ -13,32 +15,38 @@ import '../../domain/entities/expense_payroll_entities.dart';
 import '../../domain/repositories/accounting_ops_repository.dart';
 
 part 'accountant_expenses_event.dart';
+part 'accountant_expenses_reconciliation.dart';
 part 'accountant_expenses_state.dart';
 
-/// BLoC quản lý Bảng lương (che lương mặc định), Chi mua sắm & Chi vận hành.
+/// BLoC quản lý Bảng lương (che lương mặc định), Chi mua sắm & Chi vận hành (`KX-01`, `KX-03`).
 ///
 /// SECURITY:
 /// - Không có thao tác chuyển trạng thái `confirmed` (chỉ dành cho Hiệu trưởng).
-/// - Không cập nhật tiền lạc quan; luôn chờ server xác nhận rồi tải lại dữ liệu.
+/// - Không cập nhật tiền lạc quan; giữ nguyên intent + `Idempotency-Key` khi kết quả chưa xác định.
+/// - Chặn mọi thao tác ghi xung đột cho tới khi truy vấn đúng chứng từ xác minh hậu điều kiện.
 class AccountantExpensesBloc extends Bloc<AccountantExpensesEvent, AccountantExpensesState> {
-  AccountantExpensesBloc(this._repo, {AccountingMonth? initialMonth})
-    : super(AccountantExpensesState(month: initialMonth)) {
-    on<AccountantExpensesStarted>(_onStarted, transformer: restartable());
-    on<AccountantExpensesMonthChanged>(_onMonthChanged, transformer: restartable());
-    on<AccountantExpensesSegmentChanged>(_onSegmentChanged);
+  AccountantExpensesBloc(
+    this._repo, {
+    AccountingMonth? initialMonth,
+    ScopedPendingWriteTracker? pendingWriteTracker,
+    String Function()? idempotencyKeyGenerator,
+  }) : _pendingTracker = pendingWriteTracker,
+       _nextIdempotencyKey = idempotencyKeyGenerator ?? generateIdempotencyKey,
+       super(AccountantExpensesState(month: initialMonth)) {
+    on<AccountantExpensesScopeLoadEvent>(_onScopeLoad, transformer: restartable());
+    on<AccountantExpensesUiEvent>(_onUiEvent);
     on<AccountantExpensesRefreshed>(_onRefreshed, transformer: droppable());
-    on<AccountantSalaryRevealToggled>(_onSalaryRevealToggled);
-    on<AccountantSalaryHidden>(_onSalaryHidden);
-    on<AccountantPayrollAdjusted>(_onPayrollAdjusted, transformer: droppable());
-    on<AccountantPayrollMarkedReviewed>(_onPayrollReviewed, transformer: droppable());
-    on<AccountantPayrollMarkedPaid>(_onPayrollPaid, transformer: droppable());
-    on<AccountantPurchaseExpenseRecorded>(_onPurchaseRecorded, transformer: droppable());
-    on<AccountantOperatingRequestCreated>(_onOperatingRequestCreated, transformer: droppable());
-    on<AccountantOperatingExpenseRecorded>(_onOperatingExpenseRecorded, transformer: droppable());
+    on<AccountantPayrollWriteEvent>(_onPayrollWrite, transformer: droppable());
+    on<AccountantExpenseDisburseWriteEvent>(_onExpenseWrite, transformer: droppable());
   }
 
   final AccountingOpsRepository _repo;
+  final ScopedPendingWriteTracker? _pendingTracker;
+  final String Function() _nextIdempotencyKey;
   Cancellation? _loadCancel;
+  bool _writeInFlight = false;
+  bool _hydratedMarker = false;
+  AccountingMonth? _conflictRecoveryMonth;
 
   @override
   Future<void> close() {
@@ -46,49 +54,45 @@ class AccountantExpensesBloc extends Bloc<AccountantExpensesEvent, AccountantExp
     return super.close();
   }
 
-  Future<void> _onStarted(AccountantExpensesStarted event, Emitter<AccountantExpensesState> emit) async {
-    final target = event.month ?? state.month;
-    final monthChanged = target != state.month;
+  Future<void> _onScopeLoad(AccountantExpensesScopeLoadEvent event, Emitter<AccountantExpensesState> emit) async {
+    await _hydratePendingMarkerOnce(emit);
+    if (emit.isDone) return;
+    final target = switch (event) {
+      AccountantExpensesStarted(:final month) => month ?? state.month,
+      AccountantExpensesMonthChanged(:final month) => month,
+    };
+    final clearMonthData = event is AccountantExpensesMonthChanged || target != state.month;
     emit(
       state.copyWith(
         month: target,
         status: LoadStatus.loading,
-        clearPeriodInfo: monthChanged,
-        clearPayrollSummary: monthChanged,
-        clearPurchaseExpenses: monthChanged,
-        clearOperatingExpenses: monthChanged,
+        clearPeriodInfo: clearMonthData,
+        clearPayrollSummary: clearMonthData,
+        clearPurchaseExpenses: clearMonthData,
+        clearOperatingExpenses: clearMonthData,
         clearFailure: true,
         clearPartialFailure: true,
         clearSubmitFailure: true,
-        clearWriteRecoveryFailure: true,
       ),
     );
     await _load(target, emit);
   }
 
-  Future<void> _onMonthChanged(AccountantExpensesMonthChanged event, Emitter<AccountantExpensesState> emit) async {
-    emit(
-      state.copyWith(
-        month: event.month,
-        status: LoadStatus.loading,
-        clearPeriodInfo: true,
-        clearPayrollSummary: true,
-        clearPurchaseExpenses: true,
-        clearOperatingExpenses: true,
-        clearFailure: true,
-        clearPartialFailure: true,
-        clearSubmitFailure: true,
-        clearWriteRecoveryFailure: true,
-      ),
-    );
-    await _load(event.month, emit);
-  }
-
-  void _onSegmentChanged(AccountantExpensesSegmentChanged event, Emitter<AccountantExpensesState> emit) {
-    emit(state.copyWith(segment: event.segment));
+  void _onUiEvent(AccountantExpensesUiEvent event, Emitter<AccountantExpensesState> emit) {
+    switch (event) {
+      case AccountantExpensesSegmentChanged(:final segment):
+        emit(state.copyWith(segment: segment));
+      case AccountantSalaryRevealToggled():
+        emit(state.copyWith(salaryRevealed: !state.salaryRevealed));
+      case AccountantSalaryHidden():
+        if (state.salaryRevealed) emit(state.copyWith(salaryRevealed: false));
+    }
   }
 
   Future<void> _onRefreshed(AccountantExpensesRefreshed event, Emitter<AccountantExpensesState> emit) async {
+    if (_writeInFlight) return;
+    await _hydratePendingMarkerOnce(emit);
+    if (emit.isDone) return;
     emit(
       state.copyWith(
         status: state.status.hasContent ? LoadStatus.refreshing : state.status,
@@ -100,152 +104,100 @@ class AccountantExpensesBloc extends Bloc<AccountantExpensesEvent, AccountantExp
     await _load(state.month, emit);
   }
 
-  void _onSalaryRevealToggled(AccountantSalaryRevealToggled event, Emitter<AccountantExpensesState> emit) {
-    emit(state.copyWith(salaryRevealed: !state.salaryRevealed));
-  }
-
-  void _onSalaryHidden(AccountantSalaryHidden event, Emitter<AccountantExpensesState> emit) {
-    if (state.salaryRevealed) emit(state.copyWith(salaryRevealed: false));
-  }
-
-  Future<void> _load(AccountingMonth month, Emitter<AccountantExpensesState> emit) async {
-    _loadCancel?.cancel();
-    final c = _loadCancel = Cancellation();
-    final results = await (
-      _repo.getAccountingPeriod(month.monthKey, cancellation: c),
-      _repo.getPayrollByMonth(month: month.month, year: month.year, cancellation: c),
-      _repo.getExpenseOrders(cancellation: c),
-      _repo.getPurchaseExpenses(month.periodKey, cancellation: c),
-      _repo.getOperatingExpenseRequests(status: 'all', cancellation: c),
-      _repo.getOperatingExpenses(month.monthKey, cancellation: c),
-    ).wait;
-    if (emit.isDone || c.isCancelled) return;
-
-    final (periodRes, payrollRes, ordersRes, purchaseRes, opReqRes, opExpRes) = results;
-    final failures = [
-      periodRes.failureOrNull,
-      payrollRes.failureOrNull,
-      ordersRes.failureOrNull,
-      purchaseRes.failureOrNull,
-      opReqRes.failureOrNull,
-      opExpRes.failureOrNull,
-    ].whereType<Failure>().toList(growable: false);
-    if (failures.any((f) => f is CancelledFailure)) return;
-
-    final anyOk =
-        payrollRes.isSuccess ||
-        ordersRes.isSuccess ||
-        purchaseRes.isSuccess ||
-        opReqRes.isSuccess ||
-        opExpRes.isSuccess;
-    if (!anyOk) {
-      emit(
-        state.copyWith(
-          status: LoadStatus.failure,
-          failure: payrollRes.failureOrNull ?? purchaseRes.failureOrNull ?? failures.firstOrNull,
-          clearPartialFailure: true,
-        ),
-      );
-      return;
-    }
-
-    final partial = failures.firstOrNull;
-    emit(
-      state.copyWith(
-        status: LoadStatus.success,
-        periodInfo: periodRes.valueOrNull,
-        clearPeriodInfo: !periodRes.isSuccess,
-        payrollSummary: payrollRes.valueOrNull,
-        clearPayrollSummary: !payrollRes.isSuccess,
-        expenseOrders: ordersRes.valueOrNull ?? state.expenseOrders,
-        purchaseExpenses: purchaseRes.valueOrNull,
-        clearPurchaseExpenses: !purchaseRes.isSuccess,
-        operatingRequests: opReqRes.valueOrNull ?? state.operatingRequests,
-        operatingExpenses: opExpRes.valueOrNull,
-        clearOperatingExpenses: !opExpRes.isSuccess,
-        lastUpdated: DateTime.now(),
-        clearFailure: true,
-        clearWriteRecoveryFailure: true,
-        partialFailure: partial,
-        clearPartialFailure: partial == null,
+  Future<void> _onPayrollWrite(AccountantPayrollWriteEvent event, Emitter<AccountantExpensesState> emit) {
+    final month = state.month;
+    return switch (event) {
+      AccountantPayrollAdjusted(:final input) => _runMutation(
+        emit,
+        pending: PendingPayrollAdjustedWrite(month: month, input: input),
+        action: () async =>
+            (await _repo.updatePayrollAdjustments(input)).map((_) => PureL10n.pAcctPayrollAdjustedSuccess()),
       ),
-    );
+      AccountantPayrollMarkedReviewed(:final payrollId) => _runMutation(
+        emit,
+        pending: PendingPayrollReviewedWrite(month: month, payrollId: payrollId),
+        action: () async =>
+            (await _repo.markPayrollReviewed(payrollId)).map((_) => PureL10n.pAcctPayrollReviewedSuccess()),
+      ),
+      AccountantPayrollMarkedPaid(:final input) => _runMutation(
+        emit,
+        pending: PendingPayrollPaidWrite(month: month, input: input),
+        action: () async => (await _repo.markPayrollPaid(input)).map((_) => PureL10n.pAcctPayrollPaidSuccess()),
+      ),
+    };
   }
 
-  Future<void> _runMutation(Emitter<AccountantExpensesState> emit, Future<Result<String>> Function() action) async {
-    emit(
-      state.copyWith(
-        submitStatus: SubmitStatus.submitting,
-        clearSubmitFailure: true,
-        clearWriteRecoveryFailure: true,
-        clearFeedback: true,
-      ),
-    );
-    final res = await action();
-    if (emit.isDone) return;
-    await res.fold(
-      (f) async {
-        final isRecovery = f is TimeoutFailure || f is NetworkFailure || f is ConflictFailure;
-        emit(
-          state.copyWith(
-            submitStatus: SubmitStatus.failure,
-            submitFailure: f,
-            writeRecoveryFailure: isRecovery ? f : null,
-            clearWriteRecoveryFailure: !isRecovery,
-          ),
+  Future<void> _onExpenseWrite(AccountantExpenseDisburseWriteEvent event, Emitter<AccountantExpensesState> emit) {
+    final month = state.month;
+    return switch (event) {
+      AccountantPurchaseExpenseRecorded(:final input) => () {
+        final pinned = _withPinnedPurchaseKey(input);
+        return _runMutation(
+          emit,
+          pending: PendingPurchaseExpenseWrite(month: month, input: pinned),
+          action: () async =>
+              (await _repo.recordPurchaseExpense(pinned)).map((_) => PureL10n.pAcctPurchaseRecordedSuccess()),
         );
-      },
-      (msg) async {
-        emit(state.copyWith(submitStatus: SubmitStatus.success, feedbackMessage: msg));
-        await _load(state.month, emit);
-        if (emit.isDone) return;
-        emit(state.copyWith(submitStatus: SubmitStatus.idle));
-      },
+      }(),
+      AccountantOperatingRequestCreated(:final input) => () {
+        final pinned = _withPinnedOperatingRequestKey(input);
+        return _runMutation(
+          emit,
+          pending: PendingOperatingRequestWrite(month: month, input: pinned),
+          action: () async =>
+              (await _repo.createOperatingExpenseRequest(pinned))
+                  .map((_) => PureL10n.pAcctOperatingRequestCreatedSuccess()),
+        );
+      }(),
+      AccountantOperatingExpenseRecorded(:final input) => () {
+        final pinned = _withPinnedOperatingExpenseKey(input);
+        return _runMutation(
+          emit,
+          pending: PendingOperatingExpenseWrite(month: month, input: pinned),
+          action: () async =>
+              (await _repo.recordOperatingExpense(pinned)).map((_) => PureL10n.pAcctOperatingExpenseRecordedSuccess()),
+        );
+      }(),
+      AccountantExpensesPendingWriteRetried() => _retryPinnedPendingWrite(emit),
+      AccountantExpensesRestoredMarkerReconciled() => _acknowledgeRestoredMarker(emit),
+    };
+  }
+
+  RecordPurchaseExpenseInput _withPinnedPurchaseKey(RecordPurchaseExpenseInput input) {
+    if (input.idempotencyKey?.trim().isNotEmpty == true) return input;
+    return RecordPurchaseExpenseInput(
+      orderId: input.orderId,
+      amount: input.amount,
+      paidAt: input.paidAt,
+      method: input.method,
+      documentNumber: input.documentNumber,
+      transactionRef: input.transactionRef,
+      note: input.note,
+      idempotencyKey: _nextIdempotencyKey(),
     );
   }
 
-  Future<void> _onPayrollAdjusted(AccountantPayrollAdjusted event, Emitter<AccountantExpensesState> emit) =>
-      _runMutation(
-        emit,
-        () async =>
-            (await _repo.updatePayrollAdjustments(event.input)).map((_) => PureL10n.pAcctPayrollAdjustedSuccess()),
-      );
+  CreateOperatingRequestInput _withPinnedOperatingRequestKey(CreateOperatingRequestInput input) {
+    if (input.idempotencyKey?.trim().isNotEmpty == true) return input;
+    return CreateOperatingRequestInput(
+      category: input.category,
+      payee: input.payee,
+      description: input.description,
+      amount: input.amount,
+      idempotencyKey: _nextIdempotencyKey(),
+    );
+  }
 
-  Future<void> _onPayrollReviewed(AccountantPayrollMarkedReviewed event, Emitter<AccountantExpensesState> emit) =>
-      _runMutation(
-        emit,
-        () async =>
-            (await _repo.markPayrollReviewed(event.payrollId)).map((_) => PureL10n.pAcctPayrollReviewedSuccess()),
-      );
-
-  Future<void> _onPayrollPaid(AccountantPayrollMarkedPaid event, Emitter<AccountantExpensesState> emit) => _runMutation(
-    emit,
-    () async => (await _repo.markPayrollPaid(event.input)).map((_) => PureL10n.pAcctPayrollPaidSuccess()),
-  );
-
-  Future<void> _onPurchaseRecorded(AccountantPurchaseExpenseRecorded event, Emitter<AccountantExpensesState> emit) =>
-      _runMutation(
-        emit,
-        () async =>
-            (await _repo.recordPurchaseExpense(event.input)).map((_) => PureL10n.pAcctPurchaseRecordedSuccess()),
-      );
-
-  Future<void> _onOperatingRequestCreated(
-    AccountantOperatingRequestCreated event,
-    Emitter<AccountantExpensesState> emit,
-  ) => _runMutation(
-    emit,
-    () async =>
-        (await _repo.createOperatingExpenseRequest(event.input))
-            .map((_) => PureL10n.pAcctOperatingRequestCreatedSuccess()),
-  );
-
-  Future<void> _onOperatingExpenseRecorded(
-    AccountantOperatingExpenseRecorded event,
-    Emitter<AccountantExpensesState> emit,
-  ) => _runMutation(
-    emit,
-    () async =>
-        (await _repo.recordOperatingExpense(event.input)).map((_) => PureL10n.pAcctOperatingExpenseRecordedSuccess()),
-  );
+  RecordOperatingExpenseInput _withPinnedOperatingExpenseKey(RecordOperatingExpenseInput input) {
+    if (input.idempotencyKey?.trim().isNotEmpty == true) return input;
+    return RecordOperatingExpenseInput(
+      requestId: input.requestId,
+      paidAt: input.paidAt,
+      method: input.method,
+      documentNumber: input.documentNumber,
+      transactionRef: input.transactionRef,
+      note: input.note,
+      idempotencyKey: _nextIdempotencyKey(),
+    );
+  }
 }

@@ -42,8 +42,8 @@ class PrincipalKpiGrid extends StatelessWidget {
     return HnCardGrid(
       columns: 2,
       compactColumns: 1,
-      compactWidth: 310,
-      compactTextScale: 1.5,
+      compactWidth: 340,
+      compactTextScale: 1.35,
       spacing: AppSpacing.sm,
       runSpacing: AppSpacing.sm,
       expandLastOrphan: true,
@@ -89,13 +89,10 @@ class _KpiTile extends StatelessWidget {
             ],
           ),
           const SizedBox(height: AppSpacing.xs + 2),
-          FittedBox(
-            fit: BoxFit.scaleDown,
-            alignment: Alignment.centerLeft,
-            child: LucianRollingMetric(
-              value: item.value,
-              style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w800),
-            ),
+          LucianRollingMetric(
+            value: item.value,
+            maxLines: 2,
+            style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w800),
           ),
           if (item.subtitle != null && item.subtitle!.isNotEmpty) ...[
             const SizedBox(height: AppSpacing.xxs),

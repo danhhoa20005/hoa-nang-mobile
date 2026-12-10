@@ -121,3 +121,11 @@ mobile/
 ## Complexity Tracking
 
 No Constitution violations exist (`0` exceptions required).
+
+## Developer remediation execution context — 2026-12-09
+
+Execute in the standalone mobile root at base `9c9cc7f0deb7463d459aaf276952f933e1131767`. Preserve all prior tasks and append convergence work after T063. Source owners run disjoint guard, authorization/updater/push, UI, finance/chat and quality-gate work. Keep the approved Light-only runtime and full OS text scaling. Earlier backend implementation requirements are historical context, superseded for this execution by the owner's mobile-only scope below; no backend checkout is required.
+
+### Owner scope amendment
+
+Execute mobile-only changes. API integration tests exercise real mobile mappers/repositories and controlled ApiClient responses; they do not certify a deployed server. Do not require a backend checkout or deploy any server changes. Focus on all mobile role routes and existing functions, responsive UI, OS text scaling, accessibility, trustworthy pending/error states, coverage and canonical Linux visuals.

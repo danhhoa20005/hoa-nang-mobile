@@ -78,9 +78,16 @@ final class PushNotificationSessionUpdated extends PushNotificationEvent {
   List<Object?> get props => [session];
 }
 
-/// Xóa sạch thông báo ngoài màn hình, hủy đăng ký FID và tăng `sessionGeneration` khi đăng xuất/đổi phiên.
+/// Xóa sạch thông báo ngoài màn hình, hủy đăng ký FID, thu hồi liên kết thiết bị và tăng `sessionGeneration`
+/// khi đăng xuất/đổi phiên (`KX-05`).
 final class PushNotificationSessionCleared extends PushNotificationEvent {
-  const PushNotificationSessionCleared();
+  const PushNotificationSessionCleared({this.onTeardownCompleted, this.teardownTimeout});
+
+  final Completer<PushBackendRevocationStatus>? onTeardownCompleted;
+  final Duration? teardownTimeout;
+
+  @override
+  List<Object?> get props => [teardownTimeout];
 }
 
 /// Nhóm sự kiện đến từ tầng vận chuyển (FCM FID / `onMessage` / `onMessageOpenedApp` / local tap).
@@ -133,4 +140,15 @@ final class PushLocalRouteTapReceived extends PushTransportEvent {
 /// Yêu cầu sao chép FID đã đăng ký sang bộ nhớ tạm phục vụ gửi thử nghiệm `FTEST-01..12` (không ghi log, không lộ UI).
 final class PushDevFidCopyRequested extends PushTransportEvent {
   const PushDevFidCopyRequested();
+}
+
+/// Kết quả cleanup nội bộ; chỉ backend xác nhận mới gỡ cờ thu hồi đang chờ.
+final class _PushBackendRevocationCompleted extends PushTransportEvent {
+  const _PushBackendRevocationCompleted({required this.operation, required this.status});
+
+  final int operation;
+  final PushBackendRevocationStatus status;
+
+  @override
+  List<Object?> get props => [operation, status];
 }

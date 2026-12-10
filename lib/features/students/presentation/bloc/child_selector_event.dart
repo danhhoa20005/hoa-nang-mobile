@@ -22,6 +22,17 @@ final class ChildSelectorRefreshed extends ChildSelectorLoadEvent {
   const ChildSelectorRefreshed();
 }
 
+/// Quyền liên kết con thay đổi hoặc cần xác minh lại khi ứng dụng tiếp tục.
+/// `null` nghĩa metadata chưa có; tập rỗng nghĩa server đã xác nhận không còn con.
+final class ChildSelectorAuthorizationChanged extends ChildSelectorLoadEvent {
+  const ChildSelectorAuthorizationChanged({this.allowedStudentIds});
+
+  final Set<String>? allowedStudentIds;
+
+  @override
+  List<Object?> get props => [allowedStudentIds];
+}
+
 /// Phụ huynh chọn con khác (bottom sheet).
 final class ChildSelected extends ChildSelectorEvent {
   const ChildSelected(this.studentId);

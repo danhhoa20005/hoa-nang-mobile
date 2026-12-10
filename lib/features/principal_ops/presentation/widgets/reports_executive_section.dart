@@ -205,31 +205,46 @@ class ReportsAccountingFinanceSection extends StatelessWidget {
   List<LucianPeriodSeries> _buildPeriodSeries(AppLocalizations l10n, AccountingSummaryReport acc) {
     final totalOut = acc.payrollOutflow + acc.operatingOutflow + acc.purchaseOutflow + acc.refundOutflow;
     final collectPct = acc.billed > 0 ? ((acc.paidToDate / acc.billed) * 100).round() : 0;
-    final classRatios = acc.byClass.length >= 2
-        ? acc.byClass.map((c) => c.billed > 0 ? c.paidToDate / c.billed : 0.2).toList()
-        : [0.35, acc.billed > 0 ? (acc.paidToDate / acc.billed).clamp(0.1, 1.0) : 0.5];
-    final maxOut = math.max(
-      1.0,
-      [
-        acc.payrollOutflow,
-        acc.operatingOutflow,
-        acc.purchaseOutflow,
-        acc.refundOutflow,
-      ].fold<int>(0, math.max).toDouble(),
-    );
-    final outPoints = [
-      acc.payrollOutflow / maxOut,
-      acc.operatingOutflow / maxOut,
-      acc.purchaseOutflow / maxOut,
-      acc.refundOutflow / maxOut,
+    final knownClassRatios = [
+      for (final c in acc.byClass)
+        if (c.billed > 0) c.paidToDate / c.billed,
     ];
-    final maxFlow = math.max(1.0, math.max(acc.tuitionIncome, totalOut).toDouble());
-    final netSteps = [
-      acc.tuitionIncome / maxFlow,
-      ((acc.tuitionIncome - acc.payrollOutflow).clamp(0, acc.tuitionIncome)) / maxFlow,
-      ((acc.tuitionIncome - acc.payrollOutflow - acc.operatingOutflow).clamp(0, acc.tuitionIncome)) / maxFlow,
-      (acc.recordedNet.clamp(0, acc.tuitionIncome)) / maxFlow,
-    ];
+    final classRatios = knownClassRatios.isNotEmpty
+        ? knownClassRatios
+        : (acc.billed > 0 ? <double>[acc.paidToDate / acc.billed] : const <double>[]);
+
+    final maxOut = [
+      acc.payrollOutflow,
+      acc.operatingOutflow,
+      acc.purchaseOutflow,
+      acc.refundOutflow,
+    ].fold<int>(0, math.max).toDouble();
+    final outPoints = maxOut <= 0.0
+        ? const <double>[0.0, 0.0, 0.0, 0.0]
+        : <double>[
+            acc.payrollOutflow / maxOut,
+            acc.operatingOutflow / maxOut,
+            acc.purchaseOutflow / maxOut,
+            acc.refundOutflow / maxOut,
+          ];
+
+    final stepAfterPayroll = acc.tuitionIncome - acc.payrollOutflow;
+    final stepAfterOps = stepAfterPayroll - acc.operatingOutflow;
+    final maxAbsFlow = [
+      acc.tuitionIncome.abs(),
+      stepAfterPayroll.abs(),
+      stepAfterOps.abs(),
+      acc.recordedNet.abs(),
+      totalOut.abs(),
+    ].fold<int>(0, math.max).toDouble();
+    final netSteps = maxAbsFlow <= 0.0
+        ? const <double>[0.0, 0.0, 0.0, 0.0]
+        : <double>[
+            acc.tuitionIncome / maxAbsFlow,
+            stepAfterPayroll / maxAbsFlow,
+            stepAfterOps / maxAbsFlow,
+            acc.recordedNet / maxAbsFlow,
+          ];
 
     return [
       LucianPeriodSeries(
@@ -237,7 +252,7 @@ class ReportsAccountingFinanceSection extends StatelessWidget {
         label: l10n.prinStatCollected,
         caption: l10n.prinTuitionCollectedCaption(Formatters.period(acc.month)),
         valueText: Formatters.money(acc.paidToDate),
-        deltaText: l10n.prinPercentOfPlan(collectPct),
+        deltaText: acc.billed > 0 ? l10n.prinPercentOfPlan(collectPct) : null,
         points: classRatios,
       ),
       LucianPeriodSeries(
@@ -246,7 +261,7 @@ class ReportsAccountingFinanceSection extends StatelessWidget {
         caption: l10n.prinOutflowCaption,
         valueText: Formatters.money(totalOut),
         deltaText: l10n.prinCountPayslips(acc.payrollCount),
-        isDown: true,
+        isDown: totalOut > 0,
         points: outPoints,
       ),
       LucianPeriodSeries(

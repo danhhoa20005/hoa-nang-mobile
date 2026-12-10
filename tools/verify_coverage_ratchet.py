@@ -5,7 +5,8 @@ Computes and enforces non-regressing line-coverage floors across:
   1. total            — All instrumented files under lib/ (including generated l10n)
   2. handwritten      — All lib/ files excluding lib/l10n/gen/ and *.g.dart
   3. domain_data_bloc — Business logic, repositories, mappers, BLoCs, core network/storage/session/diagnostics, AppConfig & RouteGuard
-  4. critical_paths   — High-risk auth, secure storage, network/parsers, diagnostics, route guard, pickups, students, push domain/data
+  4. critical_paths   — High-risk auth, secure storage, network/parsers, diagnostics, route guard, pickups, students,
+                        full notifications (domain/data/presentation), and accounting_ops/guard_ops/kitchen_ops data+BLoC (KX-14)
   5. features[28]     — Every live feature directory under lib/features/<feature>/ (1:1 directory parity enforced)
 
 Usage:
@@ -18,6 +19,7 @@ from __future__ import annotations
 import argparse
 import json
 import pathlib
+import subprocess
 import sys
 import tempfile
 from typing import Dict, Iterable, List, Tuple
@@ -45,8 +47,13 @@ CRITICAL_PATH_PREFIXES = (
     "lib/features/auth/",
     "lib/features/pickups/",
     "lib/features/students/",
-    "lib/features/notifications/domain/",
-    "lib/features/notifications/data/",
+    "lib/features/notifications/",
+    "lib/features/accounting_ops/data/",
+    "lib/features/accounting_ops/presentation/bloc/",
+    "lib/features/guard_ops/data/",
+    "lib/features/guard_ops/presentation/bloc/",
+    "lib/features/kitchen_ops/data/",
+    "lib/features/kitchen_ops/presentation/bloc/",
 )
 
 
@@ -86,8 +93,14 @@ def is_critical_path(rel_path: str) -> bool:
 
 
 def parse_lcov(lcov_text: str) -> Dict[str, Tuple[int, int]]:
-    """Returns mapping of normalized lib/ path -> (lines_hit, lines_found)."""
-    records: Dict[str, Tuple[int, int]] = {}
+    """Merge DA line IDs per normalized source file, including repeated TN/SF records.
+
+    A summary-only record cannot be combined with another record of the same
+    file: LF/LH counts do not identify which lines overlap. Reject that input
+    instead of silently double-counting or inventing a union.
+    """
+    file_lines: Dict[str, Dict[int, int]] = {}
+    summaries: Dict[str, Tuple[int, int]] = {}
     current_sf: str | None = None
     da_map: Dict[int, int] = {}
     explicit_lf: int | None = None
@@ -97,13 +110,21 @@ def parse_lcov(lcov_text: str) -> Dict[str, Tuple[int, int]]:
         nonlocal current_sf, da_map, explicit_lf, explicit_lh
         if current_sf is not None:
             if da_map:
-                lf = len(da_map)
-                lh = sum(1 for hits in da_map.values() if hits > 0)
+                if current_sf in summaries:
+                    raise ValueError(
+                        f"Cannot merge duplicate SF '{current_sf}': a summary-only record has no DA line IDs."
+                    )
+                merged = file_lines.setdefault(current_sf, {})
+                for line_no, hits in da_map.items():
+                    merged[line_no] = max(merged.get(line_no, 0), hits)
             else:
+                if current_sf in summaries or current_sf in file_lines:
+                    raise ValueError(
+                        f"Cannot merge duplicate SF '{current_sf}': a summary-only record has no DA line IDs."
+                    )
                 lf = explicit_lf or 0
                 lh = explicit_lh or 0
-            prev_lh, prev_lf = records.get(current_sf, (0, 0))
-            records[current_sf] = (prev_lh + lh, prev_lf + lf)
+                summaries[current_sf] = (lh, lf)
         current_sf = None
         da_map = {}
         explicit_lf = None
@@ -136,6 +157,9 @@ def parse_lcov(lcov_text: str) -> Dict[str, Tuple[int, int]]:
         elif line == "end_of_record":
             flush()
     flush()
+    records = dict(summaries)
+    for path, lines in file_lines.items():
+        records[path] = (sum(1 for hits in lines.values() if hits > 0), len(lines))
     return records
 
 
@@ -207,7 +231,32 @@ def evaluate_coverage(
                     f"dropped below ratchet floor {floor:.2f}%."
                 )
 
-    report = {"tiers": tiers_measured, "features": features_measured}
+    risk_features = (
+        "guard_ops",
+        "accounting_ops",
+        "kitchen_ops",
+        "notifications",
+        "health",
+        "nutrition",
+        "classrooms",
+    )
+    safety_money = summarize_bucket(
+        value
+        for path, value in records.items()
+        if any(path.startswith(f"lib/features/{feature}/") for feature in risk_features)
+    )
+    report = {
+        "tiers": tiers_measured,
+        "features": features_measured,
+        "risk_domains": {
+            "safety_money_features": list(risk_features),
+            "safety_money": safety_money,
+            "note": (
+                "Additional transparent denominator, reported separately from the historical critical_paths tier. "
+                "Existing per-feature ratchets remain enforced; this is not a 90% critical-path claim."
+            ),
+        },
+    }
     return report, errors
 
 
@@ -289,7 +338,73 @@ def run_self_test() -> int:
             print(f"FAIL [self-test]: expected failure for '{label}'", file=sys.stderr)
             return 1
 
-    print("PASS [verify_coverage_ratchet --self-test]: 1/1 valid & 6/6 regression fixtures verified.")
+    source = "lib/features/auth/data/probe.dart"
+
+    def trace(body: str, path: str = source) -> str:
+        return f"SF:{path}\n{body}\nend_of_record\n"
+
+    merge_cases = [
+        (
+            "duplicate line is hit by either test name",
+            "TN:first\n" + trace("DA:10,0") + "TN:second\n" + trace("DA:10,1", "/workspace/mobile/" + source),
+            (1, 1),
+        ),
+        ("disjoint line IDs", trace("DA:10,1") + trace("DA:20,0"), (1, 2)),
+        (
+            "overlapping and disjoint line IDs",
+            trace("DA:10,1\nDA:20,0") + trace("DA:10,0\nDA:30,1", "mobile/" + source),
+            (2, 3),
+        ),
+        ("unique summary-only record", trace("LF:3\nLH:2"), (2, 3)),
+    ]
+    for label, fixture, expected in merge_cases:
+        actual = parse_lcov(fixture)
+        if actual != {source: expected}:
+            print(f"FAIL [self-test {label}]: {actual}, expected {expected}", file=sys.stderr)
+            return 1
+
+    summary = trace("LF:2\nLH:1")
+    ambiguous_cases = [
+        summary + summary,
+        summary + trace("DA:10,1", "/workspace/mobile/" + source),
+        trace("DA:10,1") + summary,
+    ]
+    for fixture in ambiguous_cases:
+        try:
+            parse_lcov(fixture)
+        except ValueError as error:
+            if "summary-only" in str(error):
+                continue
+        print("FAIL [self-test]: ambiguous duplicate summary must raise ValueError", file=sys.stderr)
+        return 1
+
+    with tempfile.TemporaryDirectory(prefix="kindexa_lcov_self_test_") as directory:
+        root = pathlib.Path(directory)
+        lcov = root / "ambiguous.info"
+        lcov.write_text(ambiguous_cases[0], encoding="utf-8")
+        baseline_file = root / "baseline.json"
+        baseline_file.write_text(json.dumps(valid_baseline), encoding="utf-8")
+        features = root / "features"
+        for feature in valid_baseline["features"]:
+            (features / feature).mkdir(parents=True)
+        cli = subprocess.run(
+            [
+                sys.executable, __file__, "--lcov", str(lcov),
+                "--baseline", str(baseline_file), "--features-dir", str(features),
+            ],
+            capture_output=True,
+            text=True,
+            check=False,
+            timeout=10,
+        )
+        if cli.returncode != 1 or "summary-only" not in cli.stderr or "Traceback" in cli.stderr:
+            print("FAIL [self-test]: ambiguous CLI input must exit 1 with a normal FAIL diagnostic", file=sys.stderr)
+            return 1
+
+    print(
+        "PASS [verify_coverage_ratchet --self-test]: 1 valid baseline, 6 floor regressions, "
+        "4 merge fixtures, 3 ambiguous summaries and 1 CLI error fixture verified."
+    )
     return 0
 
 
@@ -320,7 +435,11 @@ def main() -> int:
         return 1
 
     live_features = sorted(p.name for p in features_dir.iterdir() if p.is_dir() and not p.name.startswith("."))
-    records = parse_lcov(lcov_path.read_text(encoding="utf-8"))
+    try:
+        records = parse_lcov(lcov_path.read_text(encoding="utf-8"))
+    except ValueError as error:
+        print(f"FAIL [verify_coverage_ratchet]: {error}", file=sys.stderr)
+        return 1
     baseline = json.loads(baseline_path.read_text(encoding="utf-8"))
 
     report, errors = evaluate_coverage(records, baseline, live_features)
@@ -336,6 +455,12 @@ def main() -> int:
             t = report["tiers"][tier_key]
             floor = float(tier_floors.get(tier_key, 0.0))
             print(f"  {tier_key:<18}: {t['lh']:>5}/{t['lf']:<5} = {t['pct']:>6.2f}%  (floor >= {floor:.2f}%)")
+        risk = report["risk_domains"]["safety_money"]
+        print(f"=== Additional safety/money scope: {risk['lh']}/{risk['lf']} = {risk['pct']:.2f}% ===")
+        print(
+            "    guard_ops + accounting_ops + kitchen_ops + notifications + health + nutrition + classrooms; "
+            "individual feature floors below apply."
+        )
         print(f"=== Per-Feature Coverage ({len(live_features)} features) ===")
         feat_floors = baseline.get("features", {})
         for feat in live_features:

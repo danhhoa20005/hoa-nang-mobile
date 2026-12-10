@@ -31,6 +31,12 @@ Future<CreateOperatingRequestInput?> showCreateOperatingRequestSheet(
   String? pinnedIdempotencyKey,
 }) {
   final resolvedBloc = bloc ?? _tryReadExpensesBloc(context);
+  if (resolvedBloc != null &&
+      (resolvedBloc.state.pendingWrite != null ||
+          resolvedBloc.state.restoredPendingMarker != null ||
+          !resolvedBloc.state.canMutate)) {
+    return showPendingExpenseWriteSheet<CreateOperatingRequestInput>(context, bloc: resolvedBloc);
+  }
   return showAppBottomSheet<CreateOperatingRequestInput>(
     context,
     builder: (_) => _CreateOperatingRequestForm(bloc: resolvedBloc, pinnedIdempotencyKey: pinnedIdempotencyKey),
@@ -70,6 +76,7 @@ class _CreateOperatingRequestFormState extends State<_CreateOperatingRequestForm
   }
 
   void _submit() {
+    if (widget.bloc?.state.canMutate == false) return;
     final l10n = context.l10n;
     final amount = AccountingStatusHelpers.parseVnd(_amountCtrl.text);
     if (_payeeCtrl.text.trim().isEmpty) {
@@ -173,7 +180,10 @@ class _CreateOperatingRequestFormState extends State<_CreateOperatingRequestForm
           });
         }
       },
-      builder: (context, state) => _buildBody(context, submitting: state.submitStatus == SubmitStatus.submitting),
+      builder: (context, state) => PopScope(
+        canPop: state.submitStatus != SubmitStatus.submitting,
+        child: _buildBody(context, submitting: !state.canMutate),
+      ),
     );
   }
 }

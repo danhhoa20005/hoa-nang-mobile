@@ -169,7 +169,7 @@ void main() {
         await Future<void>.delayed(const Duration(milliseconds: 15));
         expect(b.state.needsVerificationReload, isTrue);
 
-        // 5. Tải thành công đúng lớp c1 và đúng ngày 2026-12-08 -> mở khóa!
+        // 5. GET thành công đúng lớp/ngày nhưng s1 VẪN chưa departed -> PHẢI GIỮ KHÓA (KX-02 / AT-05)!
         when(
           () => repo.getClassRoster(
             classroomId: 'c1',
@@ -178,10 +178,54 @@ void main() {
           ),
         ).thenAnswer((_) async => Result.success(_rosterFor('2026-12-08')));
         b.add(const TeacherPickupRefreshed());
+        await Future<void>.delayed(const Duration(milliseconds: 15));
+        expect(b.state.needsVerificationReload, isTrue);
+        expect(b.state.pendingWrite?.pickupId, 'sp1');
+        expect(b.state.canMutate('2026-12-08'), isFalse);
+
+        // 6. Chỉ khi roster xác minh đúng hậu điều kiện s1 đã departed với confirmedPickupId='sp1' -> mới mở khóa (AT-07)!
+        when(
+          () => repo.getClassRoster(
+            classroomId: 'c1',
+            pickupDate: '2026-12-08',
+            cancellation: any(named: 'cancellation'),
+          ),
+        ).thenAnswer(
+          (_) async => const Result.success(
+            PickupClassRoster(
+              classroomId: 'c1',
+              classroomName: 'Lớp Mầm 1',
+              pickupDate: '2026-12-08',
+              summary: PickupRosterSummary(totalStudents: 2, presentCount: 2, departedCount: 2, waitingCount: 0),
+              roster: [
+                PickupRosterItem(
+                  studentId: 's1',
+                  fullName: 'Bé Gia Hân',
+                  attendanceStatus: 'present',
+                  isPresentToday: true,
+                  departed: true,
+                  confirmedPickupId: 'sp1',
+                  departedPickerName: 'Mẹ Ngọc',
+                ),
+                PickupRosterItem(
+                  studentId: 's2',
+                  fullName: 'Bé Bảo Ngọc',
+                  attendanceStatus: 'present',
+                  isPresentToday: true,
+                  departed: true,
+                  confirmedPickupId: 'cp2',
+                  departedPickerName: 'Mẹ Trang',
+                ),
+              ],
+            ),
+          ),
+        );
+        b.add(const TeacherPickupRefreshed());
       },
       wait: const Duration(milliseconds: 40),
       verify: (b) {
         expect(b.state.needsVerificationReload, isFalse);
+        expect(b.state.pendingWrite, isNull);
         expect(b.state.canMutate('2026-12-08'), isTrue);
         verify(() => repo.confirmPickup(any())).called(1);
         verifyNever(() => repo.directHandover(any()));

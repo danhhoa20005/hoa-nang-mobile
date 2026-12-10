@@ -43,7 +43,8 @@ class LucianToastEntry {
 }
 
 /// Thẻ toast đơn chuẩn Lucian #435: dấu kiểm tự vẽ nét, thanh thời gian mảnh chạy cạn,
-/// vuốt ngang để đóng, hỗ trợ nút Hoàn tác và tôn trọng Reduced Motion.
+/// vuốt ngang để đóng, hỗ trợ nút Hoàn tác, tôn trọng Reduced Motion và giữ mở khi có focus trợ năng
+/// hoặc `accessibleNavigation` trên toast có hành động / cảnh báo / lỗi (`KX-08` / `AT-23, AT-24`).
 class LucianToastCard extends StatefulWidget {
   const LucianToastCard({
     super.key,
@@ -69,6 +70,8 @@ class LucianToastCard extends StatefulWidget {
 }
 
 class _LucianToastCardState extends State<LucianToastCard> with TickerProviderStateMixin {
+  static const Duration _minFocusResumeDuration = Duration(seconds: 3);
+
   late final AnimationController _enter;
   late final AnimationController _check;
   late final AnimationController _timerBar;
@@ -76,39 +79,81 @@ class _LucianToastCardState extends State<LucianToastCard> with TickerProviderSt
   double _dragX = 0;
   bool _dragging = false;
   bool _closing = false;
+  bool _hasFocus = false;
+  bool _accessibleNavigation = false;
+  bool _timerArmedOnce = false;
+
+  bool get _requiresAccessiblePersistence =>
+      !widget.item.undone &&
+      ((widget.item.actionLabel != null && widget.item.actionLabel!.isNotEmpty) ||
+          widget.item.tone == LucianToastTone.error ||
+          widget.item.tone == LucianToastTone.warning);
+
+  bool get _shouldHoldOpen => widget.expanded || _hasFocus || (_accessibleNavigation && _requiresAccessiblePersistence);
 
   @override
   void initState() {
     super.initState();
-    _enter = AnimationController(vsync: this, duration: kLucianToastEnterDuration);
-    _check = AnimationController(vsync: this, duration: AppDurations.morph);
+    _enter = AnimationController(vsync: this, duration: kLucianToastEnterDuration)..forward();
+    _check = AnimationController(vsync: this, duration: AppDurations.morph)..forward();
     _timerBar = AnimationController(vsync: this, duration: widget.item.duration);
-    _enter.forward();
-    _check.forward();
-    _armTimer(widget.item.duration);
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _accessibleNavigation = MediaQuery.accessibleNavigationOf(context);
+    _syncTimerHoldState(resumedFromFocus: false);
   }
 
   @override
   void didUpdateWidget(covariant LucianToastCard oldWidget) {
     super.didUpdateWidget(oldWidget);
-    if (widget.expanded != oldWidget.expanded) {
-      if (widget.expanded) {
-        _autoDismiss?.cancel();
-        _timerBar.stop();
-      } else {
-        final leftMs = ((1.0 - _timerBar.value) * widget.item.duration.inMilliseconds).round();
-        _armTimer(Duration(milliseconds: leftMs < 500 ? 500 : leftMs));
-      }
-    }
     if (widget.item.undone && !oldWidget.item.undone) {
-      _armTimer(AppDurations.copyReset);
+      if (!_shouldHoldOpen) {
+        _armTimer(AppDurations.copyReset);
+      }
+      return;
     }
+    if (widget.expanded != oldWidget.expanded) {
+      _syncTimerHoldState(resumedFromFocus: false);
+    }
+  }
+
+  void _handleFocusChange(bool focused) {
+    if (_hasFocus == focused) return;
+    setState(() => _hasFocus = focused);
+    _syncTimerHoldState(resumedFromFocus: !focused);
+  }
+
+  void _syncTimerHoldState({required bool resumedFromFocus}) {
+    if (_closing) return;
+    if (_shouldHoldOpen) {
+      _pauseTimer();
+      return;
+    }
+    if (_autoDismiss != null) return;
+    if (!_timerArmedOnce) {
+      _timerArmedOnce = true;
+      _armTimer(widget.item.duration);
+      return;
+    }
+    final leftMs = ((1.0 - _timerBar.value) * widget.item.duration.inMilliseconds).round();
+    final minMs = resumedFromFocus ? _minFocusResumeDuration.inMilliseconds : 500;
+    _armTimer(Duration(milliseconds: leftMs < minMs ? minMs : leftMs));
+  }
+
+  void _pauseTimer() {
+    _autoDismiss?.cancel();
+    _autoDismiss = null;
+    _timerBar.stop();
   }
 
   void _armTimer(Duration duration) {
     _autoDismiss?.cancel();
-    _timerBar.duration = duration;
-    _timerBar.forward(from: 0);
+    _timerBar
+      ..duration = duration
+      ..forward(from: 0);
     _autoDismiss = Timer(duration, _closeAnimated);
   }
 
@@ -116,6 +161,7 @@ class _LucianToastCardState extends State<LucianToastCard> with TickerProviderSt
     if (_closing || !mounted) return;
     _closing = true;
     _autoDismiss?.cancel();
+    _autoDismiss = null;
     final reducedMotion = MediaQuery.disableAnimationsOf(context);
     if (!reducedMotion) {
       _enter.duration = kLucianToastExitDuration;
@@ -141,6 +187,7 @@ class _LucianToastCardState extends State<LucianToastCard> with TickerProviderSt
     final tactile = context.tactile;
     final l10n = context.l10n;
     final reducedMotion = MediaQuery.disableAnimationsOf(context);
+    final holdOpen = _shouldHoldOpen;
     final i = widget.depthFromFront;
     final isBack = !widget.expanded && i > 0;
     final stackScale = widget.expanded ? 1.0 : (1.0 - i * 0.04).clamp(AppTextScale.minAllowedFactor, 1.0);
@@ -175,126 +222,132 @@ class _LucianToastCardState extends State<LucianToastCard> with TickerProviderSt
           ),
         );
       },
-      child: GestureDetector(
-        onTap: widget.canExpand ? widget.onToggleExpand : null,
-        onHorizontalDragStart: (_) => setState(() => _dragging = true),
-        onHorizontalDragUpdate: (d) => setState(() => _dragX += d.delta.dx),
-        onHorizontalDragEnd: (d) {
-          final vx = d.primaryVelocity ?? 0;
-          if (_dragX.abs() > 80 || vx.abs() > 600) {
-            _closeAnimated();
-            return;
-          }
-          setState(() {
+      child: Focus(
+        onFocusChange: _handleFocusChange,
+        child: GestureDetector(
+          onTap: widget.canExpand ? widget.onToggleExpand : null,
+          onHorizontalDragStart: (_) => setState(() => _dragging = true),
+          onHorizontalDragUpdate: (d) => setState(() => _dragX += d.delta.dx),
+          onHorizontalDragEnd: (d) {
+            final vx = d.primaryVelocity ?? 0;
+            if (_dragX.abs() > 80 || vx.abs() > 600) {
+              _closeAnimated();
+              return;
+            }
+            setState(() {
+              _dragging = false;
+              _dragX = 0;
+            });
+          },
+          onHorizontalDragCancel: () => setState(() {
             _dragging = false;
             _dragX = 0;
-          });
-        },
-        onHorizontalDragCancel: () => setState(() {
-          _dragging = false;
-          _dragX = 0;
-        }),
-        child: DecoratedBox(
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(14),
-            boxShadow: [
-              BoxShadow(color: tactile.cardShadow, blurRadius: 16, offset: const Offset(0, 6), spreadRadius: -2),
-            ],
-          ),
-          child: Material(
-            color: scheme.surface,
-            elevation: 0,
-            shape: RoundedRectangleBorder(
+          }),
+          child: DecoratedBox(
+            decoration: BoxDecoration(
               borderRadius: BorderRadius.circular(14),
-              side: BorderSide(color: tactile.outlineSubtle, width: AppSizes.borderWidth),
+              boxShadow: [
+                BoxShadow(color: tactile.cardShadow, blurRadius: 16, offset: const Offset(0, 6), spreadRadius: -2),
+              ],
             ),
-            clipBehavior: Clip.antiAlias,
-            child: ConstrainedBox(
-              constraints: const BoxConstraints(minHeight: kLucianToastHeight),
-              child: Stack(
-                children: [
-                  AnimatedOpacity(
-                    duration: reducedMotion ? Duration.zero : AppDurations.settled,
-                    opacity: isBack ? 0.0 : 1.0,
-                    child: Padding(
-                      padding: const EdgeInsets.fromLTRB(AppSpacing.sm, AppSpacing.xs, AppSpacing.xxs, AppSpacing.sm),
-                      child: Row(
-                        children: [
-                          LucianToastBadge(
-                            accentColor: widget.item.undone ? scheme.onSurfaceVariant : accentColor,
-                            surfaceColor: scheme.surface,
-                            staticIcon: widget.item.undone ? Icons.undo_rounded : staticIcon,
-                            animation: _check,
-                            reducedMotion: reducedMotion,
-                          ),
-                          const SizedBox(width: AppSpacing.xs),
-                          Expanded(
-                            child: AppReadableText(
-                              displayMessage,
-                              style: theme.textTheme.bodyMedium?.copyWith(
-                                fontWeight: FontWeight.w700,
-                                color: scheme.onSurface,
-                              ),
-                              preferSingleLine: false,
+            child: Material(
+              color: scheme.surface,
+              elevation: 0,
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(14),
+                side: BorderSide(
+                  color: _hasFocus ? tactile.outlineInteractive : tactile.outlineSubtle,
+                  width: AppSizes.borderWidth,
+                ),
+              ),
+              clipBehavior: Clip.antiAlias,
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(minHeight: kLucianToastHeight),
+                child: Stack(
+                  children: [
+                    AnimatedOpacity(
+                      duration: reducedMotion ? Duration.zero : AppDurations.settled,
+                      opacity: isBack ? 0.0 : 1.0,
+                      child: Padding(
+                        padding: const EdgeInsets.fromLTRB(AppSpacing.sm, AppSpacing.xs, AppSpacing.xxs, AppSpacing.sm),
+                        child: Row(
+                          children: [
+                            LucianToastBadge(
+                              accentColor: widget.item.undone ? scheme.onSurfaceVariant : accentColor,
+                              surfaceColor: scheme.surface,
+                              staticIcon: widget.item.undone ? Icons.undo_rounded : staticIcon,
+                              animation: _check,
+                              reducedMotion: reducedMotion,
                             ),
-                          ),
-                          if (widget.item.actionLabel != null && !widget.item.undone) ...[
-                            const SizedBox(width: AppSpacing.xxs),
-                            TextButton(
-                              style: TextButton.styleFrom(
-                                minimumSize: const Size(AppSizes.minTouch, 40),
-                                tapTargetSize: MaterialTapTargetSize.padded,
-                                padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xs),
-                                backgroundColor: scheme.surfaceContainerLow,
-                                foregroundColor: scheme.onSurface,
-                                textStyle: theme.textTheme.labelMedium?.copyWith(fontWeight: FontWeight.w800),
-                                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+                            const SizedBox(width: AppSpacing.xs),
+                            Expanded(
+                              child: AppReadableText(
+                                displayMessage,
+                                style: theme.textTheme.bodyMedium?.copyWith(
+                                  fontWeight: FontWeight.w700,
+                                  color: scheme.onSurface,
+                                ),
+                                preferSingleLine: false,
                               ),
-                              onPressed: () {
-                                AppHaptics.selection();
-                                widget.onUndo();
-                              },
-                              child: Text(widget.item.actionLabel!),
+                            ),
+                            if (widget.item.actionLabel != null && !widget.item.undone) ...[
+                              const SizedBox(width: AppSpacing.xxs),
+                              TextButton(
+                                style: TextButton.styleFrom(
+                                  minimumSize: const Size(AppSizes.minTouch, AppSizes.minTouch),
+                                  tapTargetSize: MaterialTapTargetSize.padded,
+                                  padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xs),
+                                  backgroundColor: scheme.surfaceContainerLow,
+                                  foregroundColor: scheme.onSurface,
+                                  textStyle: theme.textTheme.labelMedium?.copyWith(fontWeight: FontWeight.w800),
+                                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+                                ),
+                                onPressed: () {
+                                  AppHaptics.selection();
+                                  widget.onUndo();
+                                },
+                                child: Text(widget.item.actionLabel!),
+                              ),
+                            ],
+                            IconButton(
+                              tooltip: l10n.commonClose,
+                              constraints: const BoxConstraints(
+                                minWidth: AppSizes.minTouch,
+                                minHeight: AppSizes.minTouch,
+                              ),
+                              icon: Icon(Icons.close_rounded, size: 18, color: scheme.onSurfaceVariant),
+                              onPressed: _closeAnimated,
                             ),
                           ],
-                          IconButton(
-                            tooltip: l10n.commonClose,
-                            constraints: const BoxConstraints(
-                              minWidth: AppSizes.minTouch,
-                              minHeight: AppSizes.minTouch,
-                            ),
-                            icon: Icon(Icons.close_rounded, size: 18, color: scheme.onSurfaceVariant),
-                            onPressed: _closeAnimated,
-                          ),
-                        ],
+                        ),
                       ),
                     ),
-                  ),
-                  if (!reducedMotion)
-                    Positioned(
-                      left: 14,
-                      right: 14,
-                      bottom: 0,
-                      child: AnimatedBuilder(
-                        animation: _timerBar,
-                        builder: (context, _) => Align(
-                          alignment: Alignment.centerLeft,
-                          child: FractionallySizedBox(
-                            widthFactor: (1.0 - _timerBar.value).clamp(0.0, 1.0),
-                            child: Container(
-                              height: 2.5,
-                              decoration: BoxDecoration(
-                                color: (widget.item.undone ? scheme.onSurfaceVariant : accentColor).withValues(
-                                  alpha: 0.78,
+                    if (!reducedMotion && !holdOpen)
+                      Positioned(
+                        left: 14,
+                        right: 14,
+                        bottom: 0,
+                        child: AnimatedBuilder(
+                          animation: _timerBar,
+                          builder: (context, _) => Align(
+                            alignment: Alignment.centerLeft,
+                            child: FractionallySizedBox(
+                              widthFactor: (1.0 - _timerBar.value).clamp(0.0, 1.0),
+                              child: Container(
+                                height: 2.5,
+                                decoration: BoxDecoration(
+                                  color: (widget.item.undone ? scheme.onSurfaceVariant : accentColor).withValues(
+                                    alpha: 0.78,
+                                  ),
+                                  borderRadius: BorderRadius.circular(2),
                                 ),
-                                borderRadius: BorderRadius.circular(2),
                               ),
                             ),
                           ),
                         ),
                       ),
-                    ),
-                ],
+                  ],
+                ),
               ),
             ),
           ),

@@ -10,30 +10,33 @@ import '../../../../core/formatting/formatters.dart';
 import '../../../../core/localization/app_locale.dart';
 import '../../../../core/result/cancellation.dart';
 import '../../../../core/result/result.dart';
+import '../../../../core/storage/pending_write_marker_tracker.dart';
 import '../../domain/entities/pickup_entities.dart';
 import '../../domain/usecases/pickup_usecases.dart';
 
 part 'teacher_pickup_event.dart';
 part 'teacher_pickup_state.dart';
 
-/// Màn bàn giao trả trẻ của giáo viên (`/teacher/pickups`).
+/// Màn bàn giao trả trẻ của giáo viên (`/teacher/pickups`, `KX-02`, `KX-03`).
 ///
-/// SECURITY: TUYỆT ĐỐI KHÔNG optimistic update! Danh sách trẻ chỉ đổi sau khi
-/// server trả OK và BLoC tải lại roster mới nhất. Lỗi 409 trẻ đang điểm danh
-/// vắng yêu cầu giáo viên xác nhận ngoại lệ tường minh trước khi gửi lại với
-/// `forceAbsentHandover: true`.
+/// SECURITY:
+/// - TUYỆT ĐỐI KHÔNG optimistic update! Danh sách trẻ chỉ đổi sau khi server trả OK và tải lại roster.
+/// - Giữ nguyên `pendingWrite` theo `(classroomId, pickupDate, studentId, pickupId, kind)` xuyên đổi lớp/ngày
+///   và xuyên đóng tiến trình; chỉ mở khóa khi roster đúng lớp/ngày chứng minh hậu điều kiện đã hoàn tất.
 class TeacherPickupBloc extends Bloc<TeacherPickupEvent, TeacherPickupState> {
   TeacherPickupBloc({
     required GetPickupClassRoster getRoster,
     required ConfirmPickup confirmPickup,
     required DirectHandover directHandover,
     required UndoHandover undoHandover,
+    ScopedPendingWriteTracker? pendingWriteTracker,
     String Function()? today,
     DateTime Function()? now,
   }) : _getRoster = getRoster,
        _confirmPickup = confirmPickup,
        _directHandover = directHandover,
        _undoHandover = undoHandover,
+       _pendingTracker = pendingWriteTracker,
        _today = today ?? SchoolTime.todayKey,
        _now = now ?? DateTime.now,
        super(const TeacherPickupState()) {
@@ -51,28 +54,60 @@ class TeacherPickupBloc extends Bloc<TeacherPickupEvent, TeacherPickupState> {
   final ConfirmPickup _confirmPickup;
   final DirectHandover _directHandover;
   final UndoHandover _undoHandover;
+  final ScopedPendingWriteTracker? _pendingTracker;
   final String Function() _today;
   final DateTime Function() _now;
   Cancellation? _cancellation;
   int _generation = 0;
   int _loadGeneration = 0;
+  bool _writeInFlight = false;
+  bool _hydratedMarker = false;
+
+  Future<void> _hydratePendingMarkerOnce(Emitter<TeacherPickupState> emit) async {
+    if (_hydratedMarker) return;
+    _hydratedMarker = true;
+    final tracker = _pendingTracker;
+    if (tracker == null || state.pendingWrite != null) return;
+    final marker = await tracker.read(PendingWriteDomain.teacherPickup);
+    if (marker == null || emit.isDone || isClosed) return;
+    final kind = TeacherPendingPickupKind.fromWire(marker.operationKind) ?? TeacherPendingPickupKind.direct;
+    final restored = TeacherPendingPickupWrite(
+      kind: kind,
+      classroomId: marker.classroomId,
+      pickupDate: marker.scopeKey.isNotEmpty ? marker.scopeKey : _today(),
+      studentId: marker.targetId,
+      pickupId: marker.secondaryId,
+    );
+    emit(state.copyWith(pendingWrite: () => restored, needsVerificationReload: true));
+  }
 
   Future<void> _onClassChanged(TeacherPickupClassChanged event, Emitter<TeacherPickupState> emit) async {
+    await _hydratePendingMarkerOnce(emit);
+    if (emit.isDone || isClosed) return;
     if (event.classroomId == state.classroomId && state.status.hasContent) return;
     _generation++;
     _cancellation?.cancel();
+    // KX-02: Thay đổi lớp chỉ đổi phạm vi đang xem, TUYỆT ĐỐI KHÔNG xóa pendingWrite / needsVerificationReload.
     emit(
-      TeacherPickupState(
-        classroomId: event.classroomId,
-        selectedDate: state.selectedDate,
+      state.copyWith(
+        classroomId: () => event.classroomId,
         status: LoadStatus.loading,
-        filter: state.filter,
+        classRoster: () => null,
+        searchQuery: '',
+        failure: () => null,
+        actionFailure: () => null,
+        actionMessage: () => null,
+        pendingAbsentRequest: () => null,
+        absentConflictMessage: () => null,
+        conflictReloaded: false,
       ),
     );
     await _load(emit);
   }
 
   Future<void> _onDateChanged(TeacherPickupDateChanged event, Emitter<TeacherPickupState> emit) async {
+    await _hydratePendingMarkerOnce(emit);
+    if (emit.isDone || isClosed) return;
     final nextDate = event.dateKey.trim();
     if (nextDate.isEmpty) return;
     final today = _today();
@@ -80,12 +115,12 @@ class TeacherPickupBloc extends Bloc<TeacherPickupEvent, TeacherPickupState> {
         nextDate == state.effectiveDateKey(today) &&
         state.classRoster != null &&
         !state.isStaleRosterDate(today) &&
-        !state.needsVerificationReload &&
+        !state.hasPendingWrite &&
         state.status != LoadStatus.initial;
     if (alreadyLoadedForDate) return;
-    final currentTargetDate = state.selectedDate.isNotEmpty ? state.selectedDate : today;
     _generation++;
     _cancellation?.cancel();
+    // KX-02: Đổi ngày xem lịch sử không được xóa khóa đối soát của thao tác đang chờ.
     emit(
       state.copyWith(
         selectedDate: nextDate,
@@ -94,7 +129,6 @@ class TeacherPickupBloc extends Bloc<TeacherPickupEvent, TeacherPickupState> {
         failure: () => null,
         pendingAbsentRequest: () => null,
         absentConflictMessage: () => null,
-        needsVerificationReload: nextDate == currentTargetDate ? state.needsVerificationReload : false,
         conflictReloaded: false,
       ),
     );
@@ -102,7 +136,8 @@ class TeacherPickupBloc extends Bloc<TeacherPickupEvent, TeacherPickupState> {
   }
 
   Future<void> _onRefreshed(TeacherPickupRefreshed event, Emitter<TeacherPickupState> emit) async {
-    if (state.classroomId == null) return;
+    await _hydratePendingMarkerOnce(emit);
+    if (emit.isDone || isClosed || state.classroomId == null) return;
     emit(state.copyWith(status: state.status.hasContent ? LoadStatus.refreshing : LoadStatus.loading));
     await _load(emit);
   }
@@ -116,19 +151,18 @@ class TeacherPickupBloc extends Bloc<TeacherPickupEvent, TeacherPickupState> {
     final loadGen = ++_loadGeneration;
     final targetDate = state.selectedDate.isNotEmpty ? state.selectedDate : _today();
     final result = await _getRoster(classroomId: classroomId, pickupDate: targetDate, cancellation: cancellation);
-    // NOTE: bỏ response cũ khi giáo viên đã đổi lớp/ngày, có request mới hơn hoặc BLoC đã đóng.
     final scopeChanged = state.classroomId != classroomId || _generation != scopeGen || _loadGeneration != loadGen;
     if (emit.isDone || isClosed || cancellation.isCancelled || scopeChanged) return;
     if (result.failureOrNull is CancelledFailure) return;
 
-    result.fold(
-      (failure) => emit(
+    await result.fold(
+      (failure) async => emit(
         state.copyWith(
           status: state.status.hasContent ? LoadStatus.success : LoadStatus.failure,
           failure: () => failure,
         ),
       ),
-      (roster) {
+      (roster) async {
         if (roster.classroomId != classroomId || roster.pickupDate != targetDate) {
           emit(
             state.copyWith(
@@ -138,17 +172,81 @@ class TeacherPickupBloc extends Bloc<TeacherPickupEvent, TeacherPickupState> {
           );
           return;
         }
+        final reconciled = await _resolvePendingVerification(viewedRoster: roster, cancellation: cancellation);
+        if (emit.isDone || isClosed || cancellation.isCancelled || _loadGeneration != loadGen) return;
         emit(
           state.copyWith(
             status: roster.roster.isEmpty ? LoadStatus.empty : LoadStatus.success,
             classRoster: () => roster,
             failure: () => null,
             lastUpdated: _now(),
-            needsVerificationReload: false,
+            pendingWrite: reconciled ? () => null : null,
+            needsVerificationReload: reconciled ? false : state.needsVerificationReload,
           ),
         );
       },
     );
+  }
+
+  Future<bool> _resolvePendingVerification({
+    required PickupClassRoster viewedRoster,
+    required Cancellation cancellation,
+  }) async {
+    final pending = state.pendingWrite;
+    if (pending == null) return true;
+    if (pending.classroomId.isEmpty) return false;
+    PickupClassRoster? targetRoster;
+    if (viewedRoster.classroomId == pending.classroomId && viewedRoster.pickupDate == pending.pickupDate) {
+      targetRoster = viewedRoster;
+    } else {
+      final res = await _getRoster(
+        classroomId: pending.classroomId,
+        pickupDate: pending.pickupDate,
+        cancellation: cancellation,
+      );
+      final loaded = res.valueOrNull;
+      if (loaded != null && loaded.classroomId == pending.classroomId && loaded.pickupDate == pending.pickupDate) {
+        targetRoster = loaded;
+      }
+    }
+    if (targetRoster == null || !identical(pending, state.pendingWrite)) return false;
+    final verified = _isPendingPostConditionMet(targetRoster, pending);
+    if (verified) {
+      await _pendingTracker?.clear(PendingWriteDomain.teacherPickup);
+    }
+    return verified;
+  }
+
+  bool _isPendingPostConditionMet(PickupClassRoster roster, TeacherPendingPickupWrite pending) {
+    if (roster.classroomId != pending.classroomId || roster.pickupDate != pending.pickupDate) return false;
+    return switch (pending.kind) {
+      TeacherPendingPickupKind.confirm => roster.roster.any(
+        (item) =>
+            (pending.studentId.isEmpty || item.studentId == pending.studentId) &&
+            item.departed &&
+            (item.confirmedPickupId == pending.pickupId || item.confirmedPickup?.id == pending.pickupId),
+      ),
+      TeacherPendingPickupKind.direct => roster.roster.any(
+        (item) =>
+            item.studentId == pending.studentId &&
+            item.departed &&
+            ((item.confirmedPickupId?.isNotEmpty ?? false) || (item.confirmedPickup?.isConfirmed ?? false)),
+      ),
+      TeacherPendingPickupKind.undo =>
+        pending.studentId.isNotEmpty
+            ? roster.roster.any(
+                (item) =>
+                    item.studentId == pending.studentId &&
+                    !item.departed &&
+                    item.confirmedPickupId != pending.pickupId &&
+                    item.confirmedPickup?.id != pending.pickupId,
+              )
+            : (roster.roster.isNotEmpty &&
+                  !roster.roster.any(
+                    (item) =>
+                        item.confirmedPickupId == pending.pickupId || item.confirmedPickup?.id == pending.pickupId,
+                  )),
+    };
   }
 
   void _onFilterChanged(TeacherPickupFilterChanged event, Emitter<TeacherPickupState> emit) {
@@ -167,9 +265,8 @@ class TeacherPickupBloc extends Bloc<TeacherPickupEvent, TeacherPickupState> {
   }
 
   Future<void> _onHandoverSubmitted(TeacherPickupHandoverSubmitted event, Emitter<TeacherPickupState> emit) async {
-    if (!state.canMutate(_today())) return;
+    if (_writeInFlight || !state.canMutate(_today())) return;
     final req = event.request;
-    // SECURITY: chặn ở cả tầng BLoC nếu chưa tích xác nhận đã đối chiếu danh tính.
     if (!req.identityVerified) {
       emit(
         state.copyWith(
@@ -181,9 +278,31 @@ class TeacherPickupBloc extends Bloc<TeacherPickupEvent, TeacherPickupState> {
       return;
     }
 
-    final classroomId = state.classroomId;
+    final classroomId = state.classroomId!;
     final scopeGen = _generation;
     final pickupDate = state.classRoster?.pickupDate.isNotEmpty == true ? state.classRoster!.pickupDate : _today();
+    final isScheduledConfirm = req.scheduledPickupId != null && req.scheduledPickupId!.isNotEmpty;
+    final pending = TeacherPendingPickupWrite(
+      kind: isScheduledConfirm ? TeacherPendingPickupKind.confirm : TeacherPendingPickupKind.direct,
+      classroomId: classroomId,
+      pickupDate: pickupDate,
+      studentId: req.studentId,
+      pickupId: req.scheduledPickupId ?? '',
+    );
+
+    _writeInFlight = true;
+    await _pendingTracker?.record(
+      domain: PendingWriteDomain.teacherPickup,
+      operationKind: pending.kind.name,
+      targetId: pending.studentId,
+      secondaryId: pending.pickupId,
+      classroomId: pending.classroomId,
+      scopeKey: pending.pickupDate,
+    );
+    if (emit.isDone || isClosed) {
+      _writeInFlight = false;
+      return;
+    }
 
     emit(
       state.copyWith(
@@ -196,79 +315,90 @@ class TeacherPickupBloc extends Bloc<TeacherPickupEvent, TeacherPickupState> {
       ),
     );
 
-    final Result<String?> result;
-    if (req.scheduledPickupId != null && req.scheduledPickupId!.isNotEmpty) {
-      result = await _confirmPickup(
-        ConfirmPickupParams(
-          pickupId: req.scheduledPickupId!,
-          confirmationNote: req.confirmationNote,
-          photoCompared: req.photoCompared,
-          vehicleCompared: req.vehicleCompared,
-          forceAbsentHandover: req.forceAbsentHandover,
-        ),
-      );
-    } else {
-      result = await _directHandover(
-        DirectHandoverParams(
-          studentId: req.studentId,
-          pickupDate: pickupDate,
-          pickerId: req.pickerId,
-          pickerKey: req.pickerKey,
-          note: req.confirmationNote,
-          forceAbsentHandover: req.forceAbsentHandover,
-        ),
-      );
-    }
+    try {
+      final Result<String?> result;
+      if (isScheduledConfirm) {
+        result = await _confirmPickup(
+          ConfirmPickupParams(
+            pickupId: req.scheduledPickupId!,
+            confirmationNote: req.confirmationNote,
+            photoCompared: req.photoCompared,
+            vehicleCompared: req.vehicleCompared,
+            forceAbsentHandover: req.forceAbsentHandover,
+          ),
+        );
+      } else {
+        result = await _directHandover(
+          DirectHandoverParams(
+            studentId: req.studentId,
+            pickupDate: pickupDate,
+            pickerId: req.pickerId,
+            pickerKey: req.pickerKey,
+            note: req.confirmationNote,
+            forceAbsentHandover: req.forceAbsentHandover,
+          ),
+        );
+      }
+      if (emit.isDone || isClosed) return;
+      final scopeChanged = state.classroomId != classroomId || _generation != scopeGen;
 
-    final scopeChanged = state.classroomId != classroomId || _generation != scopeGen;
-    if (emit.isDone || isClosed || scopeChanged) return;
-
-    result.fold(
-      (failure) {
-        if (_requiresAbsentException(req, failure)) {
+      await result.fold(
+        (failure) async {
+          if (_requiresAbsentException(req, failure)) {
+            await _pendingTracker?.clear(PendingWriteDomain.teacherPickup);
+            if (emit.isDone || isClosed) return;
+            emit(
+              state.copyWith(
+                actionStatus: SubmitStatus.idle,
+                pendingAbsentRequest: () => scopeChanged ? null : req,
+                absentConflictMessage: () => scopeChanged ? null : AppLocale.serverMessageOr(failure.message, ''),
+                actionFailure: () => null,
+                conflictReloaded: false,
+              ),
+            );
+            return;
+          }
+          final isConflict = failure is ConflictFailure;
+          final unknownOutcome =
+              failure is NetworkFailure || failure is TimeoutFailure || failure is MalformedResponseFailure;
+          if (!unknownOutcome && !state.hasPendingWrite) {
+            await _pendingTracker?.clear(PendingWriteDomain.teacherPickup);
+          }
+          if (emit.isDone || isClosed) return;
+          // KX-02: Dù giáo viên đã chuyển lớp/ngày lúc request đang bay, kết quả chưa rõ VẪN PHẢI gắn pendingWrite.
           emit(
             state.copyWith(
-              actionStatus: SubmitStatus.idle,
-              pendingAbsentRequest: () => req,
-              absentConflictMessage: () => AppLocale.serverMessageOr(failure.message, ''),
-              actionFailure: () => null,
+              actionStatus: SubmitStatus.failure,
+              actionFailure: () => failure,
+              pendingWrite: unknownOutcome ? () => pending : null,
+              needsVerificationReload: state.needsVerificationReload || unknownOutcome,
+              conflictReloaded: isConflict && !scopeChanged,
+            ),
+          );
+          if (isConflict && !scopeChanged && !isClosed) add(const TeacherPickupRefreshed());
+        },
+        (message) async {
+          await _pendingTracker?.clear(PendingWriteDomain.teacherPickup);
+          if (emit.isDone || isClosed) return;
+          emit(
+            state.copyWith(
+              actionStatus: SubmitStatus.success,
+              actionMessage: () => message,
+              pendingWrite: () => null,
+              needsVerificationReload: false,
               conflictReloaded: false,
             ),
           );
-          return;
-        }
-        final isConflict = failure is ConflictFailure;
-        final unknownOutcome =
-            failure is NetworkFailure || failure is TimeoutFailure || failure is MalformedResponseFailure;
-        emit(
-          state.copyWith(
-            actionStatus: SubmitStatus.failure,
-            actionFailure: () => failure,
-            needsVerificationReload: state.needsVerificationReload || unknownOutcome,
-            conflictReloaded: isConflict,
-          ),
-        );
-        // SAFETY: xung đột trạng thái (vd: đã bàn giao trên thiết bị khác) → tự tải lại roster chuẩn từ server.
-        if (isConflict && !isClosed) add(const TeacherPickupRefreshed());
-      },
-      (message) {
-        emit(
-          state.copyWith(
-            actionStatus: SubmitStatus.success,
-            actionMessage: () => message,
-            needsVerificationReload: false,
-            conflictReloaded: false,
-          ),
-        );
-        // NOTE: chỉ đổi trạng thái trẻ bằng cách tải lại roster sau khi server OK.
-        if (!isClosed) add(const TeacherPickupRefreshed());
-      },
-    );
+          if (!scopeChanged && !isClosed) add(const TeacherPickupRefreshed());
+        },
+      );
+    } finally {
+      _writeInFlight = false;
+    }
   }
 
   /// Chỉ phân loại 409 là ngoại lệ trẻ vắng khi mã/thông điệp từ server thực sự
-  /// đề cập tới trạng thái điểm danh vắng (không dựa vào trạng thái local để
-  /// tránh che giấu xung đột đã bàn giao trên thiết bị khác).
+  /// đề cập tới trạng thái điểm danh vắng.
   bool _requiresAbsentException(TeacherHandoverRequest req, Failure failure) {
     if (failure is! ConflictFailure || req.forceAbsentHandover) return false;
     final code = (failure.code ?? '').toUpperCase();
@@ -278,9 +408,38 @@ class TeacherPickupBloc extends Bloc<TeacherPickupEvent, TeacherPickupState> {
   }
 
   Future<void> _onUndoRequested(TeacherPickupUndoRequested event, Emitter<TeacherPickupState> emit) async {
-    if (!state.canMutate(_today())) return;
-    final classroomId = state.classroomId;
+    if (_writeInFlight || !state.canMutate(_today())) return;
+    final classroomId = state.classroomId!;
     final scopeGen = _generation;
+    final pickupDate = state.classRoster?.pickupDate.isNotEmpty == true ? state.classRoster!.pickupDate : _today();
+    var targetStudentId = '';
+    for (final item in state.roster) {
+      if (item.confirmedPickupId == event.pickupId || item.confirmedPickup?.id == event.pickupId) {
+        targetStudentId = item.studentId;
+        break;
+      }
+    }
+    final pending = TeacherPendingPickupWrite(
+      kind: TeacherPendingPickupKind.undo,
+      classroomId: classroomId,
+      pickupDate: pickupDate,
+      studentId: targetStudentId,
+      pickupId: event.pickupId,
+    );
+
+    _writeInFlight = true;
+    await _pendingTracker?.record(
+      domain: PendingWriteDomain.teacherPickup,
+      operationKind: pending.kind.name,
+      targetId: pending.studentId,
+      secondaryId: pending.pickupId,
+      classroomId: pending.classroomId,
+      scopeKey: pending.pickupDate,
+    );
+    if (emit.isDone || isClosed) {
+      _writeInFlight = false;
+      return;
+    }
 
     emit(
       state.copyWith(
@@ -290,37 +449,49 @@ class TeacherPickupBloc extends Bloc<TeacherPickupEvent, TeacherPickupState> {
         conflictReloaded: false,
       ),
     );
-    final result = await _undoHandover(pickupId: event.pickupId, reason: event.reason);
-    final scopeChanged = state.classroomId != classroomId || _generation != scopeGen;
-    if (emit.isDone || isClosed || scopeChanged) return;
+    try {
+      final result = await _undoHandover(pickupId: event.pickupId, reason: event.reason);
+      if (emit.isDone || isClosed) return;
+      final scopeChanged = state.classroomId != classroomId || _generation != scopeGen;
 
-    result.fold(
-      (failure) {
-        final isConflict = failure is ConflictFailure;
-        final unknownOutcome =
-            failure is NetworkFailure || failure is TimeoutFailure || failure is MalformedResponseFailure;
-        emit(
-          state.copyWith(
-            actionStatus: SubmitStatus.failure,
-            actionFailure: () => failure,
-            needsVerificationReload: state.needsVerificationReload || unknownOutcome,
-            conflictReloaded: isConflict,
-          ),
-        );
-        if (isConflict && !isClosed) add(const TeacherPickupRefreshed());
-      },
-      (message) {
-        emit(
-          state.copyWith(
-            actionStatus: SubmitStatus.success,
-            actionMessage: () => message,
-            needsVerificationReload: false,
-            conflictReloaded: false,
-          ),
-        );
-        if (!isClosed) add(const TeacherPickupRefreshed());
-      },
-    );
+      await result.fold(
+        (failure) async {
+          final isConflict = failure is ConflictFailure;
+          final unknownOutcome =
+              failure is NetworkFailure || failure is TimeoutFailure || failure is MalformedResponseFailure;
+          if (!unknownOutcome && !state.hasPendingWrite) {
+            await _pendingTracker?.clear(PendingWriteDomain.teacherPickup);
+          }
+          if (emit.isDone || isClosed) return;
+          emit(
+            state.copyWith(
+              actionStatus: SubmitStatus.failure,
+              actionFailure: () => failure,
+              pendingWrite: unknownOutcome ? () => pending : null,
+              needsVerificationReload: state.needsVerificationReload || unknownOutcome,
+              conflictReloaded: isConflict && !scopeChanged,
+            ),
+          );
+          if (isConflict && !scopeChanged && !isClosed) add(const TeacherPickupRefreshed());
+        },
+        (message) async {
+          await _pendingTracker?.clear(PendingWriteDomain.teacherPickup);
+          if (emit.isDone || isClosed) return;
+          emit(
+            state.copyWith(
+              actionStatus: SubmitStatus.success,
+              actionMessage: () => message,
+              pendingWrite: () => null,
+              needsVerificationReload: false,
+              conflictReloaded: false,
+            ),
+          );
+          if (!scopeChanged && !isClosed) add(const TeacherPickupRefreshed());
+        },
+      );
+    } finally {
+      _writeInFlight = false;
+    }
   }
 
   @override

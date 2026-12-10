@@ -1492,5 +1492,18 @@
         "type": "Object"
       }
     }
-  }
+  },
+  "acctPendingPaymentFixedIntent": "This payment is awaiting confirmation. Its amount and details stay unchanged. After reloading the ledger, you can confirm the same request again; the app never resends it automatically.",
+  "acctRetryPendingPayment": "Confirm the pending payment again",
+  "acctPendingExpenseFixedIntent": "This expense/payroll operation is awaiting server confirmation. Its payload and idempotency key are frozen to prevent duplicate disbursement.",
+  "acctRetryPendingExpense": "Confirm the exact pending disbursement again",
+  "acctRestoredPendingWriteNotice": "A financial operation started before the app closed has an unverified outcome (reference: {target}). Reload and verify the ledger before starting a new write.",
+  "@acctRestoredPendingWriteNotice": {
+    "placeholders": {
+      "target": {
+        "type": "Object"
+      }
+    }
+  },
+  "acctConfirmLedgerReconciled": "Verified actual ledger — unlock operations"
 }

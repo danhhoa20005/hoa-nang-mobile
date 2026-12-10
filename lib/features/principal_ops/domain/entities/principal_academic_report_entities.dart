@@ -12,6 +12,31 @@ class ClassQualityReport extends Equatable {
   List<Object?> get props => [startDate, endDate, classes];
 }
 
+/// Phân tích tỷ lệ phần trăm chuyên cần (`0.0..100.0`) từ giá trị số hoặc chuỗi phần trăm;
+/// trả về `null` khi dữ liệu thiếu/chưa ghi nhận thay vì ép về `0` (`KX-06`).
+double? parseKnownAttendanceRate(Object? raw) {
+  if (raw == null) return null;
+  if (raw is num) {
+    final value = raw.toDouble();
+    return value.isFinite ? value.clamp(0.0, 100.0) : null;
+  }
+  if (raw is String) {
+    var cleaned = raw.trim();
+    if (cleaned.isEmpty) return null;
+    if (cleaned.endsWith('%')) {
+      cleaned = cleaned.substring(0, cleaned.length - 1).trim();
+    }
+    if (!RegExp(r'^[+-]?\d+(?:[.,]\d+)?$').hasMatch(cleaned)) {
+      return null;
+    }
+    final normalized = cleaned.replaceAll(',', '.');
+    final parsed = double.tryParse(normalized);
+    if (parsed == null || !parsed.isFinite) return null;
+    return parsed.clamp(0.0, 100.0);
+  }
+  return null;
+}
+
 /// Chất lượng của một lớp trong khoảng ngày báo cáo.
 class ClassQualityItem extends Equatable {
   const ClassQualityItem({
@@ -27,11 +52,15 @@ class ClassQualityItem extends Equatable {
     required this.flaggedNotesCount,
     required this.feedbackTotal,
     required this.feedbackPending,
+    this.attendanceRate,
   });
 
   final String classroomId;
   final String className;
   final int totalEnrolled;
+
+  /// Tỷ lệ chuyên cần thực đã xác nhận (`0.0..100.0`); `null` khi lớp chưa có dữ liệu điểm danh (`KX-06`).
+  final double? attendanceRate;
   final String attendanceRateLabel;
   final int schoolDaysCount;
   final int presentCount;
@@ -42,11 +71,15 @@ class ClassQualityItem extends Equatable {
   final int feedbackTotal;
   final int feedbackPending;
 
+  /// Giá trị số đã xác minh để tính trung bình/biểu đồ (`null` khi thiếu dữ liệu, `0.0` khi thực tế là `0%`).
+  double? get resolvedAttendanceRate => attendanceRate ?? parseKnownAttendanceRate(attendanceRateLabel);
+
   @override
   List<Object?> get props => [
     classroomId,
     className,
     totalEnrolled,
+    attendanceRate,
     attendanceRateLabel,
     schoolDaysCount,
     presentCount,

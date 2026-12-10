@@ -1931,6 +1931,28 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get acctPendingPaymentFixedIntent =>
+      'This payment is awaiting confirmation. Its amount and details stay unchanged. After reloading the ledger, you can confirm the same request again; the app never resends it automatically.';
+
+  @override
+  String get acctRetryPendingPayment => 'Confirm the pending payment again';
+
+  @override
+  String get acctPendingExpenseFixedIntent =>
+      'This expense/payroll operation is awaiting server confirmation. Its payload and idempotency key are frozen to prevent duplicate disbursement.';
+
+  @override
+  String get acctRetryPendingExpense => 'Confirm the exact pending disbursement again';
+
+  @override
+  String acctRestoredPendingWriteNotice(Object target) {
+    return 'A financial operation started before the app closed has an unverified outcome (reference: $target). Reload and verify the ledger before starting a new write.';
+  }
+
+  @override
+  String get acctConfirmLedgerReconciled => 'Verified actual ledger — unlock operations';
+
+  @override
   String get announcementsTitle => 'Class announcements';
 
   @override
@@ -3395,6 +3417,15 @@ class AppLocalizationsEn extends AppLocalizations {
   String get diagnosticsCopiedToast => 'Copied safe diagnostic summary';
 
   @override
+  String get commonAverageShort => 'AVG';
+
+  @override
+  String get commonInsufficientTrendData => 'Not enough data points to plot a trend line';
+
+  @override
+  String get commonSinglePointTrendNote => '1 actual data point (0 baseline)';
+
+  @override
   String get dailyCareParentTitle => 'Care book';
 
   @override
@@ -4025,6 +4056,10 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get guardUnknownOutcomeFallback =>
       'The submitted action lost connection or timed out. Please reload status from the server to verify before retrying.';
+
+  @override
+  String get guardUnknownOtpOutcomeHint =>
+      'The OTP request or verification result is unconfirmed. Reloading the list cannot verify this action. Check with the responsible staff member before continuing; write actions remain locked to prevent duplicate requests.';
 
   @override
   String get guardReloadStatusBtn => 'Reload status';
@@ -5427,6 +5462,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String rdHealthVaxFacility(String facility) {
     return 'Facility: $facility';
   }
+
+  @override
+  String get healthGrowthSequenceAxisNote =>
+      'Horizontal axis is ordered by measurement sequence because some records lack exact dates.';
+
+  @override
+  String get healthGrowthDataTableHeader => 'Recorded measurements';
 
   @override
   String get hrOpsPrevMonth => 'Previous month';
@@ -13124,6 +13166,23 @@ class AppLocalizationsEn extends AppLocalizations {
   String get prinFieldAuditSource => 'Action Source';
 
   @override
+  String get prinInsufficientDataShort => 'Insufficient data';
+
+  @override
+  String prinClassesIncludedCount(int included, int total) {
+    return '$included/$total classes with data';
+  }
+
+  @override
+  String prinAvgAttendanceBasisNote(int included, int total, String start, String end) {
+    return 'Simple mean across $included/$total classes with attendance data ($start → $end)';
+  }
+
+  @override
+  String get prinNoAttendanceRateBars =>
+      'No classes have recorded attendance rates for this period yet. Review per-class details below.';
+
+  @override
   String get profileReqTitle => 'Profile Update Requests';
 
   @override
@@ -15578,12 +15637,12 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String teacherHomeStudentsFraction(int recorded, int total) {
-    return '$recorded/$total students';
+    return '$recorded/$total recorded';
   }
 
   @override
   String teacherHomeStudentsCountChip(int count) {
-    return '$count kids';
+    return '$count recorded';
   }
 
   @override

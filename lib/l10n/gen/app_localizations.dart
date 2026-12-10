@@ -3428,6 +3428,42 @@ abstract class AppLocalizations {
   /// **'Lý do sửa: {reason}'**
   String acctEditReasonLine(Object reason);
 
+  /// No description provided for @acctPendingPaymentFixedIntent.
+  ///
+  /// In vi, this message translates to:
+  /// **'Khoản thu đang chờ xác minh. Số tiền và nội dung được giữ nguyên. Sau khi tải lại sổ thu, bạn có thể xác nhận lại cùng yêu cầu; ứng dụng không tự gửi lại.'**
+  String get acctPendingPaymentFixedIntent;
+
+  /// No description provided for @acctRetryPendingPayment.
+  ///
+  /// In vi, this message translates to:
+  /// **'Xác nhận lại khoản thu đang chờ'**
+  String get acctRetryPendingPayment;
+
+  /// No description provided for @acctPendingExpenseFixedIntent.
+  ///
+  /// In vi, this message translates to:
+  /// **'Thao tác chi/lương đang chờ xác minh kết quả từ máy chủ. Nội dung và khóa chống trùng được đóng băng để ngăn chi trùng.'**
+  String get acctPendingExpenseFixedIntent;
+
+  /// No description provided for @acctRetryPendingExpense.
+  ///
+  /// In vi, this message translates to:
+  /// **'Xác nhận lại đúng khoản chi đang chờ'**
+  String get acctRetryPendingExpense;
+
+  /// No description provided for @acctRestoredPendingWriteNotice.
+  ///
+  /// In vi, this message translates to:
+  /// **'Phát hiện một thao tác tài chính trước khi đóng ứng dụng chưa xác minh kết quả (mã tham chiếu: {target}). Hãy tải lại sổ để đối soát trước khi thao tác mới.'**
+  String acctRestoredPendingWriteNotice(Object target);
+
+  /// No description provided for @acctConfirmLedgerReconciled.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã kiểm tra sổ thực tế — mở khóa thao tác'**
+  String get acctConfirmLedgerReconciled;
+
   /// No description provided for @announcementsTitle.
   ///
   /// In vi, this message translates to:
@@ -6128,6 +6164,24 @@ abstract class AppLocalizations {
   /// **'Đã sao chép thông tin chẩn đoán an toàn'**
   String get diagnosticsCopiedToast;
 
+  /// No description provided for @commonAverageShort.
+  ///
+  /// In vi, this message translates to:
+  /// **'TB'**
+  String get commonAverageShort;
+
+  /// No description provided for @commonInsufficientTrendData.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chưa đủ điểm dữ liệu để vẽ đường biểu diễn'**
+  String get commonInsufficientTrendData;
+
+  /// No description provided for @commonSinglePointTrendNote.
+  ///
+  /// In vi, this message translates to:
+  /// **'1 điểm dữ liệu thực tế (gốc 0)'**
+  String get commonSinglePointTrendNote;
+
   /// No description provided for @dailyCareParentTitle.
   ///
   /// In vi, this message translates to:
@@ -7225,6 +7279,12 @@ abstract class AppLocalizations {
   /// In vi, this message translates to:
   /// **'Thao tác vừa gửi bị mất kết nối hoặc quá thời gian chờ. Hãy tải lại trạng thái từ máy chủ để kiểm tra trước khi thực hiện lại.'**
   String get guardUnknownOutcomeFallback;
+
+  /// No description provided for @guardUnknownOtpOutcomeHint.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chưa xác minh được kết quả gửi hoặc xác thực mã OTP. Tải lại danh sách không xác nhận được thao tác này. Hãy đối chiếu với người phụ trách trước khi tiếp tục; ứng dụng đang khóa thao tác ghi để tránh gửi lặp.'**
+  String get guardUnknownOtpOutcomeHint;
 
   /// No description provided for @guardReloadStatusBtn.
   ///
@@ -9709,6 +9769,18 @@ abstract class AppLocalizations {
   /// In vi, this message translates to:
   /// **'Cơ sở tiêm: {facility}'**
   String rdHealthVaxFacility(String facility);
+
+  /// No description provided for @healthGrowthSequenceAxisNote.
+  ///
+  /// In vi, this message translates to:
+  /// **'Trục ngang sắp theo thứ tự lần đo do một số bản ghi chưa có ngày đo cụ thể.'**
+  String get healthGrowthSequenceAxisNote;
+
+  /// No description provided for @healthGrowthDataTableHeader.
+  ///
+  /// In vi, this message translates to:
+  /// **'Bảng số liệu các lần đo'**
+  String get healthGrowthDataTableHeader;
 
   /// No description provided for @hrOpsPrevMonth.
   ///
@@ -22952,6 +23024,30 @@ abstract class AppLocalizations {
   /// **'Nguồn thao tác'**
   String get prinFieldAuditSource;
 
+  /// No description provided for @prinInsufficientDataShort.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chưa đủ dữ liệu'**
+  String get prinInsufficientDataShort;
+
+  /// No description provided for @prinClassesIncludedCount.
+  ///
+  /// In vi, this message translates to:
+  /// **'{included}/{total} lớp có dữ liệu'**
+  String prinClassesIncludedCount(int included, int total);
+
+  /// No description provided for @prinAvgAttendanceBasisNote.
+  ///
+  /// In vi, this message translates to:
+  /// **'Trung bình cộng trên {included}/{total} lớp có dữ liệu điểm danh ({start} → {end})'**
+  String prinAvgAttendanceBasisNote(int included, int total, String start, String end);
+
+  /// No description provided for @prinNoAttendanceRateBars.
+  ///
+  /// In vi, this message translates to:
+  /// **'Các lớp trong kỳ chưa có tỷ lệ chuyên cần được ghi nhận. Xem chi tiết từng lớp bên dưới.'**
+  String get prinNoAttendanceRateBars;
+
   /// No description provided for @profileReqTitle.
   ///
   /// In vi, this message translates to:
@@ -27503,13 +27599,13 @@ abstract class AppLocalizations {
   /// No description provided for @teacherHomeStudentsFraction.
   ///
   /// In vi, this message translates to:
-  /// **'{recorded}/{total} bé'**
+  /// **'{recorded}/{total} đã điểm danh'**
   String teacherHomeStudentsFraction(int recorded, int total);
 
   /// No description provided for @teacherHomeStudentsCountChip.
   ///
   /// In vi, this message translates to:
-  /// **'{count} bé'**
+  /// **'{count} đã điểm danh'**
   String teacherHomeStudentsCountChip(int count);
 
   /// No description provided for @teacherHomeCompleteBadge.

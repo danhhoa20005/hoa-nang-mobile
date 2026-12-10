@@ -1,6 +1,7 @@
 import 'package:get_it/get_it.dart';
 
 import '../../core/network/api_client.dart';
+import '../../core/storage/pending_write_marker_tracker.dart';
 import 'data/repositories/accounting_detail_repository_impl.dart';
 import 'data/repositories/accounting_ops_repository_impl.dart';
 import 'domain/repositories/accounting_detail_repository.dart';
@@ -19,8 +20,18 @@ void registerAccountingOpsModule(GetIt sl) {
     ..registerLazySingleton<AccountingOpsRepository>(() => AccountingOpsRepositoryImpl(sl<ApiClient>()))
     ..registerLazySingleton<AccountingDetailRepository>(() => AccountingDetailRepositoryImpl(sl<ApiClient>()))
     ..registerFactory<AccountantOverviewBloc>(() => AccountantOverviewBloc(sl<AccountingOpsRepository>()))
-    ..registerFactory<AccountantTuitionBloc>(() => AccountantTuitionBloc(sl<AccountingOpsRepository>()))
-    ..registerFactory<AccountantExpensesBloc>(() => AccountantExpensesBloc(sl<AccountingOpsRepository>()))
+    ..registerFactory<AccountantTuitionBloc>(
+      () => AccountantTuitionBloc(
+        sl<AccountingOpsRepository>(),
+        pendingWriteTracker: sl.isRegistered<ScopedPendingWriteTracker>() ? sl<ScopedPendingWriteTracker>() : null,
+      ),
+    )
+    ..registerFactory<AccountantExpensesBloc>(
+      () => AccountantExpensesBloc(
+        sl<AccountingOpsRepository>(),
+        pendingWriteTracker: sl.isRegistered<ScopedPendingWriteTracker>() ? sl<ScopedPendingWriteTracker>() : null,
+      ),
+    )
     ..registerFactory<AccountantCashbookBloc>(() => AccountantCashbookBloc(sl<AccountingOpsRepository>()))
     ..registerFactory<AccountantInvoiceDetailBloc>(
       () => AccountantInvoiceDetailBloc(sl<AccountingOpsRepository>(), sl<AccountingDetailRepository>()),

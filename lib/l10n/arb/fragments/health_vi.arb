@@ -113,5 +113,7 @@
         "type": "String"
       }
     }
-  }
+  },
+  "healthGrowthSequenceAxisNote": "Trục ngang sắp theo thứ tự lần đo do một số bản ghi chưa có ngày đo cụ thể.",
+  "healthGrowthDataTableHeader": "Bảng số liệu các lần đo"
 }

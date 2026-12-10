@@ -186,7 +186,7 @@ class _TeacherPickupViewState extends State<TeacherPickupView> with WidgetsBindi
     }
     if (state.actionStatus != SubmitStatus.failure || state.actionFailure == null) return;
     final serverMsg = AppLocale.serverMessageOr(state.actionFailure!.message, '', locale: l10n.localeName);
-    final msg = state.needsVerificationReload
+    final msg = state.hasPendingWrite
         ? l10n.pickupsUnknownOutcomeMessage
         : state.conflictReloaded
         ? (serverMsg.isNotEmpty ? '$serverMsg\n${l10n.pickupsConflictReloaded}' : l10n.pickupsConflictReloaded)
@@ -195,7 +195,7 @@ class _TeacherPickupViewState extends State<TeacherPickupView> with WidgetsBindi
       ctx,
       msg,
       error: true,
-      action: state.needsVerificationReload
+      action: state.hasPendingWrite
           ? SnackBarAction(
               label: ctx.l10n.pickupsReloadCheck,
               textColor: Theme.of(ctx).colorScheme.onError,
@@ -417,7 +417,7 @@ class _TeacherPickupViewState extends State<TeacherPickupView> with WidgetsBindi
                 : null,
           ),
           const SizedBox(height: AppSpacing.xs),
-          if (state.needsVerificationReload) ...[_buildSafetyAlert(ctx, state), const SizedBox(height: AppSpacing.xs)],
+          if (state.hasPendingWrite) ...[_buildSafetyAlert(ctx, state), const SizedBox(height: AppSpacing.xs)],
         ] else ...[
           _buildSafetyAlert(ctx, state),
           const SizedBox(height: AppSpacing.xs),
@@ -474,21 +474,20 @@ class _TeacherPickupViewState extends State<TeacherPickupView> with WidgetsBindi
   Widget _buildSafetyAlert(BuildContext ctx, TeacherPickupState state) {
     final l10n = ctx.l10n;
     final unmarked = state.unmarkedCount > 0 && state.filter != PickupRosterFilter.unmarked;
+    final locked = state.hasPendingWrite;
     return LucianInlineAlert(
-      tone: state.needsVerificationReload
-          ? LucianAlertTone.danger
-          : (unmarked ? LucianAlertTone.warning : LucianAlertTone.info),
-      icon: state.needsVerificationReload
+      tone: locked ? LucianAlertTone.danger : (unmarked ? LucianAlertTone.warning : LucianAlertTone.info),
+      icon: locked
           ? Icons.error_outline_rounded
           : (unmarked ? Icons.pending_actions_outlined : Icons.verified_user_outlined),
-      title: state.needsVerificationReload
+      title: locked
           ? l10n.pickupsSafetyReloadTitle
           : (unmarked ? l10n.pickupsFilterUnmarked : l10n.pickupsSafetyVerifyTitle),
-      message: state.needsVerificationReload
+      message: locked
           ? l10n.pickupsUnknownOutcomeMessage
           : (unmarked ? l10n.pickupsUnmarkedNotice(state.unmarkedCount) : l10n.pickupsSafetyVerifyMessage),
-      dismissible: !state.needsVerificationReload && !unmarked,
-      action: state.needsVerificationReload
+      dismissible: !locked && !unmarked,
+      action: locked
           ? TextButton.icon(
               onPressed: () => ctx.read<TeacherPickupBloc>().add(const TeacherPickupRefreshed()),
               icon: const Icon(Icons.refresh, size: 16),

@@ -1188,6 +1188,7 @@ void main() {
         await tester.pumpAndSettle();
         expect(tester.takeException(), isNull);
         expect(find.byType(AppErrorState), findsOneWidget);
+        expect(find.byType(FloatingActionButton), findsNothing);
         await tester.tap(find.text('Retry'));
         await tester.pump();
         expect(emittedEvents.whereType<OperationsStarted>(), isNotEmpty);
@@ -1302,8 +1303,18 @@ void main() {
       await tester.pumpAndSettle();
       expect(tester.takeException(), isNull);
       expect(find.text('Tài chính'), findsNothing);
+      // Full OS text scaling can move the lazily built report below the fold.
+      // Exercise the same scroll a user needs, then return to the month control.
+      final reportScrollable = find
+          .descendant(of: find.byType(PrincipalReportsView), matching: find.byType(Scrollable))
+          .first;
+      await tester.scrollUntilVisible(find.byType(ReportsClassQualitySection), 300, scrollable: reportScrollable);
+      await tester.pumpAndSettle();
       expect(find.textContaining('Mầm 1'), findsWidgets);
+      expect(tester.takeException(), isNull);
 
+      await tester.scrollUntilVisible(find.byIcon(Icons.chevron_left_rounded), -300, scrollable: reportScrollable);
+      await tester.pumpAndSettle();
       await tester.tap(find.byIcon(Icons.chevron_left_rounded));
       await tester.pump();
       expect(reportEvents.whereType<ReportsMonthChanged>().single.month, '2026-11');

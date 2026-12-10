@@ -83,18 +83,20 @@ class _LucianSegmentedMeterState extends State<LucianSegmentedMeter> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Row(
-            children: [
-              Expanded(
-                child: AppReadableText(
+          SizedBox(
+            width: double.infinity,
+            child: Wrap(
+              alignment: WrapAlignment.spaceBetween,
+              crossAxisAlignment: WrapCrossAlignment.center,
+              spacing: AppSpacing.xs,
+              runSpacing: AppSpacing.xs,
+              children: [
+                AppReadableText(
                   widget.title,
                   style: theme.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w800, letterSpacing: -0.2),
-                  preferSingleLine: true,
+                  preferSingleLine: false,
                 ),
-              ),
-              const SizedBox(width: AppSpacing.xs),
-              Flexible(
-                child: AnimatedSwitcher(
+                AnimatedSwitcher(
                   duration: reducedMotion ? Duration.zero : AppDurations.navigation,
                   switchInCurve: _swellCurve,
                   switchOutCurve: _ease,
@@ -107,8 +109,7 @@ class _LucianSegmentedMeterState extends State<LucianSegmentedMeter> {
                             color: scheme.onSurface,
                             fontFeatures: const [FontFeature.tabularFigures()],
                           ),
-                          preferSingleLine: true,
-                          minSingleLineScale: 0.88,
+                          preferSingleLine: false,
                         )
                       : Row(
                           key: ValueKey('seg-${active.label}'),
@@ -131,15 +132,14 @@ class _LucianSegmentedMeterState extends State<LucianSegmentedMeter> {
                                   fontWeight: FontWeight.w800,
                                   color: scheme.onSurface,
                                 ),
-                                preferSingleLine: true,
-                                minSingleLineScale: 0.88,
+                                preferSingleLine: false,
                               ),
                             ),
                           ],
                         ),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
           const SizedBox(height: 10),
           SizedBox(

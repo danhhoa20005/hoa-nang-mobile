@@ -37,6 +37,7 @@ class PushNotificationBloc extends Bloc<PushNotificationEvent, PushNotificationS
        _prefs = preferences,
        _messaging = messagingAdapter,
        _bindingGateway = bindingGateway,
+       _lastBackendBindingStatus = _defaultBindingStatusFor(bindingGateway),
        _verifyConversationAccess = verifyConversationAccess,
        _copyDevFid = copyDevFidToClipboard,
        _clock = clock ?? DateTime.now,
@@ -113,6 +114,14 @@ class PushNotificationBloc extends Bloc<PushNotificationEvent, PushNotificationS
   int _lastRegisterEpoch = 0;
   int _lastUnregisterEpoch = 0;
   int _activeRegisterGen = -1;
+  final Set<int> _pendingBackendRevocations = {};
+  bool _hasUnconfirmedBackendRevocation = false;
+  PushBackendBindingStatus _lastBackendBindingStatus;
+
+  PushBackendBindingStatus get _effectiveBindingStatus =>
+      _hasUnconfirmedBackendRevocation || _pendingBackendRevocations.isNotEmpty
+      ? PushBackendBindingStatus.revocationPending
+      : _lastBackendBindingStatus;
 
   int? _activePermissionRequestGen;
   int _permissionRequestSeq = 0;
@@ -142,19 +151,41 @@ class PushNotificationBloc extends Bloc<PushNotificationEvent, PushNotificationS
     _permissionRequestSeq++;
   }
 
-  void _enqueueSdkTeardown({required bool revokeBackendBinding}) {
+  void _enqueueSdkTeardown({
+    required bool revokeBackendBinding,
+    Completer<PushBackendRevocationStatus>? onCompleted,
+    Duration? timeoutOverride,
+  }) {
     _activeRegisterGen = -1;
     _registeredFid = null;
-    _lastUnregisterEpoch = ++_sdkOpEpoch;
+    final operation = _lastUnregisterEpoch = ++_sdkOpEpoch;
+    _lastBackendBindingStatus = _defaultBindingStatusFor(_bindingGateway);
+    final shouldRevokeBackend = revokeBackendBinding && _bindingGateway.isBackendSupported;
+    if (shouldRevokeBackend) {
+      _pendingBackendRevocations.add(operation);
+    }
+    final effectiveTimeout = timeoutOverride ?? _bindingTimeout;
     unawaited(
       _enqueueLifecycleOp(() async {
-        await _messaging.unregisterInstallation();
-        if (revokeBackendBinding && _bindingGateway.isBackendSupported) {
+        var status = _bindingGateway.isBackendSupported
+            ? PushBackendRevocationStatus.confirmed
+            : PushBackendRevocationStatus.unavailable;
+        if (shouldRevokeBackend && _pendingBackendRevocations.contains(operation)) {
+          status = PushBackendRevocationStatus.pending;
           try {
-            await _bindingGateway.revokeCurrentDevice().timeout(_bindingTimeout);
+            status = await _bindingGateway.revokeCurrentDevice().timeout(effectiveTimeout);
           } on Object catch (e) {
-            RedactedLogger.log('Push device binding revoke deferred: ${e.runtimeType}', name: 'push');
+            RedactedLogger.log('Push device binding revoke unconfirmed: ${e.runtimeType}', name: 'push');
           }
+          if (!isClosed) add(_PushBackendRevocationCompleted(operation: operation, status: status));
+        }
+        try {
+          await _messaging.unregisterInstallation().timeout(effectiveTimeout);
+        } on Object catch (e) {
+          RedactedLogger.log('Push SDK unregister unconfirmed: ${e.runtimeType}', name: 'push');
+        }
+        if (onCompleted != null && !onCompleted.isCompleted) {
+          onCompleted.complete(status);
         }
       }),
     );
@@ -240,7 +271,7 @@ class PushNotificationBloc extends Bloc<PushNotificationEvent, PushNotificationS
           sdkRegistrationStatus: PushSdkRegistrationStatus.idle,
           hasActiveRegistration: false,
           clearMaskedRegistrationTail: true,
-          backendBindingStatus: _defaultBindingStatusFor(_bindingGateway),
+          backendBindingStatus: _effectiveBindingStatus,
         ),
       );
       return;
@@ -335,7 +366,7 @@ class PushNotificationBloc extends Bloc<PushNotificationEvent, PushNotificationS
           sdkRegistrationStatus: PushSdkRegistrationStatus.idle,
           hasActiveRegistration: false,
           clearMaskedRegistrationTail: true,
-          backendBindingStatus: _defaultBindingStatusFor(_bindingGateway),
+          backendBindingStatus: _effectiveBindingStatus,
         ),
       );
       await _persistPushPref(() => _prefs.setPushNotificationsEnabled(false), 'pushEnabled');
@@ -398,7 +429,7 @@ class PushNotificationBloc extends Bloc<PushNotificationEvent, PushNotificationS
             sdkRegistrationStatus: PushSdkRegistrationStatus.idle,
             hasActiveRegistration: false,
             clearMaskedRegistrationTail: true,
-            backendBindingStatus: _defaultBindingStatusFor(_bindingGateway),
+            backendBindingStatus: _effectiveBindingStatus,
             requesting: false,
             clearPendingRoute: true,
           ),
@@ -416,13 +447,17 @@ class PushNotificationBloc extends Bloc<PushNotificationEvent, PushNotificationS
     final reloginAfterClear = prev == null && _wasClearedSinceLastSession;
     _wasClearedSinceLastSession = false;
 
+    final childAuthorizationChanged = didVerifiedParentChildScopeChange(prev, next);
     var generation = _deduplicator.generation;
-    var clearPending = false;
-    if (switchedActiveAccount || reloginAfterClear) {
+    var clearPending = childAuthorizationChanged;
+    if (switchedActiveAccount || reloginAfterClear || childAuthorizationChanged) {
       generation = _deduplicator.advanceGeneration();
       _deferredTapEnvelope = null;
       _deferredTapGeneration = -1;
       _invalidateActivePermissionRequests();
+      if (childAuthorizationChanged && !switchedActiveAccount && _registeredFid != null) {
+        _activeRegisterGen = generation;
+      }
       if (switchedActiveAccount) {
         clearPending = true;
         _enqueueSdkTeardown(revokeBackendBinding: true);
@@ -475,8 +510,10 @@ class PushNotificationBloc extends Bloc<PushNotificationEvent, PushNotificationS
           sdkRegistrationStatus: PushSdkRegistrationStatus.idle,
           hasActiveRegistration: false,
           clearMaskedRegistrationTail: true,
-          backendBindingStatus: _defaultBindingStatusFor(_bindingGateway),
-          requesting: switchedActiveAccount || reloginAfterClear ? false : state.requesting,
+          backendBindingStatus: _effectiveBindingStatus,
+          requesting: switchedActiveAccount || reloginAfterClear || childAuthorizationChanged
+              ? false
+              : state.requesting,
           pendingRoute: deferredRoute,
           clearPendingRoute: clearPending && deferredRoute == null,
           badgeRefreshTick: nextRefreshTick,
@@ -502,7 +539,7 @@ class PushNotificationBloc extends Bloc<PushNotificationEvent, PushNotificationS
         sdkRegistrationStatus: regStatus,
         hasActiveRegistration: _registeredFid != null,
         clearMaskedRegistrationTail: _registeredFid == null,
-        requesting: switchedActiveAccount || reloginAfterClear ? false : state.requesting,
+        requesting: switchedActiveAccount || reloginAfterClear || childAuthorizationChanged ? false : state.requesting,
         pendingRoute: deferredRoute,
         clearPendingRoute: clearPending && deferredRoute == null,
         badgeRefreshTick: nextRefreshTick,
@@ -511,6 +548,27 @@ class PushNotificationBloc extends Bloc<PushNotificationEvent, PushNotificationS
   }
 
   Future<void> _onSessionCleared(PushNotificationSessionCleared event, Emitter<PushNotificationState> emit) async {
+    final alreadyClearedIdle =
+        _wasClearedSinceLastSession &&
+        _session == null &&
+        _registeredFid == null &&
+        _activeRegisterGen < 0 &&
+        !state.hasActiveRegistration &&
+        state.sdkRegistrationStatus == PushSdkRegistrationStatus.idle &&
+        _pendingBackendRevocations.isEmpty;
+    if (alreadyClearedIdle) {
+      final done = event.onTeardownCompleted;
+      if (done != null && !done.isCompleted) {
+        final resolved = _hasUnconfirmedBackendRevocation
+            ? PushBackendRevocationStatus.pending
+            : (_bindingGateway.isBackendSupported
+                  ? PushBackendRevocationStatus.confirmed
+                  : PushBackendRevocationStatus.unavailable);
+        done.complete(resolved);
+      }
+      return;
+    }
+
     final nextGen = _deduplicator.advanceGeneration();
     _session = null;
     _authResolved = true;
@@ -519,7 +577,11 @@ class PushNotificationBloc extends Bloc<PushNotificationEvent, PushNotificationS
     _deferredTapGeneration = -1;
     _invalidateActivePermissionRequests();
     _service.activeConversationId = null;
-    _enqueueSdkTeardown(revokeBackendBinding: true);
+    _enqueueSdkTeardown(
+      revokeBackendBinding: true,
+      onCompleted: event.onTeardownCompleted,
+      timeoutOverride: event.teardownTimeout,
+    );
     await _service.cancelAll();
     if (emit.isDone) return;
     emit(
@@ -529,7 +591,7 @@ class PushNotificationBloc extends Bloc<PushNotificationEvent, PushNotificationS
         sdkRegistrationStatus: PushSdkRegistrationStatus.idle,
         hasActiveRegistration: false,
         clearMaskedRegistrationTail: true,
-        backendBindingStatus: _defaultBindingStatusFor(_bindingGateway),
+        backendBindingStatus: _effectiveBindingStatus,
         clearPendingRoute: true,
         clearLastInvalidatedConversationId: true,
       ),
@@ -538,6 +600,10 @@ class PushNotificationBloc extends Bloc<PushNotificationEvent, PushNotificationS
 
   Future<void> _onTransportEvent(PushTransportEvent event, Emitter<PushNotificationState> emit) async {
     switch (event) {
+      case _PushBackendRevocationCompleted(:final operation, :final status):
+        _pendingBackendRevocations.remove(operation);
+        if (status == PushBackendRevocationStatus.pending) _hasUnconfirmedBackendRevocation = true;
+        emit(state.copyWith(backendBindingStatus: _effectiveBindingStatus));
       case PushRegistrationChanged(:final fid, :final observedGeneration, :final observedSdkEpoch):
         await _handleRegistrationChanged(
           fid: fid,
@@ -575,12 +641,13 @@ class PushNotificationBloc extends Bloc<PushNotificationEvent, PushNotificationS
       // Nếu đã có lệnh registerInstallation() mới hơn chạy sau lần unregister cũ -> bỏ qua callback trễ.
       if (observedSdkEpoch != null && observedSdkEpoch < _lastRegisterEpoch) return;
       _registeredFid = null;
+      _lastBackendBindingStatus = _defaultBindingStatusFor(_bindingGateway);
       emit(
         state.copyWith(
           sdkRegistrationStatus: PushSdkRegistrationStatus.idle,
           hasActiveRegistration: false,
           clearMaskedRegistrationTail: true,
-          backendBindingStatus: _defaultBindingStatusFor(_bindingGateway),
+          backendBindingStatus: _effectiveBindingStatus,
         ),
       );
       return;
@@ -603,7 +670,9 @@ class PushNotificationBloc extends Bloc<PushNotificationEvent, PushNotificationS
           sdkRegistrationStatus: PushSdkRegistrationStatus.registered,
           hasActiveRegistration: true,
           maskedRegistrationTail: maskedTail,
-          backendBindingStatus: PushBackendBindingStatus.linking,
+          backendBindingStatus: _effectiveBindingStatus == PushBackendBindingStatus.revocationPending
+              ? PushBackendBindingStatus.revocationPending
+              : PushBackendBindingStatus.linking,
         ),
       );
       bindingStatus = await _enqueueLifecycleOp(() async {
@@ -632,13 +701,14 @@ class PushNotificationBloc extends Bloc<PushNotificationEvent, PushNotificationS
       });
       if (emit.isDone || observedGeneration != _deduplicator.generation) return;
     }
+    _lastBackendBindingStatus = bindingStatus;
     RedactedLogger.log('Push installation active: tail=$maskedTail, backend=${bindingStatus.name}', name: 'push');
     emit(
       state.copyWith(
         sdkRegistrationStatus: PushSdkRegistrationStatus.registered,
         hasActiveRegistration: true,
         maskedRegistrationTail: maskedTail,
-        backendBindingStatus: bindingStatus,
+        backendBindingStatus: _effectiveBindingStatus,
       ),
     );
   }

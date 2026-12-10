@@ -27,7 +27,7 @@ description: "Quy chuẩn bảo mật, quyền riêng tư trẻ em, cô lập mu
 - **Cấm bypass TLS:** Tuyệt đối không dùng `badCertificateCallback` hoặc bỏ qua xác thực chứng chỉ.
 - **Chống rò Token qua Redirect:** Giữ `followRedirects: false`; `AuthInterceptor` chỉ gắn header `Authorization: Bearer` khi trùng chính xác `scheme + host + port` của `API_BASE_URL`.
 - **Không retry mutation:** Chỉ retry `GET` an toàn (5xx ≠ 501, 429, lỗi mạng) có backoff/jitter; cấm tuyệt đối retry `POST`, `PUT`, `PATCH`, `DELETE`.
-- **Cảnh báo bảo mật SDK (GHSA-frr6-h895-5pxp):** Dự án hiện ở Flutter `3.44.4` / Dart `3.12.2`, trước bản vá thu hồi chứng chỉ trung gian eMudhra trong Flutter `3.47.8` / Dart `3.13.7` (ảnh hưởng TLS Android/Windows/Linux). Đã ghi nhận kế hoạch nâng cấp SDK trong `SECURITY_GUIDELINES.md` — không tự ý nâng SDK ngoài phạm vi tác vụ nhưng bắt buộc đưa vào hạng mục ưu tiên phát hành production.
+- **Cảnh báo bảo mật SDK (GHSA-frr6-h895-5pxp — Đã khắc phục & khóa sàn):** Dự án đã nâng cấp và cố định ở **Flutter `3.47.9` / Dart `3.13.7`** (trên ngưỡng bản vá `Flutter >= 3.47.8 / Dart >= 3.13.7` loại bỏ chứng chỉ trung gian eMudhra). Cổng `tools/verify_version_provenance.py` tự động chặn mọi thay đổi hạ cấp SDK dưới sàn an toàn này.
 
 ## 4. An toàn công cụ, Dependency & Bí mật
 

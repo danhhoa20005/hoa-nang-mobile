@@ -89,13 +89,19 @@ class ApiClient {
   Future<Object?> delete(String path, {Map<String, String>? headers, Cancellation? cancellation}) =>
       _send('DELETE', path, headers: headers, cancellation: cancellation);
 
-  /// Hủy toàn bộ request đang chạy và tăng thế hệ phiên (đăng xuất, đổi tài khoản, hết phiên).
-  void cancelAll() {
-    _sessionGeneration++;
+  /// Hủy các request nghiệp vụ đang bay mà chưa tăng [sessionGeneration], dùng ở bước đầu đăng xuất
+  /// để đường thu hồi push thiết bị và `/auth/logout` vẫn chạy trong thế hệ phiên hiện tại trước khi xóa JWT (`KX-05`).
+  void cancelInflightRequests([String reason = 'logout-draining']) {
     for (final token in _inflight.toList()) {
-      token.cancel('session-reset');
+      token.cancel(reason);
     }
     _inflight.clear();
+  }
+
+  /// Hủy toàn bộ request đang chạy và tăng thế hệ phiên (hoàn tất đăng xuất, đổi tài khoản, hết phiên).
+  void cancelAll() {
+    _sessionGeneration++;
+    cancelInflightRequests('session-reset');
   }
 
   Duration _resolveTotalDeadline(bool isMutation) {

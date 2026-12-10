@@ -46,6 +46,9 @@ enum PushBackendBindingStatus {
   revocationPending,
 }
 
+/// Kết quả thu hồi từ máy chủ; lỗi/timeout không được coi là xác nhận đã thu hồi.
+enum PushBackendRevocationStatus { confirmed, pending, unavailable }
+
 /// Gói dữ liệu thô tối giản nhận từ FCM sau khi đã loại bỏ hoàn toàn nội dung hiển thị nhạy cảm.
 ///
 /// SECURITY: Không giữ `notification.title` / `notification.body` trong state hay bộ nhớ ứng dụng
@@ -339,7 +342,8 @@ abstract interface class PushDeviceBindingGateway {
     required bool notificationsAuthorized,
   });
 
-  Future<void> revokeCurrentDevice();
+  /// Thu hồi một lần trong đúng phiên sở hữu; pending không cho phép tự retry mutation.
+  Future<PushBackendRevocationStatus> revokeCurrentDevice();
 }
 
 /// Cổng mặc định ở mốc M1 khi Backend chưa mở API `/push/devices/current`.
@@ -357,5 +361,5 @@ class UnavailablePushDeviceBindingGateway implements PushDeviceBindingGateway {
   }) async => PushBackendBindingStatus.unavailable;
 
   @override
-  Future<void> revokeCurrentDevice() async {}
+  Future<PushBackendRevocationStatus> revokeCurrentDevice() async => PushBackendRevocationStatus.unavailable;
 }

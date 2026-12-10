@@ -30,6 +30,7 @@ import io.flutter.plugin.common.MethodChannel
 import java.io.File
 import java.io.FileInputStream
 import java.security.MessageDigest
+import java.util.concurrent.Executors
 
 /// MainActivity bật edge-to-edge (HN-004), bật/tắt `FLAG_SECURE` theo trạng thái phiên (HN-R11),
 /// hỗ trợ cài đặt gói cập nhật `.apk` nội bộ đã xác thực SHA-256 + chữ ký gói (`AUD-01`, `AUD-02`, `AUD-12`)
@@ -44,6 +45,12 @@ class MainActivity : FlutterActivity() {
   private var pendingPermissionResult: MethodChannel.Result? = null
   private var pendingInitialRoute: String? = null
   private var pendingInstallRequest: PendingInstallRequest? = null
+  @Volatile private var installVerificationEpoch: Int = 0
+  @Volatile private var apkVerificationInFlight: Boolean = false
+  private val apkVerifyExecutor =
+    Executors.newSingleThreadExecutor { runnable ->
+      Thread(runnable, "kindexa-apk-verify").apply { isDaemon = true }
+    }
 
   private data class PendingInstallRequest(
     val canonicalPath: String,
@@ -96,13 +103,33 @@ class MainActivity : FlutterActivity() {
       return
     }
     if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O || packageManager.canRequestPackageInstalls()) {
+      if (apkVerificationInFlight) return
       pendingInstallRequest = null
-      val apkFile = File(req.canonicalPath)
-      runCatching {
-        verifyApkFileForInstall(apkFile, req.expectedSha256)
-        launchPackageInstaller(apkFile)
+      val capturedEpoch = installVerificationEpoch
+      apkVerificationInFlight = true
+      apkVerifyExecutor.execute {
+        val verifiedPath =
+          runCatching { verifyApkFileForInstall(File(req.canonicalPath), req.expectedSha256) }.getOrNull()
+        runOnUiThread {
+          apkVerificationInFlight = false
+          if (verifiedPath != null &&
+            capturedEpoch == installVerificationEpoch &&
+            !isFinishing &&
+            !isDestroyed
+          ) {
+            runCatching { launchPackageInstaller(File(verifiedPath)) }
+          }
+        }
       }
     }
+  }
+
+  override fun onDestroy() {
+    installVerificationEpoch++
+    pendingInstallRequest = null
+    apkVerificationInFlight = false
+    apkVerifyExecutor.shutdownNow()
+    super.onDestroy()
   }
 
   override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
@@ -175,7 +202,9 @@ class MainActivity : FlutterActivity() {
         result.success(Build.SUPPORTED_ABIS?.toList() ?: emptyList<String>())
       }
       "cancelPendingInstall" -> {
+        installVerificationEpoch++
         pendingInstallRequest = null
+        apkVerificationInFlight = false
         result.success(null)
       }
       "installApk" -> {
@@ -185,45 +214,68 @@ class MainActivity : FlutterActivity() {
           result.error("INVALID_APK_PATH", "Invalid APK file path", null)
           return
         }
-        val apkFile = File(rawPath)
-        val verifiedCanonicalPath =
-          try {
-            verifyApkFileForInstall(apkFile, rawSha256)
-          } catch (verErr: ApkVerificationException) {
-            pendingInstallRequest = null
-            result.error(verErr.code, verErr.message, null)
-            return
-          } catch (err: Exception) {
-            pendingInstallRequest = null
-            result.error("APK_VERIFICATION_FAILED", err.message ?: "Failed to verify APK archive", null)
-            return
-          }
-
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O && !packageManager.canRequestPackageInstalls()) {
-          val settingsIntent =
-            Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES, Uri.parse("package:$packageName")).apply {
-              addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-            }
-          runCatching { startActivity(settingsIntent) }
-            .onSuccess {
-              pendingInstallRequest =
-                PendingInstallRequest(
-                  canonicalPath = verifiedCanonicalPath,
-                  expectedSha256 = rawSha256!!,
-                  requestedAtElapsedRealtime = SystemClock.elapsedRealtime(),
-                )
-              result.success("permission_required")
-            }
-            .onFailure { err ->
-              pendingInstallRequest = null
-              result.error("SETTINGS_LAUNCH_FAILED", err.message ?: "Unable to open Unknown Sources settings", null)
-            }
+        if (apkVerificationInFlight) {
+          result.error("INSTALL_VERIFICATION_IN_PROGRESS", "APK verification is already running", null)
           return
         }
-        pendingInstallRequest = null
-        runCatching { launchPackageInstaller(File(verifiedCanonicalPath)) }
-          .onSuccess { result.success("launched") }
-          .onFailure { err -> result.error("INSTALL_LAUNCH_FAILED", err.message, null) }
+        val apkFile = File(rawPath)
+        val capturedEpoch = installVerificationEpoch
+        apkVerificationInFlight = true
+        // KX-19 (AT-52): Đọc file tối đa 180 MiB, tính SHA-256 và kiểm tra chữ ký PackageArchiveInfo
+        // trên single-thread background executor có giới hạn, tránh chặn UI thread / ANR trên máy yếu.
+        apkVerifyExecutor.execute {
+          var verifiedCanonicalPath: String? = null
+          var errCode: String? = null
+          var errMsg: String? = null
+          try {
+            verifiedCanonicalPath = verifyApkFileForInstall(apkFile, rawSha256)
+          } catch (verErr: ApkVerificationException) {
+            errCode = verErr.code
+            errMsg = verErr.message
+          } catch (err: Exception) {
+            errCode = "APK_VERIFICATION_FAILED"
+            errMsg = err.message ?: "Failed to verify APK archive"
+          }
+
+          runOnUiThread {
+            apkVerificationInFlight = false
+            if (capturedEpoch != installVerificationEpoch || isFinishing || isDestroyed) {
+              pendingInstallRequest = null
+              result.error("INSTALL_CANCELLED", "Install session cancelled before completion", null)
+              return@runOnUiThread
+            }
+            if (errCode != null || verifiedCanonicalPath == null) {
+              pendingInstallRequest = null
+              result.error(errCode ?: "APK_VERIFICATION_FAILED", errMsg ?: "Failed to verify APK archive", null)
+              return@runOnUiThread
+            }
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O && !packageManager.canRequestPackageInstalls()) {
+              val settingsIntent =
+                Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES, Uri.parse("package:$packageName")).apply {
+                  addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                }
+              runCatching { startActivity(settingsIntent) }
+                .onSuccess {
+                  pendingInstallRequest =
+                    PendingInstallRequest(
+                      canonicalPath = verifiedCanonicalPath,
+                      expectedSha256 = rawSha256!!,
+                      requestedAtElapsedRealtime = SystemClock.elapsedRealtime(),
+                    )
+                  result.success("permission_required")
+                }
+                .onFailure { err ->
+                  pendingInstallRequest = null
+                  result.error("SETTINGS_LAUNCH_FAILED", err.message ?: "Unable to open Unknown Sources settings", null)
+                }
+              return@runOnUiThread
+            }
+            pendingInstallRequest = null
+            runCatching { launchPackageInstaller(File(verifiedCanonicalPath)) }
+              .onSuccess { result.success("launched") }
+              .onFailure { err -> result.error("INSTALL_LAUNCH_FAILED", err.message, null) }
+          }
+        }
       }
       else -> result.notImplemented()
     }

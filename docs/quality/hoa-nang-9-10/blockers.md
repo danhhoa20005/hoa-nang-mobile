@@ -1,6 +1,6 @@
 # Kindexa (Hoa Nắng Mobile) — Sổ Đăng ký Phụ thuộc Ngoài & Thiết bị (`blockers.md`)
 
-> Phân tách trung thực giữa phần mã nguồn/hợp đồng full-stack đã đóng hoàn chỉnh trong monorepo (`backend/` + `mobile/`) và các phụ thuộc đòi hỏi tài khoản đám mây/chứng chỉ tổ chức/phê duyệt pháp lý bên ngoài (`BLOCKED_EXTERNAL`) hoặc điện thoại vật lý gắn cáp (`DEVICE_ONLY`). Tuyệt đối không dùng mock, Simulator hay chứng chỉ cá nhân làm bằng chứng giả cho các điều kiện sản xuất dưới đây.
+> Phân tách trung thực giữa phần mã nguồn/hợp đồng full-stack đã đóng hoàn chỉnh trong monorepo (`backend/` + `mobile/`) và các phụ thuộc đòi hỏi tài khoản đám mây/chứng chỉ tổ chức/phê duyệt pháp lý bên ngoài (`BLOCKED_EXTERNAL`) hoặc điện thoại vật lý gắn cáp (`DEVICE_ONLY`). Tuyệt đối không dùng mock, Simulator hay chứng chỉ cá nhân làm bằng chứng giả cho các điều kiện sản xuất dưới đây. Sổ cái phát hành 12 cổng `G01–G12` mới nhất của bản `0.3.0+8` (`KINDEXA_DEEP_AUDIT_2026-12-10`) được đồng bộ tại [../kindexa-deep-audit-2026-12-10/RELEASE_LEDGER_G01_G12.md](../kindexa-deep-audit-2026-12-10/RELEASE_LEDGER_G01_G12.md).
 
 ## 1. Các Hạng mục Từng Bị Chặn Ở Mốc Mobile-Only Đã Được Giải Quyết Dứt Điểm Trong Monorepo (`Phase 10–14`)
 

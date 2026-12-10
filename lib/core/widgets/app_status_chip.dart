@@ -84,7 +84,7 @@ class AppFilterChip extends StatefulWidget {
 
   final String label;
   final bool selected;
-  final ValueChanged<bool> onSelected;
+  final ValueChanged<bool>? onSelected;
   final int? count;
 
   @override
@@ -98,7 +98,7 @@ class _AppFilterChipState extends State<AppFilterChip> {
   Widget build(BuildContext context) {
     final reduced = MediaQuery.disableAnimationsOf(context);
     return Listener(
-      onPointerDown: (_) => setState(() => _pressed = true),
+      onPointerDown: widget.onSelected == null ? null : (_) => setState(() => _pressed = true),
       onPointerUp: (_) => setState(() => _pressed = false),
       onPointerCancel: (_) => setState(() => _pressed = false),
       child: AnimatedScale(
@@ -108,10 +108,12 @@ class _AppFilterChipState extends State<AppFilterChip> {
         child: FilterChip(
           label: Text(widget.count == null ? widget.label : '${widget.label} (${widget.count})'),
           selected: widget.selected,
-          onSelected: (next) {
-            AppHaptics.selection();
-            widget.onSelected(next);
-          },
+          onSelected: widget.onSelected == null
+              ? null
+              : (next) {
+                  AppHaptics.selection();
+                  widget.onSelected!(next);
+                },
           showCheckmark: true,
           materialTapTargetSize: MaterialTapTargetSize.padded,
         ),

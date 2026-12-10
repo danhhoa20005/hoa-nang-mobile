@@ -3,6 +3,10 @@ import 'dart:async';
 import '../errors/failure.dart';
 import '../logging/redacted_logger.dart';
 
+/// Hook thu hồi tài nguyên gắn với phiên (ví dụ liên kết thiết bị push) có giới hạn thời gian
+/// ngay trước khi phiên và JWT cục bộ bị hủy (`KX-05`).
+typedef PreLogoutTeardown = Future<void> Function({required Duration timeout});
+
 /// Kênh sự kiện phiên đăng nhập toàn ứng dụng.
 ///
 /// SECURITY:
@@ -20,6 +24,7 @@ class SessionEvents {
   final StreamController<void> _moduleDesync = StreamController<void>.broadcast();
   final StreamController<Failure> _maintenance = StreamController<Failure>.broadcast();
   final List<void Function()> _clearCallbacks = [];
+  final List<PreLogoutTeardown> _preLogoutTeardowns = [];
   bool _expiryInFlight = false;
   DateTime? _lastModuleResyncAt;
 
@@ -62,6 +67,20 @@ class SessionEvents {
 
   /// Đăng ký callback xóa cache bộ nhớ theo phiên (repository có cache).
   void registerCacheClearer(void Function() clear) => _clearCallbacks.add(clear);
+
+  /// Đăng ký bước thu hồi trên máy chủ trước khi hủy phiên/JWT khi người dùng chủ động đăng xuất (`KX-05`).
+  void registerPreLogoutTeardown(PreLogoutTeardown teardown) => _preLogoutTeardowns.add(teardown);
+
+  /// Thực thi các bước thu hồi trước khi hủy JWT với timeout giới hạn; lỗi/timeout không bao giờ chặn đăng xuất.
+  Future<void> runPreLogoutTeardowns({required Duration timeout}) async {
+    for (final teardown in List<PreLogoutTeardown>.of(_preLogoutTeardowns)) {
+      try {
+        await teardown(timeout: timeout).timeout(timeout);
+      } on Object catch (e, st) {
+        RedactedLogger.log('Pre-logout teardown unconfirmed', name: 'session_events', error: e, stackTrace: st);
+      }
+    }
+  }
 
   /// SECURITY (`AUD-04`): Xóa mọi cache dữ liệu nhạy cảm trong bộ nhớ khi đổi phiên;
   /// cô lập lỗi từng callback để một callback ném ngoại lệ không làm gián đoạn việc xóa các bộ đệm còn lại.

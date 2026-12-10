@@ -82,7 +82,7 @@ class _PrincipalOperationsViewState extends State<PrincipalOperationsView> {
         final bloc = context.read<PrincipalOperationsBloc>();
         final busy = state.submitStatus == SubmitStatus.submitting;
         return Scaffold(
-          floatingActionButton: state.segment == PrincipalOpsSegment.classes
+          floatingActionButton: state.status.hasContent && state.segment == PrincipalOpsSegment.classes
               ? FloatingActionButton.extended(
                   onPressed: busy ? null : () => showCreateClassroomSheet(context, bloc: bloc),
                   icon: const Icon(Icons.add_rounded),

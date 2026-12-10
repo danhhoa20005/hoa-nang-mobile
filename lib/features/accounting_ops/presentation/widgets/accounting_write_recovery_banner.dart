@@ -6,7 +6,10 @@ import '../../../../core/widgets/app_feedback_states.dart';
 
 /// Kiểm tra lỗi ghi có cần biểu ngữ đối soát bền vững (không biến mất trong toast) hay không.
 bool isAccountingWriteRecoveryFailure(Failure? failure) =>
-    failure is TimeoutFailure || failure is NetworkFailure || failure is ConflictFailure;
+    failure is TimeoutFailure ||
+    failure is NetworkFailure ||
+    failure is ConflictFailure ||
+    failure is MalformedResponseFailure;
 
 /// Biểu ngữ khôi phục bền vững ở đầu màn hình khi thao tác ghi tài chính gặp timeout, mất mạng hoặc xung đột 409.
 class AccountingWriteRecoveryBanner extends StatelessWidget {

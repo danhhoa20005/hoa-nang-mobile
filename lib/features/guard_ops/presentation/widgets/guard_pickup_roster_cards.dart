@@ -13,10 +13,17 @@ import 'guard_pickup_detail_sheet.dart';
 
 /// Thẻ lịch đón đăng ký trước trong **G02** — chạm để mở **G03** trước khi vào **G04**.
 class GuardScheduledPickupCard extends StatelessWidget {
-  const GuardScheduledPickupCard({super.key, required this.record, required this.busy, required this.onOpenDetail});
+  const GuardScheduledPickupCard({
+    super.key,
+    required this.record,
+    required this.busy,
+    required this.onOpenDetail,
+    this.readOnly = false,
+  });
 
   final GuardPickupRecord record;
   final bool busy;
+  final bool readOnly;
   final VoidCallback onOpenDetail;
 
   @override
@@ -26,7 +33,7 @@ class GuardScheduledPickupCard extends StatelessWidget {
     final pickerDisplay =
         '${record.picker.fullName}${record.picker.relationship.isEmpty ? '' : ' (${record.picker.relationship})'}';
     return AppCard(
-      onTap: busy ? null : onOpenDetail,
+      onTap: busy || readOnly ? null : onOpenDetail,
       semanticLabel: l10n.guardScheduledPickupSemantic(record.studentName),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -56,7 +63,7 @@ class GuardScheduledPickupCard extends StatelessWidget {
             label: l10n.guardViewDetailVerifyBtn,
             icon: Icons.verified_user_outlined,
             loading: busy,
-            onPressed: busy ? null : onOpenDetail,
+            onPressed: busy || readOnly ? null : onOpenDetail,
           ),
         ],
       ),
@@ -66,11 +73,18 @@ class GuardScheduledPickupCard extends StatelessWidget {
 
 /// Thẻ học sinh trong danh sách lớp **G02** — chạm để mở **G03 Chi tiết đón trẻ** trước khi sang **G04**.
 class GuardRosterStudentCard extends StatelessWidget {
-  const GuardRosterStudentCard({super.key, required this.item, required this.busy, required this.bloc});
+  const GuardRosterStudentCard({
+    super.key,
+    required this.item,
+    required this.busy,
+    required this.bloc,
+    this.readOnly = false,
+  });
 
   final GuardPickupRosterItem item;
   final bool busy;
   final GuardGatePickupBloc bloc;
+  final bool readOnly;
 
   @override
   Widget build(BuildContext context) {
@@ -116,9 +130,10 @@ class GuardRosterStudentCard extends StatelessWidget {
                 icon: Icons.undo_rounded,
                 variant: AppButtonVariant.outlined,
                 loading: busy,
-                onPressed: busy
+                onPressed: busy || readOnly
                     ? null
                     : () async {
+                        final expectedDateKey = bloc.state.dateKey;
                         final reason = await showAppReasonDialog(
                           context,
                           title: l10n.guardUndoHandoverDialogTitle,
@@ -128,7 +143,13 @@ class GuardRosterStudentCard extends StatelessWidget {
                           required: true,
                         );
                         if (reason != null && reason.trim().isNotEmpty && context.mounted) {
-                          bloc.add(GuardGateUndoHandoverSubmitted(pickupId: item.confirmedPickupId!, reason: reason));
+                          bloc.add(
+                            GuardGateUndoHandoverSubmitted(
+                              pickupId: item.confirmedPickupId!,
+                              reason: reason,
+                              expectedDateKey: expectedDateKey,
+                            ),
+                          );
                         }
                       },
               ),
@@ -140,7 +161,7 @@ class GuardRosterStudentCard extends StatelessWidget {
               icon: Icons.verified_user_outlined,
               variant: item.hasScheduledPickup ? AppButtonVariant.primary : AppButtonVariant.outlined,
               loading: busy,
-              onPressed: busy ? null : openDetail,
+              onPressed: busy || readOnly ? null : openDetail,
             ),
           ],
         ],

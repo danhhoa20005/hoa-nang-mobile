@@ -84,38 +84,29 @@ class _LucianRollingMetricState extends State<LucianRollingMetric> with SingleTi
     return AnimatedBuilder(
       animation: _controller,
       builder: (context, child) {
-        if (!_controller.isAnimating) return child!;
+        final chars = widget.value.split('');
+        if (!_controller.isAnimating || chars.length > 8) return child!;
         final fontSize = resolvedStyle?.fontSize ?? 18.0;
         final lineH = fontSize * (resolvedStyle?.height ?? 1.3);
-        final chars = widget.value.split('');
         final prevChars = _prev.split('');
 
         return Semantics(
           label: widget.value,
           excludeSemantics: true,
-          child: FittedBox(
-            fit: BoxFit.scaleDown,
-            alignment: Alignment.centerLeft,
-            child: ClipRect(
-              child: SizedBox(
-                height: lineH,
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  crossAxisAlignment: CrossAxisAlignment.center,
-                  children: [
-                    for (var i = 0; i < chars.length; i++)
-                      _RollingCharSlot(
-                        char: chars[i],
-                        prevChar: i < prevChars.length ? prevChars[i] : '0',
-                        index: i,
-                        controller: _controller,
-                        lineHeight: lineH,
-                        style: resolvedStyle,
-                      ),
-                  ],
+          child: Wrap(
+            alignment: WrapAlignment.center,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            children: [
+              for (var i = 0; i < chars.length; i++)
+                _RollingCharSlot(
+                  char: chars[i],
+                  prevChar: i < prevChars.length ? prevChars[i] : '0',
+                  index: i,
+                  controller: _controller,
+                  lineHeight: lineH,
+                  style: resolvedStyle,
                 ),
-              ),
-            ),
+            ],
           ),
         );
       },
@@ -158,27 +149,29 @@ class _RollingCharSlot extends StatelessWidget {
     final ceilDigit = currentPos.ceil().clamp(0, 9);
     final frac = (currentPos - floorDigit).clamp(0.0, 1.0);
 
-    return SizedBox(
-      height: lineHeight,
-      child: Stack(
-        alignment: Alignment.center,
-        children: [
-          Transform.translate(
-            offset: Offset(0, -frac * lineHeight),
-            child: Opacity(
-              opacity: (1.0 - frac).clamp(0.0, 1.0),
-              child: Text('$floorDigit', style: style),
-            ),
-          ),
-          if (ceilDigit != floorDigit)
+    return ClipRect(
+      child: SizedBox(
+        height: lineHeight,
+        child: Stack(
+          alignment: Alignment.center,
+          children: [
             Transform.translate(
-              offset: Offset(0, (1.0 - frac) * lineHeight),
+              offset: Offset(0, -frac * lineHeight),
               child: Opacity(
-                opacity: frac.clamp(0.0, 1.0),
-                child: Text('$ceilDigit', style: style),
+                opacity: (1.0 - frac).clamp(0.0, 1.0),
+                child: Text('$floorDigit', style: style),
               ),
             ),
-        ],
+            if (ceilDigit != floorDigit)
+              Transform.translate(
+                offset: Offset(0, (1.0 - frac) * lineHeight),
+                child: Opacity(
+                  opacity: frac.clamp(0.0, 1.0),
+                  child: Text('$ceilDigit', style: style),
+                ),
+              ),
+          ],
+        ),
       ),
     );
   }
